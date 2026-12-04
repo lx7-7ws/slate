@@ -22,6 +22,7 @@ export default function MomentsPage({ me }) {
   const [visibility, setVisibility] = useState(2)
   const [busy, setBusy] = useState(false)
   const [commentTarget, setCommentTarget] = useState(null)
+  const [replyTarget, setReplyTarget] = useState(null)
   const [commentText, setCommentText] = useState('')
   const [error, setError] = useState('')
   const [preview, setPreview] = useState(null)
@@ -90,7 +91,7 @@ export default function MomentsPage({ me }) {
     const value = commentText.trim()
     if (!value) return
     try {
-      const comment = await api.commentMoment(moment.id, value)
+      const comment = await api.commentMoment(moment.id, value, replyTarget?.id)
       setMoments((prev) =>
         prev.map((m) =>
           m.id === moment.id ? { ...m, comments: [...(m.comments || []), comment] } : m
@@ -98,6 +99,7 @@ export default function MomentsPage({ me }) {
       )
       setCommentText('')
       setCommentTarget(null)
+      setReplyTarget(null)
     } catch (err) {
       setError(err.message)
     }
@@ -217,22 +219,46 @@ export default function MomentsPage({ me }) {
 
               {moment.comments?.length > 0 && (
                 <div className="moment-comments">
-                  {moment.comments.map((comment) => (
-                    <div key={comment.id} className="moment-comment">
-                      <span className="who">{comment.user?.nickname}</span>
-                      <span className="what">{comment.content}</span>
-                    </div>
-                  ))}
+                  {moment.comments.map((comment) => {
+                    const repliedTo = comment.replyTo
+                      ? moment.comments.find((c) => String(c.id) === String(comment.replyTo))
+                      : null
+                    return (
+                      <div key={comment.id} className="moment-comment">
+                        <span className="who">{comment.user?.nickname}</span>
+                        {comment.replyTo && (
+                          <span className="reply-prefix">
+                            回复 {repliedTo?.user?.nickname || '好友'}
+                          </span>
+                        )}
+                        <span className="what">{comment.content}</span>
+                        <button
+                          className="reply-btn"
+                          onClick={() => {
+                            setCommentTarget(moment.id)
+                            setReplyTarget({ id: comment.id, nickname: comment.user?.nickname || '好友' })
+                          }}
+                        >
+                          回复
+                        </button>
+                      </div>
+                    )
+                  })}
                 </div>
               )}
 
               {commentTarget === moment.id && (
                 <div className="comment-box">
+                  {replyTarget && (
+                    <span className="reply-chip" onClick={() => setReplyTarget(null)}>
+                      回复 {replyTarget.nickname} ✕
+                    </span>
+                  )}
                   <input
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && submitComment(moment)}
-                    placeholder="说点什么…"
+                    placeholder={replyTarget ? `回复 ${replyTarget.nickname}…` : '说点什么…'}
                   />
                   <button className="btn sm" onClick={() => submitComment(moment)}>
                     发送

@@ -82,8 +82,11 @@ export const api = {
   moments: () => request('/api/moment/feed'),
   publishMoment: (data) => request('/api/moment/publish', { method: 'POST', body: data }),
   likeMoment: (id) => request(`/api/moment/${id}/like`, { method: 'POST' }),
-  commentMoment: (id, content) =>
-    request(`/api/moment/${id}/comment`, { method: 'POST', body: { content } }),
+  commentMoment: (id, content, replyTo) =>
+    request(`/api/moment/${id}/comment`, {
+      method: 'POST',
+      body: replyTo ? { content, replyTo } : { content },
+    }),
   deleteMoment: (id) => request(`/api/moment/${id}`, { method: 'DELETE' }),
   upload: async (file) => {
     const form = new FormData()
