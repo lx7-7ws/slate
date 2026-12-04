@@ -26,6 +26,9 @@ export default function Home({ user, onLogout }) {
   const detectMobile = () =>
     new URLSearchParams(window.location.search).get('mobile') === '1' || window.innerWidth <= 900
   const [isMobile, setIsMobile] = useState(detectMobile)
+  const [theme, setTheme] = useState(
+    () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+  )
   const [friends, setFriends] = useState([])
   const [requests, setRequests] = useState({ received: [], sent: [] })
   const [conversations, setConversations] = useState([])
@@ -80,6 +83,13 @@ export default function Home({ user, onLogout }) {
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('slate.theme', theme)
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#000000')
+  }, [theme])
 
   // 手机上键盘弹出时，把可视高度同步给 CSS，避免输入框被挡住
   useEffect(() => {
@@ -367,6 +377,8 @@ export default function Home({ user, onLogout }) {
         <MobileNav
           user={user}
           tab={tab}
+          theme={theme}
+          onToggleTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}
           onSwitch={switchTab}
           onAddFriend={() => {
             setTab('contacts')
@@ -385,9 +397,18 @@ export default function Home({ user, onLogout }) {
             <div className="name">{user.nickname}</div>
             <div className="sub">@{user.username}</div>
           </div>
-          <button className="logout" onClick={onLogout}>
-            退出
-          </button>
+          <div className="head-ops">
+            <button
+              className="theme-btn"
+              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+              title={theme === 'light' ? '切换到深色' : '切换到浅色'}
+            >
+              {theme === 'light' ? '深色' : '浅色'}
+            </button>
+            <button className="logout" onClick={onLogout}>
+              退出
+            </button>
+          </div>
         </div>
 
         <div className="tabs">
