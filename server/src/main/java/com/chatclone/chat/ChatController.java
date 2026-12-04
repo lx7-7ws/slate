@@ -57,9 +57,27 @@ public class ChatController {
     }
 
     @GetMapping("/search")
-    public ApiResponse<List<SearchHitVO>> search(@RequestParam("q") String q,
-                                                 @RequestParam(value = "conversationId", required = false) Long conversationId) {
-        return ApiResponse.ok(chatService.search(UserContext.require(), q, conversationId));
+    public ApiResponse<List<SearchHitVO>> search(@RequestParam(value = "q", required = false) String q,
+                                                 @RequestParam(value = "conversationId", required = false) Long conversationId,
+                                                 @RequestParam(value = "from", required = false) String from,
+                                                 @RequestParam(value = "to", required = false) String to) {
+        java.time.LocalDateTime start = parseTime(from);
+        java.time.LocalDateTime end = parseTime(to);
+        return ApiResponse.ok(chatService.search(UserContext.require(), q, conversationId, start, end));
+    }
+
+    /** 前端传毫秒时间戳，按服务器时区换算 */
+    private static java.time.LocalDateTime parseTime(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            long ms = Long.parseLong(raw.trim());
+            return java.time.LocalDateTime.ofInstant(
+                    java.time.Instant.ofEpochMilli(ms), java.time.ZoneId.systemDefault());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     @PostMapping("/conversations/{id}/messages/{messageId}/recall")

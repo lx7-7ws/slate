@@ -121,7 +121,6 @@ export default function Home({ user, setUser, onLogout }) {
   const [results, setResults] = useState([])
   const [searching, setSearching] = useState(false)
   const [remark, setRemark] = useState('')
-  const [historySearch, setHistorySearch] = useState(null)
   const [highlightSeq, setHighlightSeq] = useState(null)
 
   const wsRef = useRef(null)
@@ -312,39 +311,6 @@ export default function Home({ user, setUser, onLogout }) {
     } finally {
       setMsgLoading(false)
     }
-  }
-
-  // 聊天记录搜索：停手 300ms 再查，避免每敲一个字发一次请求
-  function searchTimerOf() {
-    return window.searchTimerRef || (window.searchTimerRef = { id: 0 })
-  }
-
-  function startHistorySearch() {
-    setHistorySearch({ q: '', hits: [], loading: false })
-  }
-
-  function closeHistorySearch() {
-    window.clearTimeout(searchTimerOf().id)
-    setHistorySearch(null)
-  }
-
-  function onSearchType(value) {
-    setHistorySearch((prev) => (prev ? { ...prev, q: value, loading: value.trim().length > 0 } : prev))
-    window.clearTimeout(searchTimerOf().id)
-    const q = value.trim()
-    if (!q) {
-      setHistorySearch((prev) => (prev ? { ...prev, hits: [], loading: false } : prev))
-      return
-    }
-    searchTimerOf().id = window.setTimeout(async () => {
-      try {
-        const hits = await api.searchMessages(q)
-        setHistorySearch((prev) => (prev && prev.q.trim() === q ? { ...prev, hits, loading: false } : prev))
-      } catch (err) {
-        setHistorySearch((prev) => (prev ? { ...prev, loading: false } : prev))
-        notify(err.message)
-      }
-    }, 300)
   }
 
   // 从搜索结果跳进会话，落在那条消息附近
@@ -614,55 +580,11 @@ export default function Home({ user, setUser, onLogout }) {
           ))}
         </div>
 
-        {historySearch ? (
-          <div className="list">
-            <div className="search-head">
-              <input
-                autoFocus
-                value={historySearch.q}
-                onChange={(e) => onSearchType(e.target.value)}
-                placeholder="搜索聊天记录…"
-              />
-              <button className="btn ghost sm" onClick={closeHistorySearch}>
-                取消
-              </button>
-            </div>
-            {historySearch.loading && <div className="empty">搜索中…</div>}
-            {!historySearch.loading && historySearch.q.trim() && historySearch.hits.length === 0 && (
-              <div className="empty">没找到说过这句话</div>
-            )}
-            {!historySearch.loading &&
-              historySearch.hits.map((hit) => (
-                <div
-                  key={`${hit.conversationId}-${hit.seq}`}
-                  className="row search-hit"
-                  onClick={() => openHit(hit)}
-                >
-                  <Avatar user={{ nickname: hit.conversationName, avatar: hit.conversationAvatar }} />
-                  <div className="main">
-                    <div className="title">{hit.conversationName}</div>
-                    <div className="desc">{hit.content}</div>
-                  </div>
-                  <div className="search-meta">
-                    <span className="time">{shortTime(hit.createdAt)}</span>
-                    <span className="search-who">{hit.senderName}</span>
-                  </div>
-                </div>
-              ))}
-          </div>
-        ) : (
         <div className="list">
           {loading && <div className="empty">加载中…</div>}
 
           {!loading && tab === 'chats' && (
             <>
-              <div className="row search-entry" onClick={startHistorySearch}>
-                <div className="avatar">⌕</div>
-                <div className="main">
-                  <div className="title">搜索聊天记录</div>
-                  <div className="desc">找以前说过的话</div>
-                </div>
-              </div>
               {conversations.length === 0 && <div className="empty">还没有会话</div>}
               {conversations.map((item) => (
                 <div
@@ -739,7 +661,6 @@ export default function Home({ user, setUser, onLogout }) {
             </div>
           )}
         </div>
-        )}
       </aside>
 
       <main className={`content ${isMobile && listMode ? 'm-hidden' : ''}`}>
@@ -749,6 +670,7 @@ export default function Home({ user, setUser, onLogout }) {
               <ChatPanel
                 conv={active}
                 highlightSeq={highlightSeq}
+                onOpenHit={openHit}
                 me={user}
                 messages={messages}
                 loading={msgLoading}

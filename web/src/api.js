@@ -158,10 +158,14 @@ export const api = {
     if (payload.code !== 0) throw new Error(payload.message || '上传失败')
     return payload.data
   },
-  searchMessages: (q, conversationId) =>
-    request(
-      `/api/chat/search?q=${encodeURIComponent(q)}${conversationId ? `&conversationId=${conversationId}` : ''}`
-    ),
+  searchMessages: ({ q = '', conversationId, from, to } = {}) => {
+    const params = []
+    if (q) params.push(`q=${encodeURIComponent(q)}`)
+    if (conversationId) params.push(`conversationId=${conversationId}`)
+    if (from) params.push(`from=${from}`)
+    if (to) params.push(`to=${to}`)
+    return request(`/api/chat/search?${params.join('&')}`)
+  },
   uploadAudio: async (file) => {
     const form = new FormData()
     form.append('file', file)

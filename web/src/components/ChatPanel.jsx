@@ -1,7 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
 import Lightbox from '../components/Lightbox'
-import { fileUrl } from '../api'
+import { api, fileUrl } from '../api'
+
+const SEARCH_RANGES = [
+  { key: 'all', label: '全部' },
+  { key: 'today', label: '今天' },
+  { key: 'yesterday', label: '昨天' },
+  { key: 'week', label: '近 7 天' }
+]
+
+function rangeOf(key) {
+  if (key === 'all') return {}
+  const now = new Date()
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  if (key === 'today') {
+    return { from: startOfDay(now).getTime(), to: now.getTime() + 60000 }
+  }
+  if (key === 'yesterday') {
+    const y = new Date(now)
+    y.setDate(y.getDate() - 1)
+    const s0 = startOfDay(y).getTime()
+    return { from: s0, to: s0 + 86400000 }
+  }
+  const s0 = new Date(now)
+  s0.setDate(now.getDate() - 6)
+  return { from: startOfDay(s0).getTime(), to: now.getTime() + 60000 }
+}
 
 function timeLabel(value) {
   if (!value) return ''
@@ -12,11 +37,26 @@ function timeLabel(value) {
   return `${hh}:${mm}`
 }
 
-export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onBack, placeholder, highlightSeq }) {
+function hitLabel(value) {
+  if (!value) return ''
+  const d = new Date(String(value).replace(' ', 'T'))
+  if (Number.isNaN(d.getTime())) return ''
+  const hh = String(d.getHours()).padStart(2, '0')
+  const mm = String(d.getMinutes()).padStart(2, '0')
+  return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`
+}
+
+export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onBack, placeholder, highlightSeq, onOpenHit }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [sq, setSq] = useState('')
+  const [range, setRange] = useState('all')
+  const [hits, setHits] = useState([])
+  const [searching, setSearching] = useState(false)
+  const searchTimer = useRef(0)
   const [recording, setRecording] = useState(false)
   const [recSec, setRecSec] = useState(0)
   const [recCancel, setRecCancel] = useState(false)
@@ -56,6 +96,46 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
     atBottomRef.current = false
     target.scrollIntoView({ block: 'center' })
   }, [highlightSeq, messages.length])
+
+  useEffect(() => {
+    if (!searchOpen) {
+      window.clearTimeout(searchTimer.current)
+      setSq('')
+      setHits([])
+      setRange('all')
+      setSearching(false)
+    }
+  }, [searchOpen])
+
+  // 关键词 / 日期一变就查，输入停手 300ms
+  useEffect(() => {
+    if (!searchOpen) return
+    const text = sq.trim()
+    if (!text && range === 'all') {
+      setHits([])
+      setSearching(false)
+      return
+    }
+    setSearching(true)
+    window.clearTimeout(searchTimer.current)
+    searchTimer.current = window.setTimeout(async () => {
+      try {
+        const r = rangeOf(range)
+        const rows = await api.searchMessages({
+          q: text,
+          conversationId: conv.conversationId,
+          from: r.from,
+          to: r.to
+        })
+        setHits(rows)
+      } catch (err) {
+        setHits([])
+      } finally {
+        setSearching(false)
+      }
+    }, 300)
+    return () => window.clearTimeout(searchTimer.current)
+  }, [sq, range, searchOpen, conv.conversationId])
 
   function handleScroll() {
     const el = bodyRef.current
@@ -225,6 +305,13 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
             更早消息
           </button>
         )}
+        <button
+          className="chat-search-btn"
+          onClick={() => setSearchOpen(true)}
+          title="搜索这个会话的聊天记录"
+        >
+          ⌕
+        </button>
       </div>
 
       <div className="chat-body" ref={bodyRef} onScroll={handleScroll}>
@@ -334,6 +421,56 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
           发送
         </button>
       </div>
+
+      {searchOpen && (
+        <div className="chat-search">
+          <div className="chat-search-bar">
+            <input
+              autoFocus
+              value={sq}
+              onChange={(e) => setSq(e.target.value)}
+              placeholder="搜这个会话里的消息…"
+            />
+            <button onClick={() => setSearchOpen(false)}>取消</button>
+          </div>
+          <div className="chat-search-ranges">
+            {SEARCH_RANGES.map((r) => (
+              <button
+                key={r.key}
+                className={`range-chip ${range === r.key ? 'on' : ''}`}
+                onClick={() => setRange(r.key)}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+          <div className="chat-search-list">
+            {searching && <div className="empty">搜索中…</div>}
+            {!searching && !sq.trim() && range === 'all' && (
+              <div className="empty">输入关键词，或选个日期看看哪天说过什么</div>
+            )}
+            {!searching && (sq.trim() || range !== 'all') && hits.length === 0 && (
+              <div className="empty">这个会话里没找到</div>
+            )}
+            {hits.map((hit) => (
+              <div
+                key={hit.seq}
+                className="chat-search-hit"
+                onClick={() => {
+                  setSearchOpen(false)
+                  if (onOpenHit) onOpenHit(hit)
+                }}
+              >
+                <div className="hit-top">
+                  <span className="hit-who">{hit.senderName}</span>
+                  <span className="hit-time">{hitLabel(hit.createdAt)}</span>
+                </div>
+                <div className="hit-text">{hit.content}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {recTip && (
         <div className="rec-tip" onClick={() => setRecTip('')}>

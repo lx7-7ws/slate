@@ -87,18 +87,19 @@ public class ChatService {
     }
 
     /**
-     * 聊天记录搜索：只搜文本消息，跨会话（或指定会话）。
-     * 关键词上限 40 字，一次最多 40 条。
+     * 聊天记录搜索：只搜文本消息，可跨会话或限定某个会话，可加时间范围。
+     * 关键词最多 40 字；关键词和时间至少给一个；一次最多 40 条。
      */
-    public List<SearchHitVO> search(Long userId, String keyword, Long conversationId) {
+    public List<SearchHitVO> search(Long userId, String keyword, Long conversationId,
+                                    java.time.LocalDateTime from, java.time.LocalDateTime to) {
         String q = keyword == null ? "" : keyword.trim();
-        if (q.isEmpty()) {
-            return List.of();
-        }
         if (q.length() > 40) {
             q = q.substring(0, 40);
         }
-        Map<Long, ConversationVO> convMap = new java.util.HashMap<>();
+        if (q.isEmpty() && (from == null || to == null)) {
+            return List.of();
+        }
+        java.util.HashMap<Long, ConversationVO> convMap = new java.util.HashMap<>();
         for (ConversationVO vo : listConversations(userId)) {
             convMap.put(vo.getConversationId(), vo);
         }
@@ -112,9 +113,21 @@ public class ChatService {
         if (targets.isEmpty()) {
             return List.of();
         }
-        List<MessageEntity> rows = messageRepository
-                .findByConversationIdInAndMsgTypeAndContentContainingOrderBySeqDesc(
-                        targets, 1, q, PageRequest.of(0, 40));
+        PageRequest page = PageRequest.of(0, 40);
+        List<MessageEntity> rows;
+        if (!q.isEmpty() && from != null && to != null) {
+            rows = messageRepository
+                    .findByConversationIdInAndMsgTypeAndContentContainingAndCreatedAtBetweenOrderBySeqDesc(
+                            targets, 1, q, from, to, page);
+        } else if (!q.isEmpty()) {
+            rows = messageRepository
+                    .findByConversationIdInAndMsgTypeAndContentContainingOrderBySeqDesc(targets, 1, q, page);
+        } else if (from != null && to != null) {
+            rows = messageRepository
+                    .findByConversationIdInAndMsgTypeAndCreatedAtBetweenOrderBySeqDesc(targets, 1, from, to, page);
+        } else {
+            return List.of();
+        }
         Map<Long, String> senderNames = new java.util.HashMap<>();
         List<SearchHitVO> hits = new ArrayList<>();
         for (MessageEntity m : rows) {
