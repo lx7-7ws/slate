@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
 import Lightbox from '../components/Lightbox'
-import { api } from '../api'
+import { api, fileUrl } from '../api'
 
 function timeText(value) {
   if (!value) return ''
@@ -133,7 +133,7 @@ export default function MomentsPage({ me }) {
               <div className="publish-images">
                 {images.map((src, index) => (
                   <div className="thumb" key={`${src}-${index}`}>
-                    <img src={src} alt="" onClick={() => setPreview(src)} />
+                    <img src={fileUrl(src)} alt="" onClick={() => setPreview(fileUrl(src))} />
                     <button
                       className="thumb-del"
                       onClick={() => setImages((prev) => prev.filter((_, i) => i !== index))}
@@ -201,7 +201,7 @@ export default function MomentsPage({ me }) {
               {moment.images?.length > 0 && (
                 <div className="moment-images">
                   {moment.images.map((src, index) => (
-                    <img key={index} src={src} alt="" onClick={() => setPreview(src)} />
+                    <img key={index} src={fileUrl(src)} alt="" onClick={() => setPreview(fileUrl(src))} />
                   ))}
                 </div>
               )}

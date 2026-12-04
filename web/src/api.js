@@ -4,6 +4,15 @@ export function getToken() {
   return localStorage.getItem(TOKEN_KEY) || ''
 }
 
+// 图片地址需要带登录凭证：<img> 发不了请求头，所以把 token 放 query
+export function fileUrl(path) {
+  if (!path || typeof path !== 'string') return path
+  if (!path.startsWith('/files/')) return path
+  const token = getToken()
+  if (!token) return path
+  return `${path}${path.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`
+}
+
 export function setToken(token) {
   if (token) localStorage.setItem(TOKEN_KEY, token)
   else localStorage.removeItem(TOKEN_KEY)

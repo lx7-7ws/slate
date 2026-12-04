@@ -99,10 +99,10 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
               <div className={`bubble ${mine ? 'mine' : 'theirs'} ${message.msgType === 2 ? 'media' : ''}`}>
                 {message.msgType === 2 ? (
                   <img
-                    src={message.content}
+                    src={fileUrl(message.content)}
                     alt="图片"
                     className="bubble-image"
-                    onClick={() => setPreview(message.content)}
+                    onClick={() => setPreview(fileUrl(message.content))}
                   />
                 ) : (
                   message.content

@@ -1,7 +1,17 @@
 package com.chatclone.common;
 
+import com.chatclone.auth.JwtUtil;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,6 +23,7 @@ import java.nio.file.Paths;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * 图片上传：本地磁盘落地，返回 /files 静态地址。
@@ -24,8 +35,16 @@ public class FileController {
     private static final Set<String> ALLOWED = Set.of("jpg", "jpeg", "png", "gif", "webp");
     private static final long MAX_SIZE = 10L * 1024 * 1024;
 
+    private static final Pattern SAFE_NAME = Pattern.compile("[A-Za-z0-9._-]{1,120}");
+
     @Value("${app.storage.root}")
     private String root;
+
+    private final JwtUtil jwtUtil;
+
+    public FileController(JwtUtil jwtUtil) {
+        this.jwtUtil = jwtUtil;
+    }
 
     @PostMapping("/api/upload")
     public ApiResponse<Map<String, String>> upload(@RequestParam("file") MultipartFile file) throws IOException {
@@ -47,5 +66,48 @@ public class FileController {
         String name = UUID.randomUUID().toString().replace("-", "") + "." + ext;
         file.transferTo(dir.resolve(name).toAbsolutePath());
         return ApiResponse.ok(Map.of("url", "/files/" + name));
+    }
+
+    /**
+     * 读取图片：必须带有效的登录凭证（?token= 或 Authorization 头），否则 401。
+     * 前端渲染 <img> 时无法加请求头，所以通过 query 传 token。
+     */
+    @GetMapping("/files/{name:.+}")
+    public ResponseEntity<Resource> read(@PathVariable String name,
+                                         @RequestParam(value = "token", required = false) String token,
+                                         @RequestHeader(value = "Authorization", required = false) String auth) {
+        String raw = token;
+        if ((raw == null || raw.isBlank()) && auth != null && auth.startsWith("Bearer ")) {
+            raw = auth.substring(7);
+        }
+        if (raw == null || jwtUtil.parseUserId(raw) == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        if (!SAFE_NAME.matcher(name).matches()) {
+            return ResponseEntity.notFound().build();
+        }
+        Path base = Paths.get(root).toAbsolutePath().normalize();
+        Path file = base.resolve(name).normalize();
+        if (!file.startsWith(base) || !Files.isRegularFile(file)) {
+            return ResponseEntity.notFound().build();
+        }
+        String type;
+        try {
+            type = Files.probeContentType(file);
+        } catch (IOException e) {
+            type = null;
+        }
+        MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        if (type != null) {
+            try {
+                mediaType = MediaType.parseMediaType(type);
+            } catch (Exception ignored) {
+                // 保持默认
+            }
+        }
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .cacheControl(CacheControl.noCache().cachePrivate())
+                .body(new FileSystemResource(file));
     }
 }

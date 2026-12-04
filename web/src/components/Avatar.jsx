@@ -1,9 +1,11 @@
+import { fileUrl } from '../api'
+
 export default function Avatar({ user, size = '' }) {
   const cls = ['avatar', size].filter(Boolean).join(' ')
   if (user?.avatar) {
     return (
       <div className={cls}>
-        <img src={user.avatar} alt={user.nickname || user.username || ''} />
+        <img src={fileUrl(user.avatar)} alt={user.nickname || user.username || ''} />
       </div>
     )
   }
