@@ -39,7 +39,6 @@ export default function Home({ user, setUser, onLogout }) {
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(true)
   const [toast, setToast] = useState('')
-  const [banner, setBanner] = useState(null)
 
   // 密保问题设置
   const [securityOpen, setSecurityOpen] = useState(false)
@@ -117,34 +116,8 @@ export default function Home({ user, setUser, onLogout }) {
   const wsRef = useRef(null)
   const activeRef = useRef(null)
   const timerRef = useRef(0)
-  const bannerTimerRef = useRef(0)
-  const tabRef = useRef('chats')
 
   activeRef.current = active
-  tabRef.current = tab
-
-  // 顶部消息横幅：同一个人再来消息就刷新倒计时，攒条数
-  function showBanner(conversation, text) {
-    setBanner((prev) =>
-      prev && prev.conversation.conversationId === conversation.conversationId
-        ? { conversation, text, count: (prev.count || 1) + 1 }
-        : { conversation, text, count: 1 }
-    )
-    window.clearTimeout(bannerTimerRef.current)
-    bannerTimerRef.current = window.setTimeout(() => setBanner(null), 4000)
-  }
-
-  function closeBanner() {
-    window.clearTimeout(bannerTimerRef.current)
-    setBanner(null)
-  }
-
-  function previewOf(message) {
-    if (!message) return ''
-    if (message.msgType === 2) return '[图片]'
-    if (message.msgType === 3) return '[消息已撤回]'
-    return (message.content || '').slice(0, 60)
-  }
 
   function notify(message) {
     setToast(message)
@@ -154,12 +127,9 @@ export default function Home({ user, setUser, onLogout }) {
 
   async function loadConversations() {
     try {
-      const list = await api.conversations()
-      setConversations(list)
-      return list
+      setConversations(await api.conversations())
     } catch (err) {
       notify(err.message)
-      return null
     }
   }
 
@@ -293,12 +263,7 @@ export default function Home({ user, setUser, onLogout }) {
           )
           api.markRead(current.conversationId).then(loadConversations).catch(() => {})
         } else {
-          // 不在这个会话里：先刷列表，再在顶部弹一条横幅
-          loadConversations().then((list) => {
-            if (tabRef.current === 'chats' && !activeRef.current) return
-            const conv = list ? list.find((c) => c.conversationId === incoming.conversationId) : null
-            if (conv) showBanner(conv, previewOf(incoming))
-          })
+          loadConversations()
         }
       }
 
@@ -313,13 +278,11 @@ export default function Home({ user, setUser, onLogout }) {
       closed = true
       window.clearInterval(heartbeat)
       window.clearTimeout(retryTimer)
-      window.clearTimeout(bannerTimerRef.current)
       if (wsRef.current) wsRef.current.close()
     }
   }, [])
 
   async function openChat(conversation) {
-    closeBanner()
     setTab('chats')
     setView({ name: 'chats' })
     setActive(conversation)
@@ -901,18 +864,6 @@ export default function Home({ user, setUser, onLogout }) {
         </div>
       )}
 
-      {banner && (
-        <div className="msg-banner" onClick={() => openChat(banner.conversation)}>
-          <Avatar size="sm" user={{ nickname: banner.conversation.name, avatar: banner.conversation.avatar }} />
-          <div className="msg-banner-main">
-            <div className="msg-banner-name">
-              {banner.conversation.name}
-              {banner.count > 1 && <span className="msg-banner-count">{banner.count} 条</span>}
-            </div>
-            <div className="msg-banner-text">{banner.text}</div>
-          </div>
-        </div>
-      )}
 
       {toast && <div className="toast">{toast}</div>}
     </div>
