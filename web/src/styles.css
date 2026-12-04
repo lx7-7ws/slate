@@ -1793,3 +1793,219 @@ html[data-theme='dark'] .shell.mobile .moment-card {
 .shell.mobile .row:active {
   background: rgba(118, 118, 128, 0.12);
 }
+
+/* ================= 浓苹果味（iOS 系统级） ================= */
+html[data-theme='light'] {
+  --accent: #007aff;
+}
+
+html[data-theme='dark'] {
+  --accent: #0a84ff;
+  --line: #2c2c2e;
+}
+
+/* 分组列表的灰底 */
+html[data-theme='light'] .shell.mobile {
+  background: #f2f2f7;
+}
+
+html[data-theme='dark'] .shell.mobile {
+  background: #000000;
+}
+
+/* 聊天页是独立的白/黑面 */
+html[data-theme='light'] .shell.mobile .chat {
+  background: #ffffff;
+}
+
+html[data-theme='dark'] .shell.mobile .chat {
+  background: #000000;
+}
+
+/* 大标题（iOS Large Title） */
+.shell.mobile .content-head {
+  padding: 8px 18px 6px;
+  border-bottom: 0;
+}
+
+.shell.mobile .content-head .title {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.shell.mobile .content-head .sub {
+  font-size: 13px;
+  color: var(--text-2);
+  letter-spacing: -0.005em;
+}
+
+/* 会话列表 → iOS 分组卡片 */
+.shell.mobile .list {
+  padding: 8px 16px calc(30px + env(safe-area-inset-bottom));
+  gap: 0;
+  border-bottom: 0;
+}
+
+.shell.mobile .row {
+  height: 60px;
+  padding: 0 14px;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 0.5px solid var(--line);
+}
+
+html[data-theme='light'] .shell.mobile .row {
+  background: #ffffff;
+}
+
+html[data-theme='dark'] .shell.mobile .row {
+  background: #1c1c1e;
+}
+
+.shell.mobile .row:first-child {
+  border-radius: 14px 14px 0 0;
+}
+
+.shell.mobile .row:last-child {
+  border-radius: 0 0 14px 14px;
+  border-bottom: 0;
+}
+
+.shell.mobile .row:only-child {
+  border-radius: 14px;
+}
+
+.shell.mobile .row:active {
+  background: #e5e5ea;
+}
+
+html[data-theme='dark'] .shell.mobile .row:active {
+  background: #2c2c2e;
+}
+
+/* 聊天导航栏：半透明毛玻璃 + 系统蓝返回 */
+.shell.mobile .chat-head {
+  height: 56px;
+  padding: 0 8px 0 4px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 0.5px solid var(--line);
+}
+
+html[data-theme='dark'] .shell.mobile .chat-head {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.shell.mobile .chat-back {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 500;
+  width: 34px;
+  height: 34px;
+}
+
+.shell.mobile .chat-name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.shell.mobile .chat-status {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* 输入栏：毛玻璃分隔 + 灰色圆角输入框 */
+.shell.mobile .chat-input {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-top: 0.5px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+}
+
+html[data-theme='dark'] .shell.mobile .chat-input {
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.shell.mobile .chat-input textarea {
+  background: #f0f0f3;
+  border-radius: 18px;
+  padding: 9px 14px;
+}
+
+html[data-theme='dark'] .shell.mobile .chat-input textarea {
+  background: #1c1c1e;
+}
+
+/* 发送键：iOS 圆形 */
+.shell.mobile .chat-input .send {
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 0;
+  position: relative;
+}
+
+.shell.mobile .chat-input .send::after {
+  content: '↑';
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 按钮统一成 iOS 圆角矩形 */
+.shell.mobile .btn {
+  border-radius: 12px;
+}
+
+/* 弹层：卡片圆角 */
+.modal {
+  border-radius: 18px;
+}
+
+/* 隐掉滚动条，贴近系统原生 */
+.shell.mobile *::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* iOS 大标题（列表页顶部） */
+.m-large {
+  padding: 8px 18px 2px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.shell.mobile .tabs {
+  display: none;
+}
+
+/* 朋友圈等内容面用纯白/纯黑，跟分组列表的灰底分开 */
+html[data-theme='light'] .shell.mobile .content {
+  background: #ffffff;
+}
+
+html[data-theme='dark'] .shell.mobile .content {
+  background: #000000;
+}
+
+.shell.mobile .content {
+  border-left: 0;
+}

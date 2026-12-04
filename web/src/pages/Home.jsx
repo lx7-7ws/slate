@@ -411,6 +411,12 @@ export default function Home({ user, onLogout }) {
           </div>
         </div>
 
+        {isMobile && (
+          <div className="m-large">
+            {tab === 'chats' ? '消息' : tab === 'contacts' ? '通讯录' : '发现'}
+          </div>
+        )}
+
         <div className="tabs">
           {[
             ['chats', '消息'],
