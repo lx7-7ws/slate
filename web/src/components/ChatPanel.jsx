@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
 import Lightbox from '../components/Lightbox'
+import { fileUrl } from '../api'
 
 function timeLabel(value) {
   if (!value) return ''
