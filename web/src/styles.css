@@ -1617,3 +1617,179 @@ html[data-theme='dark'] {
   --bubble-mine-bg: #16181c;
   --bubble-mine-fg: #e7e9ea;
 }
+
+/* ================= iOS 质感 ================= */
+html {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', 'Microsoft YaHei',
+    system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.011em;
+}
+
+body,
+button,
+input,
+textarea,
+select,
+.btn,
+.bubble,
+.m-pill-item,
+.tab,
+.row .title,
+.modal {
+  font-family: inherit;
+}
+
+/* 标题统一放大一档 */
+.content-head .title {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.shell.mobile .content-head .title {
+  font-size: 18px;
+}
+
+.shell.mobile .chat-head .chat-name {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.shell.mobile .row .title {
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+
+.shell.mobile .moment-author .title {
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+
+.shell.mobile .section-title {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* 气泡更像 iMessage：更圆的角、稍大的字 */
+.bubble {
+  font-size: 15px;
+  border-radius: 18px;
+  padding: 10px 14px;
+}
+
+.bubble-image {
+  border-radius: 12px;
+}
+
+/* 导航做成 iOS 分段控件：灰底、白色滑块 */
+.shell.mobile .m-pill {
+  background: rgba(118, 118, 128, 0.12);
+  border: 0;
+  box-shadow: none;
+  padding: 2px;
+  gap: 2px;
+}
+
+.shell.mobile .m-pill-item {
+  color: var(--text);
+  font-weight: 500;
+  border-radius: 999px;
+}
+
+.shell.mobile .m-pill-item.on {
+  background: #ffffff;
+  color: #000000;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+html[data-theme='dark'] .shell.mobile .m-pill {
+  background: rgba(118, 118, 128, 0.24);
+}
+
+html[data-theme='dark'] .shell.mobile .m-pill-item {
+  color: #e7e9ea;
+}
+
+html[data-theme='dark'] .shell.mobile .m-pill-item.on {
+  background: #636366;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* 圆形按钮更像 iOS 的悬浮按钮 */
+.shell.mobile .m-me,
+.shell.mobile .m-search-btn {
+  border: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+html[data-theme='light'] .shell.mobile .m-pill {
+  background: rgba(118, 118, 128, 0.12);
+  border: 0;
+  box-shadow: none;
+}
+
+html[data-theme='light'] .shell.mobile .m-pill-item.on {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+/* 分割线用 iOS 的浅灰 */
+html[data-theme='light'] {
+  --line: #e3e3e8;
+}
+
+html[data-theme='dark'] {
+  --line: #38383a;
+}
+
+/* 输入条／卡片圆角，靠近 iOS 的 12~18 */
+.shell.mobile .chat-input {
+  border-radius: 20px;
+}
+
+.shell.mobile .search-box,
+.shell.mobile .card-row,
+.shell.mobile .publish-box,
+.shell.mobile .moment-card {
+  border-radius: 18px;
+}
+
+/* 登录页标题更大更苹果 */
+.auth h1,
+.auth-title {
+  font-size: 30px;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+/* 朋友圈保持 X 的无卡片推文流，只是换成 iOS 的分隔线与留白 */
+.shell.mobile .moment-card {
+  border: 0;
+  border-radius: 0;
+  padding: 14px 2px 16px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+
+html[data-theme='light'] .shell.mobile .moment-card {
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-theme='dark'] .shell.mobile .moment-card {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* iOS 的列表项按下高亮 */
+.shell.mobile .row:active {
+  background: rgba(118, 118, 128, 0.12);
+}
