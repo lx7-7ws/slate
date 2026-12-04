@@ -3050,3 +3050,23 @@ body,
   height: var(--app-h, 100dvh);
   min-height: 0;
 }
+
+/* ========== 会话内搜索按钮：大一号的放大镜 ========== */
+.chat-search-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+  border-radius: 10px;
+  margin-left: auto;
+}
+
+.chat-search-btn svg {
+  display: block;
+}
+
+.chat-search-btn:active {
+  background: rgba(127, 127, 127, 0.14);
+}

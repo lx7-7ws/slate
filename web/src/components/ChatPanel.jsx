@@ -341,8 +341,12 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
           className="chat-search-btn"
           onClick={() => setSearchOpen(true)}
           title="搜索这个会话的聊天记录"
+          aria-label="搜索这个会话的聊天记录"
         >
-          ⌕
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.4" fill="none" stroke="currentColor" strokeWidth="1.7" />
+            <path d="M15.4 15.4 19.6 19.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          </svg>
         </button>
       </div>
 
