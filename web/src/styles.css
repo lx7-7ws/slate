@@ -2009,3 +2009,36 @@ html[data-theme='dark'] .shell.mobile .content {
 .shell.mobile .content {
   border-left: 0;
 }
+
+/* 顶部导航放大一档，跟大标题的比例对上 */
+.shell.mobile .m-nav {
+  height: calc(66px + env(safe-area-inset-top));
+  padding: 0 16px;
+  padding-top: env(safe-area-inset-top);
+}
+
+.shell.mobile .m-me,
+.shell.mobile .m-search-btn {
+  width: 42px;
+  height: 42px;
+}
+
+.shell.mobile .m-me .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+}
+
+.shell.mobile .m-search-btn {
+  font-size: 21px;
+}
+
+.shell.mobile .m-pill {
+  padding: 3px;
+}
+
+.shell.mobile .m-pill-item {
+  height: 34px;
+  padding: 0 17px;
+  font-size: 14px;
+}
