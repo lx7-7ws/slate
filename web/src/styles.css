@@ -2151,3 +2151,31 @@ html[data-theme='dark'] .shell.mobile .content {
   white-space: nowrap;
   cursor: pointer;
 }
+
+/* ---------- 回复按钮：更深的蓝（替代系统亮蓝） ---------- */
+:root {
+  --reply-blue: #4C8DFF;
+}
+
+html[data-theme='light'] {
+  --reply-blue: #1155CC;
+}
+
+.moment-comment .reply-btn {
+  color: var(--reply-blue);
+  font-weight: 500;
+}
+
+.moment-comment .reply-prefix {
+  color: var(--reply-blue);
+  opacity: 0.75;
+}
+
+.reply-chip {
+  color: var(--reply-blue);
+  background: rgba(76, 141, 255, 0.14);
+}
+
+html[data-theme='light'] .reply-chip {
+  background: rgba(17, 85, 204, 0.09);
+}
