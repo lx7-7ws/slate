@@ -12,7 +12,7 @@ function timeLabel(value) {
   return `${hh}:${mm}`
 }
 
-export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onBack, placeholder }) {
+export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onBack, placeholder, highlightSeq }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
@@ -45,6 +45,17 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
     const el = bodyRef.current
     if (el && atBottomRef.current) el.scrollTop = el.scrollHeight
   }, [messages.length])
+
+  // 从搜索跳进来时，滚到那条消息，并短暂描个边
+  useEffect(() => {
+    if (!highlightSeq) return
+    const el = bodyRef.current
+    if (!el) return
+    const target = el.querySelector(`[data-seq="${highlightSeq}"]`)
+    if (!target) return
+    atBottomRef.current = false
+    target.scrollIntoView({ block: 'center' })
+  }, [highlightSeq, messages.length])
 
   function handleScroll() {
     const el = bodyRef.current
@@ -233,7 +244,11 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
             )
           }
           return (
-            <div key={message.id ?? `${message.seq}`} className={`msg-row ${mine ? 'mine' : ''}`}>
+            <div
+              key={message.id ?? `${message.seq}`}
+              data-seq={message.seq}
+              className={`msg-row ${mine ? 'mine' : ''} ${highlightSeq === message.seq ? 'highlight' : ''}`}
+            >
               {!mine && <Avatar user={{ nickname: conv.name, avatar: conv.avatar }} size="sm" />}
               <div
                 className={`bubble ${mine ? 'mine' : 'theirs'} ${message.msgType === 2 ? 'media' : ''} ${message.msgType === 4 ? 'voice' : ''}`}

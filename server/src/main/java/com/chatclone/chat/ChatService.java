@@ -2,6 +2,7 @@ package com.chatclone.chat;
 
 import com.chatclone.chat.dto.ConversationVO;
 import com.chatclone.chat.dto.MessageVO;
+import com.chatclone.chat.dto.SearchHitVO;
 import com.chatclone.chat.dto.SendMessageReq;
 import com.chatclone.common.BizException;
 import com.chatclone.common.ErrorCode;
@@ -83,6 +84,57 @@ public class ChatService {
                         ? LocalDateTime.MIN : v.getLastMessageAt())
                 .reversed());
         return result;
+    }
+
+    /**
+     * 聊天记录搜索：只搜文本消息，跨会话（或指定会话）。
+     * 关键词上限 40 字，一次最多 40 条。
+     */
+    public List<SearchHitVO> search(Long userId, String keyword, Long conversationId) {
+        String q = keyword == null ? "" : keyword.trim();
+        if (q.isEmpty()) {
+            return List.of();
+        }
+        if (q.length() > 40) {
+            q = q.substring(0, 40);
+        }
+        Map<Long, ConversationVO> convMap = new java.util.HashMap<>();
+        for (ConversationVO vo : listConversations(userId)) {
+            convMap.put(vo.getConversationId(), vo);
+        }
+        List<Long> targets;
+        if (conversationId != null) {
+            requireMember(conversationId, userId);
+            targets = List.of(conversationId);
+        } else {
+            targets = new ArrayList<>(convMap.keySet());
+        }
+        if (targets.isEmpty()) {
+            return List.of();
+        }
+        List<MessageEntity> rows = messageRepository
+                .findByConversationIdInAndMsgTypeAndContentContainingOrderBySeqDesc(
+                        targets, 1, q, PageRequest.of(0, 40));
+        Map<Long, String> senderNames = new java.util.HashMap<>();
+        List<SearchHitVO> hits = new ArrayList<>();
+        for (MessageEntity m : rows) {
+            String sender = senderNames.computeIfAbsent(m.getSenderId(), id ->
+                    userRepository.findById(id)
+                            .map(u -> u.getNickname() == null ? u.getUsername() : u.getNickname())
+                            .orElse("有人"));
+            ConversationVO conv = convMap.get(m.getConversationId());
+            hits.add(SearchHitVO.builder()
+                    .conversationId(m.getConversationId())
+                    .conversationName(conv == null ? "会话" : conv.getName())
+                    .conversationAvatar(conv == null ? null : conv.getAvatar())
+                    .messageId(m.getId())
+                    .seq(m.getSeq())
+                    .content(m.getContent())
+                    .createdAt(m.getCreatedAt())
+                    .senderName(sender)
+                    .build());
+        }
+        return hits;
     }
 
     public List<MessageVO> history(Long userId, Long conversationId, Long beforeSeq, Long afterSeq, Integer limit) {

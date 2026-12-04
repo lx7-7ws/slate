@@ -3,6 +3,7 @@ package com.chatclone.chat;
 import com.chatclone.auth.UserContext;
 import com.chatclone.chat.dto.ConversationVO;
 import com.chatclone.chat.dto.MessageVO;
+import com.chatclone.chat.dto.SearchHitVO;
 import com.chatclone.chat.dto.SendMessageReq;
 import com.chatclone.common.ApiResponse;
 import jakarta.validation.Valid;
@@ -53,6 +54,12 @@ public class ChatController {
                                                  @RequestParam(value = "afterSeq", required = false) Long afterSeq,
                                                  @RequestParam(value = "limit", required = false) Integer limit) {
         return ApiResponse.ok(chatService.history(UserContext.require(), id, beforeSeq, afterSeq, limit));
+    }
+
+    @GetMapping("/search")
+    public ApiResponse<List<SearchHitVO>> search(@RequestParam("q") String q,
+                                                 @RequestParam(value = "conversationId", required = false) Long conversationId) {
+        return ApiResponse.ok(chatService.search(UserContext.require(), q, conversationId));
     }
 
     @PostMapping("/conversations/{id}/messages/{messageId}/recall")

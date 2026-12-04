@@ -3,6 +3,7 @@ package com.chatclone.chat;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,4 +18,8 @@ public interface MessageRepository extends JpaRepository<MessageEntity, Long> {
     Optional<MessageEntity> findFirstByConversationIdOrderBySeqDesc(Long conversationId);
 
     List<MessageEntity> findByConversationIdOrderBySeqAsc(Long conversationId);
+
+    /** 聊天记录搜索：只在文本消息里找，按时间倒序 */
+    List<MessageEntity> findByConversationIdInAndMsgTypeAndContentContainingOrderBySeqDesc(
+            Collection<Long> conversationIds, Integer msgType, String keyword, Pageable pageable);
 }
