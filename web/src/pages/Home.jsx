@@ -29,6 +29,18 @@ function shortTime(value) {
   return sameDay ? `${hh}:${mm}` : `${date.getMonth() + 1}/${date.getDate()}`
 }
 
+
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"
+      />
+    </svg>
+  )
+}
+
 export default function Home({ user, setUser, onLogout }) {
   const [tab, setTab] = useState('chats')
   const [view, setView] = useState({ name: 'friends' })
@@ -51,6 +63,7 @@ export default function Home({ user, setUser, onLogout }) {
 
   // 密保问题设置
   const [securityOpen, setSecurityOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [secQ, setSecQ] = useState('')
   const [secA, setSecA] = useState('')
   const [secErr, setSecErr] = useState('')
@@ -821,9 +834,18 @@ export default function Home({ user, setUser, onLogout }) {
               </div>
             )}
             <div className="content-body">
-              <div className="scroll">
+              <div className="scroll pcard-page">
                 <ProfileCard
                   isMe
+                  topAction={
+                    <button
+                      className="pcard-gear"
+                      aria-label="设置"
+                      onClick={() => setSettingsOpen(true)}
+                    >
+                      <GearIcon />
+                    </button>
+                  }
                   onUpdateUser={(next) => setUser && setUser(next)}
                   onOpenWall={() => {
                     setTab('discover')
@@ -845,9 +867,14 @@ export default function Home({ user, setUser, onLogout }) {
               </div>
             )}
             <div className="content-body">
-              <div className="scroll">
+              <div className="scroll pcard-page">
                 <ProfileCard
                   userId={view.friend.friendId || view.friend.id}
+                  topAction={
+                    <button className="pcard-action" onClick={() => startChatWith(view.friend)}>
+                      发消息
+                    </button>
+                  }
                   onOpenWall={() => {
                     setTab('discover')
                     setView({ name: 'discover' })
@@ -880,6 +907,46 @@ export default function Home({ user, setUser, onLogout }) {
 
         {tab === 'discover' && <MomentsPage me={user} />}
       </main>
+
+      {settingsOpen && (
+        <div className="modal-mask" onClick={() => setSettingsOpen(false)}>
+          <div className="modal settings-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="title">设置</div>
+            <button
+              className="set-row"
+              onClick={() => {
+                setTheme(theme === 'light' ? 'dark' : 'light')
+              }}
+            >
+              <span>外观</span>
+              <span className="set-val">{theme === 'light' ? '浅色' : '深色'}</span>
+            </button>
+            <button
+              className="set-row"
+              onClick={() => {
+                setSettingsOpen(false)
+                togglePush()
+              }}
+            >
+              <span>消息通知</span>
+              <span className="set-val">开 / 关</span>
+            </button>
+            <button
+              className="set-row"
+              onClick={() => {
+                setSettingsOpen(false)
+                openSecurity()
+              }}
+            >
+              <span>密保问题</span>
+              <span className="set-val">›</span>
+            </button>
+            <button className="set-row danger" onClick={onLogout}>
+              <span>退出登录</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {securityOpen && (
         <div className="modal-mask" onClick={() => setSecurityOpen(false)}>

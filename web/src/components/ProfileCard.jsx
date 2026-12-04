@@ -104,7 +104,7 @@ function AvatarCropper({ src, onCancel, onDone }) {
  * 一张卡：头像 / 名字 / @用户名 / 加入时间 / 一句话 / 最近说的一句话
  * 自己的卡可以就地改：点头像换图，点名字改名字，点一句话改一句话。
  */
-export default function ProfileCard({ userId, isMe, onUpdateUser, onOpenWall }) {
+export default function ProfileCard({ userId, isMe, onUpdateUser, onOpenWall, topAction }) {
   const [card, setCard] = useState(null)
   const [editing, setEditing] = useState(null)
   const [draft, setDraft] = useState('')
@@ -179,6 +179,7 @@ export default function ProfileCard({ userId, isMe, onUpdateUser, onOpenWall }) 
   return (
     <div className="pcard-wrap">
       <div className="pcard">
+        {topAction}
         <button
           type="button"
           className={`pcard-avatar ${isMe ? 'editable' : ''}`}
