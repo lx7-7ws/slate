@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: chatclone-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: chatclone
+      MYSQL_DATABASE: chatclone
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pchatclone"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  server:
+    build: ./server
+    container_name: chatclone-server
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 18082
+      DB_URL: jdbc:mysql://mysql:3306/chatclone?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: root
+      DB_PASSWORD: chatclone
+      DB_DRIVER: com.mysql.cj.jdbc.Driver
+      JWT_SECRET: change-this-to-a-long-random-secret-in-production-0123456789
+      UPLOAD_ROOT: /data/upload
+    ports:
+      - "18082:18082"
+    volumes:
+      - upload-data:/data/upload
+
+  web:
+    build: ./web
+    container_name: chatclone-web
+    depends_on:
+      - server
+    ports:
+      - "8088:80"
+
+volumes:
+  mysql-data:
+  upload-data:

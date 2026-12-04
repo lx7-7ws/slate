@@ -1,0 +1,605 @@
+import { useEffect, useRef, useState } from 'react'
+import Avatar from '../components/Avatar'
+import ChatPanel from '../components/ChatPanel'
+import MomentsPage from './MomentsPage'
+import { api, getToken } from '../api'
+
+const REQ_STATUS = { 0: '待处理', 1: '已通过', 2: '已拒绝' }
+const PAGE_SIZE = 30
+
+function shortTime(value) {
+  if (!value) return ''
+  const date = new Date(String(value).replace(' ', 'T'))
+  if (Number.isNaN(date.getTime())) return ''
+  const now = new Date()
+  const sameDay = date.toDateString() === now.toDateString()
+  const hh = String(date.getHours()).padStart(2, '0')
+  const mm = String(date.getMinutes()).padStart(2, '0')
+  return sameDay ? `${hh}:${mm}` : `${date.getMonth() + 1}/${date.getDate()}`
+}
+
+export default function Home({ user, onLogout }) {
+  const [tab, setTab] = useState('chats')
+  const [view, setView] = useState({ name: 'friends' })
+  const [friends, setFriends] = useState([])
+  const [requests, setRequests] = useState({ received: [], sent: [] })
+  const [conversations, setConversations] = useState([])
+  const [active, setActive] = useState(null)
+  const [messages, setMessages] = useState([])
+  const [msgLoading, setMsgLoading] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [toast, setToast] = useState('')
+
+  const [keyword, setKeyword] = useState('')
+  const [results, setResults] = useState([])
+  const [searching, setSearching] = useState(false)
+  const [remark, setRemark] = useState('')
+
+  const wsRef = useRef(null)
+  const activeRef = useRef(null)
+  const timerRef = useRef(0)
+
+  activeRef.current = active
+
+  function notify(message) {
+    setToast(message)
+    window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => setToast(''), 2200)
+  }
+
+  async function loadConversations() {
+    try {
+      setConversations(await api.conversations())
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
+  async function reload() {
+    try {
+      const [friendList, requestList] = await Promise.all([api.friends(), api.requests()])
+      setFriends(friendList)
+      setRequests(requestList)
+    } catch (err) {
+      notify(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    reload()
+    loadConversations()
+    // 轮询兜底：好友申请/好友列表/会话列表没有实时推送，每 15 秒静默刷新一次
+    const tick = window.setInterval(() => {
+      reload()
+      loadConversations()
+    }, 15000)
+    return () => window.clearInterval(tick)
+  }, [])
+
+  // 长连接：只接收推送，发送走 REST
+  useEffect(() => {
+    let closed = false
+    let retryTimer = 0
+    let heartbeat = 0
+
+    function connect() {
+      const token = getToken()
+      if (!token) return
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws'
+      const ws = new WebSocket(`${proto}://${location.host}/ws/chat?token=${encodeURIComponent(token)}`)
+      wsRef.current = ws
+
+      ws.onopen = () => {
+        heartbeat = window.setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping' }))
+        }, 25000)
+        // 断线补齐：重连后把当前会话最近的一页拉回来，按 seq 去重合并
+        const current = activeRef.current
+        if (current) {
+          api
+            .messages(current.conversationId)
+            .then((rows) => {
+              if (!rows.length) return
+              setMessages((prev) => {
+                const bySeq = new Map(prev.map((m) => [m.seq, m]))
+                rows.forEach((m) => bySeq.set(m.seq, m))
+                return Array.from(bySeq.values()).sort((a, b) => Number(a.seq) - Number(b.seq))
+              })
+            })
+            .catch(() => {})
+        }
+      }
+
+      ws.onmessage = (event) => {
+        let payload
+        try {
+          payload = JSON.parse(event.data)
+        } catch {
+          return
+        }
+        if (payload.event === 'recall' && payload.data) {
+          const recalled = payload.data
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === recalled.id || (recalled.seq && m.seq === recalled.seq)
+                ? { ...m, msgType: 3, content: null }
+                : m
+            )
+          )
+          loadConversations()
+          return
+        }
+        if (payload.event !== 'message' || !payload.data) return
+        const incoming = payload.data
+        const current = activeRef.current
+        if (current && incoming.conversationId === current.conversationId) {
+          setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]))
+          setConversations((prev) =>
+            prev.map((c) => (c.conversationId === current.conversationId ? { ...c, unread: 0 } : c))
+          )
+          api.markRead(current.conversationId).then(loadConversations).catch(() => {})
+        } else {
+          loadConversations()
+        }
+      }
+
+      ws.onclose = () => {
+        window.clearInterval(heartbeat)
+        if (!closed) retryTimer = window.setTimeout(connect, 3000)
+      }
+    }
+
+    connect()
+    return () => {
+      closed = true
+      window.clearInterval(heartbeat)
+      window.clearTimeout(retryTimer)
+      if (wsRef.current) wsRef.current.close()
+    }
+  }, [])
+
+  async function openChat(conversation) {
+    setTab('chats')
+    setView({ name: 'chats' })
+    setActive(conversation)
+    setMessages([])
+    setMsgLoading(true)
+    try {
+      const rows = await api.messages(conversation.conversationId)
+      setMessages(rows)
+      setHasMore(rows.length >= PAGE_SIZE)
+      await api.markRead(conversation.conversationId)
+      setConversations((prev) =>
+        prev.map((c) => (c.conversationId === conversation.conversationId ? { ...c, unread: 0 } : c))
+      )
+    } catch (err) {
+      notify(err.message)
+    } finally {
+      setMsgLoading(false)
+    }
+  }
+
+  async function loadMore() {
+    if (!active || messages.length === 0) return
+    try {
+      const rows = await api.messages(active.conversationId, messages[0].seq)
+      setMessages((prev) => [...rows, ...prev])
+      setHasMore(rows.length >= PAGE_SIZE)
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
+  async function send(text) {
+    if (!active) return
+    try {
+      const message = await api.sendMessage(active.conversationId, { msgType: 1, content: text })
+      setMessages((prev) => [...prev, message])
+      loadConversations()
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
+  async function sendImage(file) {
+    if (!active) return
+    try {
+      const { url } = await api.uploadImage(file)
+      const message = await api.sendMessage(active.conversationId, { msgType: 2, content: url })
+      setMessages((prev) => [...prev, message])
+      loadConversations()
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
+  async function recall(message) {
+    if (!active || !message.id) return
+    try {
+      const updated = await api.recallMessage(active.conversationId, message.id)
+      setMessages((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
+      loadConversations()
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
+  async function startChatWith(friend) {
+    try {
+      const conversation = await api.openChat(friend.friendId)
+      await loadConversations()
+      await openChat(conversation)
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
+  async function search() {
+    const kw = keyword.trim()
+    if (!kw) return
+    setSearching(true)
+    try {
+      setResults(await api.searchUsers(kw))
+    } catch (err) {
+      notify(err.message)
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  async function addFriend(target) {
+    try {
+      const message = await api.sendRequest({ toUserId: target.id, message: '你好，我想加你为好友' })
+      notify(message)
+      await reload()
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
+  async function handleRequest(id, accept) {
+    try {
+      await api.handleRequest(id, accept)
+      notify(accept ? '已添加为好友' : '已拒绝该申请')
+      setView({ name: 'friends' })
+      await reload()
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
+  async function saveRemark(friend) {
+    try {
+      await api.updateRemark({ friendId: friend.friendId, remark })
+      notify('备注已保存')
+      setView({ name: 'friends' })
+      await reload()
+      loadConversations()
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
+  async function removeFriend(friend) {
+    if (!window.confirm(`确定删除好友「${friend.displayName}」吗？`)) return
+    try {
+      await api.deleteFriend(friend.friendId)
+      notify('已删除好友')
+      setView({ name: 'friends' })
+      await reload()
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
+  function openFriend(friend) {
+    setRemark(friend.remark || '')
+    setView({ name: 'friend', friend })
+  }
+
+  const pendingCount = requests.received.length
+  const totalUnread = conversations.reduce((sum, c) => sum + (c.unread || 0), 0)
+
+  return (
+    <div className="shell">
+      <aside className="sidebar">
+        <div className="sidebar-head">
+          <Avatar user={user} />
+          <div style={{ minWidth: 0 }}>
+            <div className="name">{user.nickname}</div>
+            <div className="sub">@{user.username}</div>
+          </div>
+          <button className="logout" onClick={onLogout}>
+            退出
+          </button>
+        </div>
+
+        <div className="tabs">
+          {[
+            ['chats', '消息'],
+            ['contacts', '通讯录'],
+            ['discover', '发现']
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              className={`tab ${tab === key ? 'active' : ''}`}
+              onClick={() => {
+                setTab(key)
+                setView(key === 'contacts' ? { name: 'friends' } : { name: key })
+              }}
+            >
+              {label}
+              {key === 'contacts' && pendingCount > 0 && <span className="dot" />}
+              {key === 'chats' && totalUnread > 0 && tab !== 'chats' && <span className="dot" />}
+            </button>
+          ))}
+        </div>
+
+        <div className="list">
+          {loading && <div className="empty">加载中…</div>}
+
+          {!loading && tab === 'chats' && (
+            <>
+              {conversations.length === 0 && <div className="empty">还没有会话</div>}
+              {conversations.map((item) => (
+                <div
+                  key={item.conversationId}
+                  className={`row ${active && active.conversationId === item.conversationId ? 'active' : ''}`}
+                  onClick={() => openChat(item)}
+                >
+                  <Avatar user={{ nickname: item.name, avatar: item.avatar }} />
+                  <div className="main">
+                    <div className="title">{item.name}</div>
+                    <div className="desc">{item.lastMessage || '开始聊天'}</div>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                    <span className="time">{shortTime(item.lastMessageAt)}</span>
+                    {item.unread > 0 && <span className="unread-badge">{item.unread > 99 ? '99+' : item.unread}</span>}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+
+          {!loading && tab === 'contacts' && (
+            <>
+              <div
+                className={`row ${view.name === 'requests' ? 'active' : ''}`}
+                onClick={() => setView({ name: 'requests' })}
+              >
+                <div className="avatar">+</div>
+                <div className="main">
+                  <div className="title">新的朋友</div>
+                  <div className="desc">{pendingCount > 0 ? `${pendingCount} 条待处理` : '暂无新申请'}</div>
+                </div>
+              </div>
+
+              <div
+                className={`row ${view.name === 'add' ? 'active' : ''}`}
+                onClick={() => setView({ name: 'add' })}
+              >
+                <div className="avatar">⌕</div>
+                <div className="main">
+                  <div className="title">添加好友</div>
+                  <div className="desc">搜索用户名或昵称</div>
+                </div>
+              </div>
+
+              <div className="section-title">好友 · {friends.length}</div>
+              {friends.length === 0 && <div className="empty">还没有好友，去添加一个吧</div>}
+              {friends.map((friend) => (
+                <div
+                  key={friend.friendId}
+                  className={`row ${view.name === 'friend' && view.friend.friendId === friend.friendId ? 'active' : ''}`}
+                  onClick={() => openFriend(friend)}
+                >
+                  <Avatar user={friend} />
+                  <div className="main">
+                    <div className="title">{friend.displayName}</div>
+                    <div className="desc">@{friend.username}</div>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+
+          {!loading && tab === 'discover' && (
+            <div
+              className={`row ${view.name === 'discover' ? 'active' : ''}`}
+              onClick={() => setView({ name: 'discover' })}
+            >
+              <div className="avatar">◍</div>
+              <div className="main">
+                <div className="title">朋友圈</div>
+                <div className="desc">好友动态</div>
+              </div>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      <main className="content">
+        {tab === 'chats' &&
+          (active ? (
+            <>
+              <ChatPanel
+                conv={active}
+                me={user}
+                messages={messages}
+                loading={msgLoading}
+                hasMore={hasMore}
+                onLoadMore={loadMore}
+                onSend={send}
+                onSendImage={sendImage}
+                onRecall={recall}
+              />
+            </>
+          ) : (
+            <>
+              <div className="content-head">
+                <div className="title">消息</div>
+                <div className="sub">{conversations.length} 个会话</div>
+              </div>
+              <div className="placeholder">
+                <div className="big">选择一个会话</div>
+                <div>或从通讯录里点开好友，发第一条消息</div>
+              </div>
+            </>
+          ))}
+
+        {tab === 'contacts' && view.name === 'friends' && (
+          <>
+            <div className="content-head">
+              <div className="title">通讯录</div>
+              <div className="sub">{friends.length} 位好友</div>
+            </div>
+            <div className="placeholder">
+              <div className="big">选择一位好友</div>
+              <div>可以查看资料、设置备注或删除好友</div>
+            </div>
+          </>
+        )}
+
+        {tab === 'contacts' && view.name === 'requests' && (
+          <>
+            <div className="content-head">
+              <div className="title">新的朋友</div>
+              <div className="sub">{pendingCount} 条待处理</div>
+            </div>
+            <div className="content-body">
+              <div className="scroll">
+                <div className="section-title">收到的申请</div>
+                {requests.received.length === 0 && <div className="empty">暂时没有新的好友申请</div>}
+                {requests.received.map((request) => (
+                  <div className="card-row" key={request.id}>
+                    <Avatar user={request.fromUser} />
+                    <div className="main">
+                      <div className="title">{request.fromUser?.nickname}</div>
+                      <div className="desc">{request.message || '请求添加你为好友'}</div>
+                    </div>
+                    <div className="ops">
+                      <button className="btn sm" onClick={() => handleRequest(request.id, true)}>
+                        接受
+                      </button>
+                      <button className="btn ghost sm" onClick={() => handleRequest(request.id, false)}>
+                        拒绝
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
+                <div className="section-title">我发出的申请</div>
+                {requests.sent.length === 0 && <div className="empty">还没有发出过申请</div>}
+                {requests.sent.map((request) => (
+                  <div className="card-row" key={request.id}>
+                    <Avatar user={request.toUser} />
+                    <div className="main">
+                      <div className="title">{request.toUser?.nickname}</div>
+                      <div className="desc">{request.message || '未填写验证语'}</div>
+                    </div>
+                    <div className="tiny">{REQ_STATUS[request.status] || ''}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === 'contacts' && view.name === 'add' && (
+          <>
+            <div className="content-head">
+              <div className="title">添加好友</div>
+            </div>
+            <div className="content-body">
+              <div className="scroll">
+                <div className="search-box">
+                  <input
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && search()}
+                    placeholder="输入用户名或昵称搜索"
+                  />
+                  <button className="btn sm" onClick={search} disabled={searching}>
+                    {searching ? '搜索中' : '搜索'}
+                  </button>
+                </div>
+
+                {results.length === 0 && <div className="empty">输入关键词开始搜索</div>}
+                {results.map((item) => (
+                  <div className="card-row" key={item.id}>
+                    <Avatar user={item} />
+                    <div className="main">
+                      <div className="title">{item.nickname}</div>
+                      <div className="desc">
+                        @{item.username}
+                        {item.bio ? ` · ${item.bio}` : ''}
+                      </div>
+                    </div>
+                    <div className="ops">
+                      {item.friend ? (
+                        <span className="tiny">已是好友</span>
+                      ) : (
+                        <button className="btn sm" onClick={() => addFriend(item)}>
+                          添加
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === 'contacts' && view.name === 'friend' && (
+          <>
+            <div className="content-head">
+              <div className="title">{view.friend.displayName}</div>
+            </div>
+            <div className="content-body">
+              <div className="scroll">
+                <div style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '8px 0 20px' }}>
+                  <Avatar user={view.friend} size="lg" />
+                  <div>
+                    <div style={{ fontSize: 17 }}>{view.friend.displayName}</div>
+                    <div className="tiny" style={{ marginTop: 4 }}>
+                      @{view.friend.username}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label>备注名</label>
+                  <input
+                    value={remark}
+                    onChange={(e) => setRemark(e.target.value)}
+                    placeholder="不填则显示昵称"
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+                  <button className="btn" onClick={() => saveRemark(view.friend)}>
+                    保存备注
+                  </button>
+                  <button className="btn ghost" onClick={() => startChatWith(view.friend)}>
+                    发消息
+                  </button>
+                  <button className="btn danger" onClick={() => removeFriend(view.friend)}>
+                    删除好友
+                  </button>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === 'discover' && <MomentsPage me={user} />}
+      </main>
+
+      {toast && <div className="toast">{toast}</div>}
+    </div>
+  )
+}

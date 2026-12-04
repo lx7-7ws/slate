@@ -1,0 +1,57 @@
+package com.chatclone.chat;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
+
+/**
+ * 聊天长连接：只承载推送与心跳，发送消息仍走 REST，保证落库与序号分配在事务内完成。
+ */
+@Component
+@RequiredArgsConstructor
+public class ChatWsHandler extends TextWebSocketHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatWsHandler.class);
+    private static final String ATTR_USER = "userId";
+
+    private final WsHub wsHub;
+    private final ObjectMapper objectMapper;
+
+    @Override
+    public void afterConnectionEstablished(WebSocketSession session) throws Exception {
+        Long userId = (Long) session.getAttributes().get(ATTR_USER);
+        if (userId == null) {
+            session.close(CloseStatus.NOT_ACCEPTABLE);
+            return;
+        }
+        wsHub.register(userId, session);
+        log.info("ws connected, userId={}, session={}", userId, session.getId());
+    }
+
+    @Override
+    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+        JsonNode node = objectMapper.readTree(message.getPayload());
+        String type = node.path("type").asText("");
+        if ("ping".equals(type)) {
+            synchronized (session) {
+                session.sendMessage(new TextMessage("{\"event\":\"pong\"}"));
+            }
+        }
+    }
+
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        Long userId = (Long) session.getAttributes().get(ATTR_USER);
+        if (userId != null) {
+            wsHub.unregister(userId, session);
+        }
+        log.info("ws closed, userId={}, status={}", userId, status);
+    }
+}

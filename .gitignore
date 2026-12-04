@@ -1,0 +1,25 @@
+# 依赖与构建产物（不要提交，Render 构建时会自己生成）
+web/node_modules/
+web/dist/
+server/target/
+server/data/
+
+# 本地数据库与上传文件（含真实用户数据，务必忽略）
+*.mv.db
+*.trace.db
+*.lock.db
+data/upload/
+
+# 日志与 IDE
+*.log
+logs/
+.idea/
+.vscode/
+.venv/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 注意：server/src/main/resources/static/ 里的前端产物必须提交，
+# 否则线上打开是白页（单端口版靠它提供页面）

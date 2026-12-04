@@ -1,0 +1,31 @@
+# ChatClone 单镜像单端口版：前端已内嵌进 jar，一个容器跑完页面 + API + WebSocket
+# 适用：Render（免费 512MB）、HuggingFace Spaces（端口 7860）、Railway、Zeabur、任意 VPS
+
+# ---------- 构建 ----------
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q -DskipTests package
+
+# ---------- 运行 ----------
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+
+ENV TZ=Asia/Shanghai
+# 免费实例给 512MB，堆必须收着用
+ENV JAVA_OPTS="-Xmx300m -XX:MaxMetaspaceSize=120m -XX:+UseSerialGC -Xss512k"
+# 数据与上传默认落在容器内（免费层重启即清空）。
+# 接外部 MySQL 时不改镜像，在平台里注入这 4 个环境变量即可（会覆盖下面的默认值）：
+#   DB_URL      jdbc:mysql://<host>:4000/<db>?sslMode=REQUIRED&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+#   DB_USER / DB_PASSWORD / DB_DRIVER=com.mysql.cj.jdbc.Driver
+ENV DB_URL="jdbc:h2:file:/data/imdb;MODE=MySQL;DATABASE_TO_LOWER=TRUE"
+ENV UPLOAD_ROOT=/data/upload
+
+RUN mkdir -p /data/upload
+# Render 会把端口注入 PORT；本地/Spaces 默认 7860
+EXPOSE 7860
+
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-7860} $JAVA_OPTS -jar app.jar"]

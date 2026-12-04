@@ -1,0 +1,26 @@
+# Render Blueprint：在 Render 里选「New → Blueprint」，指向这个仓库即可一键建服务
+# 免费层：512MB 内存 / 共享 CPU / 15 分钟无流量休眠 / 无信用卡要求
+#
+# 关于数据库：
+#   默认走容器内 H2 文件库（/data/imdb），实例重启会清空账号与消息。
+#   推荐接一个外部 MySQL（TiDB Cloud Starter 免费 5 GiB，见 docs/deploy-external-db.md），
+#   这样容器怎么重启数据都在。外接库的 4 个变量请到 Dashboard → Environment 手动添加，
+#   不要写进仓库（里面有密码）：
+#     DB_URL      jdbc:mysql://<host>:4000/slate?sslMode=REQUIRED&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+#     DB_USER     <user>
+#     DB_PASSWORD <password>
+#     DB_DRIVER   com.mysql.cj.jdbc.Driver
+services:
+  - type: web
+    name: slate
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./server/Dockerfile.allinone
+    dockerContext: ./server
+    healthCheckPath: /
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: UPLOAD_ROOT
+        value: /data/upload

@@ -1,0 +1,292 @@
+package com.chatclone.chat;
+
+import com.chatclone.chat.dto.ConversationVO;
+import com.chatclone.chat.dto.MessageVO;
+import com.chatclone.chat.dto.SendMessageReq;
+import com.chatclone.common.BizException;
+import com.chatclone.common.ErrorCode;
+import com.chatclone.common.IdGen;
+import com.chatclone.friend.FriendEntity;
+import com.chatclone.friend.FriendRepository;
+import com.chatclone.friend.FriendService;
+import com.chatclone.user.UserEntity;
+import com.chatclone.user.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class ChatService {
+
+    private static final int SINGLE = 1;
+    private static final int DEFAULT_PAGE = 30;
+
+    private final ConversationRepository conversationRepository;
+    private final ConversationMemberRepository memberRepository;
+    private final MessageRepository messageRepository;
+    private final FriendRepository friendRepository;
+    private final FriendService friendService;
+    private final UserRepository userRepository;
+    private final WsHub wsHub;
+
+    /**
+     * 打开单聊：不存在就创建。创建时会话行与两条成员记录一起写入。
+     */
+    @Transactional
+    public ConversationVO openSingle(Long userId, Long peerId) {
+        if (userId.equals(peerId)) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "不能和自己聊天");
+        }
+        if (!friendService.isFriend(userId, peerId)) {
+            throw new BizException(ErrorCode.FORBIDDEN, "对方不是你的好友");
+        }
+        Long conversationId = conversationRepository.findSingleConversationId(userId, peerId);
+        if (conversationId == null) {
+            conversationId = createSingleConversation(userId, peerId);
+        }
+        ConversationMemberEntity member = requireMember(conversationId, userId);
+        return toVO(conversationRepository.findById(conversationId).orElseThrow(), member, userId);
+    }
+
+    public List<ConversationVO> listConversations(Long userId) {
+        List<ConversationMemberEntity> members = memberRepository.findByUserId(userId);
+        if (members.isEmpty()) {
+            return List.of();
+        }
+        List<Long> convIds = members.stream().map(ConversationMemberEntity::getConversationId).toList();
+        List<ConversationEntity> conversations = conversationRepository.findAllById(convIds);
+        Map<Long, ConversationEntity> convMap = conversations.stream()
+                .collect(Collectors.toMap(ConversationEntity::getId, Function.identity(), (a, b) -> a));
+
+        List<ConversationVO> result = new ArrayList<>();
+        for (ConversationMemberEntity member : members) {
+            ConversationEntity conv = convMap.get(member.getConversationId());
+            if (conv == null) {
+                continue;
+            }
+            result.add(toVO(conv, member, userId));
+        }
+        result.sort(Comparator
+                .comparing((ConversationVO v) -> v.getLastMessageAt() == null
+                        ? LocalDateTime.MIN : v.getLastMessageAt())
+                .reversed());
+        return result;
+    }
+
+    public List<MessageVO> history(Long userId, Long conversationId, Long beforeSeq, Long afterSeq, Integer limit) {
+        requireMember(conversationId, userId);
+        int size = limit == null || limit <= 0 ? DEFAULT_PAGE : Math.min(limit, 100);
+        if (afterSeq != null && afterSeq > 0) {
+            // 断线补齐：取 afterSeq 之后的增量，正序返回
+            List<MessageEntity> rows = messageRepository
+                    .findByConversationIdAndSeqGreaterThanOrderBySeqAsc(conversationId, afterSeq, PageRequest.of(0, size));
+            return rows.stream().map(this::toMessageVO).toList();
+        }
+        long before = beforeSeq == null || beforeSeq <= 0 ? Long.MAX_VALUE : beforeSeq;
+        List<MessageEntity> rows = messageRepository
+                .findByConversationIdAndSeqLessThanOrderBySeqDesc(conversationId, before, PageRequest.of(0, size));
+        return rows.stream()
+                .sorted(Comparator.comparing(MessageEntity::getSeq))
+                .map(this::toMessageVO)
+                .toList();
+    }
+
+    /**
+     * 发消息：锁会话行 -> 分配 seq -> 落库 -> 推进自己已读位点 -> 推送在线端。
+     * seq 在会话内严格递增，客户端据此排序去重。
+     */
+    @Transactional
+    public MessageVO send(Long userId, Long conversationId, SendMessageReq req) {
+        requireMember(conversationId, userId);
+        ConversationEntity conv = conversationRepository.lockById(conversationId)
+                .orElseThrow(() -> new BizException(ErrorCode.NOT_FOUND, "会话不存在"));
+        if (conv.getConvType() == SINGLE) {
+            Long peerId = peerOf(conversationId, userId);
+            if (peerId != null && !friendService.isFriend(userId, peerId)) {
+                throw new BizException(ErrorCode.FORBIDDEN, "对方已把你删除，无法发送消息");
+            }
+        }
+
+        long seq = conv.getLastSeq() + 1;
+        conv.setLastSeq(seq);
+        conv.setUpdatedAt(LocalDateTime.now());
+        conversationRepository.save(conv);
+
+        MessageEntity message = MessageEntity.builder()
+                .id(IdGen.next())
+                .conversationId(conversationId)
+                .senderId(userId)
+                .msgType(req.getMsgType() == null ? 1 : req.getMsgType())
+                .content(req.getContent())
+                .seq(seq)
+                .status(1)
+                .createdAt(LocalDateTime.now())
+                .build();
+        messageRepository.save(message);
+
+        // 自己发的消息默认已读，避免给自己计未读
+        memberRepository.findByConversationIdAndUserId(conversationId, userId).ifPresent(m -> {
+            if (m.getLastReadSeq() < seq) {
+                m.setLastReadSeq(seq);
+                memberRepository.save(m);
+            }
+        });
+
+        MessageVO vo = toMessageVO(message);
+        for (Long memberId : memberIdsOf(conversationId)) {
+            if (!memberId.equals(userId)) {
+                wsHub.push(memberId, "message", vo);
+            }
+        }
+        return vo;
+    }
+
+    /**
+     * 撤回消息：仅本人、且发出不超过 2 分钟。
+     * 不物理删除：msgType 置 3（撤回占位）、content 清空，历史里保留“谁撤回了”的位置。
+     */
+    @Transactional
+    public MessageVO recall(Long userId, Long conversationId, Long messageId) {
+        requireMember(conversationId, userId);
+        MessageEntity message = messageRepository.findById(messageId)
+                .filter(m -> m.getConversationId().equals(conversationId))
+                .orElseThrow(() -> new BizException(ErrorCode.NOT_FOUND, "消息不存在"));
+        if (!message.getSenderId().equals(userId)) {
+            throw new BizException(ErrorCode.FORBIDDEN, "只能撤回自己的消息");
+        }
+        if (message.getStatus() != null && message.getStatus() == 2) {
+            return toMessageVO(message);
+        }
+        if (message.getCreatedAt() != null && message.getCreatedAt().plusMinutes(2).isBefore(LocalDateTime.now())) {
+            throw new BizException(ErrorCode.FORBIDDEN, "超过 2 分钟的消息不能撤回");
+        }
+        message.setStatus(2);
+        message.setMsgType(3);
+        message.setContent(null);
+        messageRepository.save(message);
+
+        MessageVO vo = toMessageVO(message);
+        for (Long memberId : memberIdsOf(conversationId)) {
+            if (!memberId.equals(userId)) {
+                wsHub.push(memberId, "recall", vo);
+            }
+        }
+        return vo;
+    }
+
+    @Transactional
+    public void markRead(Long userId, Long conversationId, Long seq) {
+        ConversationMemberEntity member = requireMember(conversationId, userId);
+        long target = seq == null ? conversationRepository.findById(conversationId)
+                .map(ConversationEntity::getLastSeq).orElse(0L) : seq;
+        if (target > member.getLastReadSeq()) {
+            member.setLastReadSeq(target);
+            memberRepository.save(member);
+            for (Long memberId : memberIdsOf(conversationId)) {
+                if (!memberId.equals(userId)) {
+                    wsHub.push(memberId, "read", Map.of(
+                            "conversationId", conversationId,
+                            "readerId", userId,
+                            "lastReadSeq", target));
+                }
+            }
+        }
+    }
+
+    private Long createSingleConversation(Long a, Long b) {
+        LocalDateTime now = LocalDateTime.now();
+        ConversationEntity conv = ConversationEntity.builder()
+                .id(IdGen.next())
+                .convType(SINGLE)
+                .lastSeq(0L)
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
+        conversationRepository.save(conv);
+
+        for (Long uid : List.of(a, b)) {
+            memberRepository.save(ConversationMemberEntity.builder()
+                    .id(IdGen.next())
+                    .conversationId(conv.getId())
+                    .userId(uid)
+                    .lastReadSeq(0L)
+                    .joinedAt(now)
+                    .build());
+        }
+        return conv.getId();
+    }
+
+    private ConversationMemberEntity requireMember(Long conversationId, Long userId) {
+        return memberRepository.findByConversationIdAndUserId(conversationId, userId)
+                .orElseThrow(() -> new BizException(ErrorCode.FORBIDDEN, "你不在该会话中"));
+    }
+
+    private List<Long> memberIdsOf(Long conversationId) {
+        return memberRepository.findByConversationId(conversationId).stream()
+                .map(ConversationMemberEntity::getUserId)
+                .toList();
+    }
+
+    private Long peerOf(Long conversationId, Long userId) {
+        return memberRepository.findByConversationId(conversationId).stream()
+                .map(ConversationMemberEntity::getUserId)
+                .filter(id -> !id.equals(userId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private ConversationVO toVO(ConversationEntity conv, ConversationMemberEntity member, Long viewerId) {
+        Long peerId = peerOf(conv.getId(), viewerId);
+        String name = conv.getName();
+        String avatar = null;
+        if (conv.getConvType() == SINGLE && peerId != null) {
+            UserEntity peer = userRepository.findById(peerId).orElse(null);
+            if (peer != null) {
+                FriendEntity relation = friendRepository.findByUserIdAndFriendId(viewerId, peerId).orElse(null);
+                name = relation != null && relation.getRemark() != null && !relation.getRemark().isBlank()
+                        ? relation.getRemark() : peer.getNickname();
+                avatar = peer.getAvatar();
+            }
+        }
+        MessageEntity last = messageRepository
+                .findFirstByConversationIdOrderBySeqDesc(conv.getId()).orElse(null);
+        long unread = Math.max(0L, conv.getLastSeq() - member.getLastReadSeq());
+
+        return new ConversationVO(
+                conv.getId(),
+                conv.getConvType(),
+                name,
+                avatar,
+                peerId,
+                last == null ? null : brief(last),
+                last == null ? null : last.getMsgType(),
+                last == null ? null : last.getCreatedAt(),
+                unread);
+    }
+
+    private String brief(MessageEntity message) {
+        if (message.getStatus() != null && message.getStatus() == 2) {
+            return "消息已撤回";
+        }
+        if (message.getMsgType() == 2) {
+            return "[图片]";
+        }
+        String content = message.getContent() == null ? "" : message.getContent();
+        return content.length() > 40 ? content.substring(0, 40) + "…" : content;
+    }
+
+    private MessageVO toMessageVO(MessageEntity m) {
+        return new MessageVO(m.getId(), m.getConversationId(), m.getSenderId(), m.getMsgType(),
+                m.getStatus() != null && m.getStatus() == 2 ? null : m.getContent(), m.getSeq(), m.getCreatedAt());
+    }
+}
