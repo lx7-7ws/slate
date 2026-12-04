@@ -47,6 +47,18 @@ export default function Home({ user, setUser, onLogout }) {
   const [secErr, setSecErr] = useState('')
   const [secBusy, setSecBusy] = useState(false)
 
+  // 从通知点进来：/?chat=<conversationId> 直接打开那条会话
+  const deepLinkDone = useRef(false)
+  useEffect(() => {
+    if (deepLinkDone.current || conversations.length === 0) return
+    const id = new URLSearchParams(window.location.search).get('chat')
+    if (!id) return
+    const target = conversations.find((c) => String(c.conversationId) === id)
+    if (!target) return
+    deepLinkDone.current = true
+    openChat(target)
+  }, [conversations])
+
   async function togglePush() {
     try {
       const supported =
