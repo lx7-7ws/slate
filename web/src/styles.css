@@ -2250,3 +2250,57 @@ html, body {
   flex: none;
   white-space: nowrap;
 }
+
+/* 忘记密码入口：登录页底部一行小字，不做成显眼按钮 */
+.auth-forgot {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.auth-forgot button {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.auth-forgot button:hover {
+  color: var(--text);
+}
+
+/* 密保入口 */
+.sidebar-head .sec-btn {
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-3);
+  padding: 4px 2px;
+}
+
+.modal-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+  margin: -4px 0 14px;
+}
+
+.modal-question {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg-2, rgba(127, 127, 127, 0.08));
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+/* 答对提示：出现一下就自己淡出 */
+.modal-ok {
+  font-size: 13px;
+  color: #34c759;
+  margin: -2px 0 10px;
+  animation: okFade 1.5s ease forwards;
+}
+
+@keyframes okFade {
+  0% { opacity: 0; transform: translateY(-2px); }
+  15% { opacity: 1; transform: none; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}

@@ -39,6 +39,12 @@ public class UserEntity {
     @Column(name = "bio", length = 255)
     private String bio;
 
+    @Column(name = "security_question", length = 255)
+    private String securityQuestion;
+
+    @Column(name = "security_answer_hash", length = 100)
+    private String securityAnswerHash;
+
     @Column(name = "status", nullable = false)
     private Integer status;
 

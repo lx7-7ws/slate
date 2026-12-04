@@ -12,6 +12,7 @@ public class UserVO {
     private String nickname;
     private String avatar;
     private String bio;
+    private String securityQuestion;
     private LocalDateTime createdAt;
     private boolean friend;
 }

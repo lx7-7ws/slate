@@ -16,8 +16,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -85,6 +89,108 @@ public class UserService {
         return toVO(user, null);
     }
 
+    // ==== 密保问题：忘记密码时的自助重置 ====
+
+    private static String answerHash(String answer) {
+        String norm = answer == null ? "" : answer.replaceAll("\\s+", "").toLowerCase();
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest(norm.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : digest) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Transactional
+    public UserVO setSecurity(Long userId, String question, String answer) {
+        if (question == null || question.isBlank()) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "问题不能为空");
+        }
+        if (answer == null || answer.isBlank()) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "答案不能为空");
+        }
+        UserEntity user = getEntity(userId);
+        user.setSecurityQuestion(question.trim());
+        user.setSecurityAnswerHash(answerHash(answer));
+        user.setUpdatedAt(LocalDateTime.now());
+        userRepository.save(user);
+        return toVO(user, null);
+    }
+
+    // 答案连错 5 次，锁 10 分钟，防止被当查询接口刷
+    private static final Map<String, long[]> ANSWER_FAILS = new ConcurrentHashMap<>();
+    private static final int MAX_ANSWER_FAILS = 5;
+    private static final long ANSWER_LOCK_MS = 10 * 60 * 1000L;
+
+    private static void checkLock(String username) {
+        long[] state = ANSWER_FAILS.get(username);
+        if (state == null) {
+            return;
+        }
+        if (state[0] >= MAX_ANSWER_FAILS && System.currentTimeMillis() - state[1] < ANSWER_LOCK_MS) {
+            throw new BizException(ErrorCode.TOO_MANY_REQUESTS, "错太多次了，10 分钟后再试");
+        }
+    }
+
+    private static void recordFail(String username) {
+        long[] state = ANSWER_FAILS.computeIfAbsent(username, k -> new long[]{0, 0});
+        state[0] = state[0] + 1;
+        state[1] = System.currentTimeMillis();
+    }
+
+    private static void clearFail(String username) {
+        ANSWER_FAILS.remove(username);
+    }
+
+    /** 只校验答案对不对（前端据此提示"答案正确"），不改密码 */
+    public void verifyAnswer(String username, String answer) {
+        String name = username == null ? "" : username.trim();
+        checkLock(name);
+        UserEntity user = userRepository.findByUsername(name)
+                .orElseThrow(() -> new BizException(ErrorCode.NOT_FOUND, "用户名不存在"));
+        if (user.getSecurityQuestion() == null || user.getSecurityAnswerHash() == null) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "这个账号没有设置密保问题");
+        }
+        if (!answerHash(answer).equals(user.getSecurityAnswerHash())) {
+            recordFail(name);
+            throw new BizException(ErrorCode.PARAM_ERROR, "答案不正确");
+        }
+        clearFail(name);
+    }
+
+    /** 返回某个用户名对应的密保问题；未设置时返回 null */
+    public String securityQuestion(String username) {
+        UserEntity user = userRepository.findByUsername(username == null ? "" : username.trim())
+                .orElseThrow(() -> new BizException(ErrorCode.NOT_FOUND, "用户名不存在"));
+        return user.getSecurityQuestion();
+    }
+
+    @Transactional
+    public void resetByAnswer(String username, String answer, String newPassword) {
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "新密码至少 6 位");
+        }
+        UserEntity user = userRepository.findByUsername(username == null ? "" : username.trim())
+                .orElseThrow(() -> new BizException(ErrorCode.NOT_FOUND, "用户名不存在"));
+        if (user.getSecurityQuestion() == null || user.getSecurityAnswerHash() == null) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "这个账号没有设置密保问题");
+        }
+        checkLock(user.getUsername());
+        if (!answerHash(answer).equals(user.getSecurityAnswerHash())) {
+            recordFail(user.getUsername());
+            throw new BizException(ErrorCode.PARAM_ERROR, "答案不正确");
+        }
+        clearFail(user.getUsername());
+        user.setPasswordHash(ENCODER.encode(newPassword));
+        user.setUpdatedAt(LocalDateTime.now());
+        userRepository.save(user);
+    }
+
     public List<UserVO> search(Long selfId, String keyword) {
         String kw = keyword == null ? "" : keyword.trim();
         if (kw.isEmpty()) {
@@ -103,6 +209,7 @@ public class UserService {
         vo.setNickname(user.getNickname());
         vo.setAvatar(user.getAvatar());
         vo.setBio(user.getBio());
+        vo.setSecurityQuestion(user.getSecurityQuestion());
         vo.setCreatedAt(user.getCreatedAt());
         if (viewerId != null) {
             vo.setFriend(friendRepository.existsByUserIdAndFriendIdAndStatus(viewerId, user.getId(), 1));

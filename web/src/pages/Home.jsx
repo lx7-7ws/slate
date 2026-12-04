@@ -19,7 +19,7 @@ function shortTime(value) {
   return sameDay ? `${hh}:${mm}` : `${date.getMonth() + 1}/${date.getDate()}`
 }
 
-export default function Home({ user, onLogout }) {
+export default function Home({ user, setUser, onLogout }) {
   const [tab, setTab] = useState('chats')
   const [view, setView] = useState({ name: 'friends' })
   // 手机版判定：窗口宽度 ≤ 900；调试时可用 ?mobile=1 强制进入手机版
@@ -38,6 +38,38 @@ export default function Home({ user, onLogout }) {
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(true)
   const [toast, setToast] = useState('')
+
+  // 密保问题设置
+  const [securityOpen, setSecurityOpen] = useState(false)
+  const [secQ, setSecQ] = useState('')
+  const [secA, setSecA] = useState('')
+  const [secErr, setSecErr] = useState('')
+  const [secBusy, setSecBusy] = useState(false)
+
+  function openSecurity() {
+    setSecQ(user.securityQuestion || '')
+    setSecA('')
+    setSecErr('')
+    setSecurityOpen(true)
+  }
+
+  async function saveSecurity(e) {
+    e.preventDefault()
+    setSecErr('')
+    if (!secQ.trim() || !secA.trim()) return setSecErr('问题和答案都要填')
+    setSecBusy(true)
+    try {
+      const updated = await api.setSecurity({ question: secQ.trim(), answer: secA.trim() })
+      if (setUser) setUser(updated)
+      setSecurityOpen(false)
+      setToast('密保问题已保存')
+      setTimeout(() => setToast(''), 1600)
+    } catch (err) {
+      setSecErr(err.message)
+    } finally {
+      setSecBusy(false)
+    }
+  }
 
   const [keyword, setKeyword] = useState('')
   const [results, setResults] = useState([])
@@ -387,6 +419,7 @@ export default function Home({ user, onLogout }) {
           pendingCount={pendingCount}
           totalUnread={totalUnread}
           onLogout={onLogout}
+          onSecurity={openSecurity}
         />
       )}
 
@@ -404,6 +437,9 @@ export default function Home({ user, onLogout }) {
               title={theme === 'light' ? '切换到深色' : '切换到浅色'}
             >
               {theme === 'light' ? '深色' : '浅色'}
+            </button>
+            <button className="sec-btn" onClick={openSecurity}>
+              密保
             </button>
             <button className="logout" onClick={onLogout}>
               退出
@@ -715,6 +751,46 @@ export default function Home({ user, onLogout }) {
 
         {tab === 'discover' && <MomentsPage me={user} />}
       </main>
+
+      {securityOpen && (
+        <div className="modal-mask" onClick={() => setSecurityOpen(false)}>
+          <form
+            className="modal"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={saveSecurity}
+          >
+            <div className="title">密保问题</div>
+            <div className="modal-note">
+              忘记密码时，答对这个问题的答案就能自己重设密码。
+            </div>
+            <div className="field">
+              <label>问题</label>
+              <input
+                value={secQ}
+                onChange={(e) => setSecQ(e.target.value)}
+                placeholder="比如：我小学班主任叫什么"
+              />
+            </div>
+            <div className="field">
+              <label>答案</label>
+              <input
+                value={secA}
+                onChange={(e) => setSecA(e.target.value)}
+                placeholder={user.securityQuestion ? '换答案就填新的' : '答案，不区分大小写'}
+              />
+            </div>
+            <div className="form-error">{secErr}</div>
+            <div className="ops">
+              <button className="btn ghost" type="button" onClick={() => setSecurityOpen(false)}>
+                取消
+              </button>
+              <button className="btn" type="submit" disabled={secBusy}>
+                {secBusy ? '请稍候…' : '保存'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {toast && <div className="toast">{toast}</div>}
     </div>

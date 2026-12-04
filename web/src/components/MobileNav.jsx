@@ -2,12 +2,12 @@ import { useState } from 'react'
 import Avatar from './Avatar'
 
 const TAB_ITEMS = [
-  ['chats', '会话'],
-  ['contacts', '朋友'],
-  ['discover', '圈']
+  ['chats', '消息'],
+  ['contacts', '人'],
+  ['discover', '墙']
 ]
 
-export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, onAddFriend, pendingCount, totalUnread, onLogout }) {
+export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, onAddFriend, pendingCount, totalUnread, onLogout, onSecurity }) {
   const [meOpen, setMeOpen] = useState(false)
 
   return (
@@ -50,6 +50,15 @@ export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, o
             </div>
             <button className="btn ghost m-theme-toggle" onClick={onToggleTheme}>
               {theme === 'light' ? '切换到深色' : '切换到浅色'}
+            </button>
+            <button
+              className="btn ghost m-theme-toggle"
+              onClick={() => {
+                setMeOpen(false)
+                onSecurity()
+              }}
+            >
+              密保问题
             </button>
             <div className="m-me-ops">
               <button className="btn ghost" onClick={() => setMeOpen(false)}>

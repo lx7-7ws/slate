@@ -40,6 +40,11 @@ async function request(path, { method = 'GET', body } = {}) {
 export const api = {
   register: (data) => request('/api/auth/register', { method: 'POST', body: data }),
   login: (data) => request('/api/auth/login', { method: 'POST', body: data }),
+  securityQuestion: (username) =>
+    request(`/api/auth/security-question?username=${encodeURIComponent(username)}`),
+  verifyAnswer: (data) => request('/api/auth/verify-answer', { method: 'POST', body: data }),
+  resetPassword: (data) => request('/api/auth/reset-password', { method: 'POST', body: data }),
+  setSecurity: (data) => request('/api/user/security', { method: 'PUT', body: data }),
   me: () => request('/api/user/me'),
   updateMe: (data) => request('/api/user/me', { method: 'PUT', body: data }),
   searchUsers: (keyword) => request(`/api/user/search?keyword=${encodeURIComponent(keyword)}`),
