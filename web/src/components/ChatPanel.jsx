@@ -46,7 +46,7 @@ function hitLabel(value) {
   return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`
 }
 
-export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onBack, placeholder, highlightSeq, onOpenHit }) {
+export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onBack, placeholder, highlightSeq, onOpenHit, peerRead, peerTyping, onTyping }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
@@ -330,7 +330,7 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
         <Avatar user={{ nickname: conv.name, avatar: conv.avatar }} size="sm" />
         <div>
           <div className="chat-name">{conv.name}</div>
-          <div className="chat-status">对话中</div>
+          <div className="chat-status">{peerTyping ? '正在输入…' : '对话中'}</div>
         </div>
         {hasMore && (
           <button className="chat-more" onClick={onLoadMore}>
@@ -402,6 +402,13 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
             </div>
           )
         })}
+        {peerRead != null &&
+          (() => {
+            const lastMine = [...messages].reverse().find((m) => m.senderId === me.id)
+            return lastMine && Number(lastMine.seq) <= Number(peerRead) ? (
+              <div className="read-tip">已读</div>
+            ) : null
+          })()}
       </div>
 
       {recording && (
@@ -430,7 +437,10 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
         <textarea
           value={input}
           rows={1}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => {
+            setInput(e.target.value)
+            if (e.target.value && onTyping) onTyping()
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()

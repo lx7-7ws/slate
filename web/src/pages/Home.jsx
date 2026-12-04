@@ -4,6 +4,7 @@ import ProfileCard from '../components/ProfileCard'
 import ChatPanel from '../components/ChatPanel'
 import MobileNav from '../components/MobileNav'
 import MomentsPage from './MomentsPage'
+import MyCode from '../components/MyCode'
 import { api, getToken, enablePush, disablePush } from '../api'
 
 const REQ_STATUS = { 0: '待处理', 1: '已通过', 2: '已拒绝' }
@@ -29,6 +30,18 @@ function shortTime(value) {
   return sameDay ? `${hh}:${mm}` : `${date.getMonth() + 1}/${date.getDate()}`
 }
 
+
+function CodeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <rect x="3.4" y="3.4" width="6.6" height="6.6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="14" y="3.4" width="6.6" height="6.6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="3.4" y="14" width="6.6" height="6.6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="15" y="15" width="3" height="3" fill="currentColor" />
+      <path d="M14.6 19.4h2.2M19.4 14.6v2.2" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  )
+}
 
 function GearIcon() {
   return (
@@ -64,6 +77,11 @@ export default function Home({ user, setUser, onLogout }) {
   // 密保问题设置
   const [securityOpen, setSecurityOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [peerReadSeq, setPeerReadSeq] = useState(null)
+  const [peerTyping, setPeerTyping] = useState(false)
+  const [codeOpen, setCodeOpen] = useState(false)
+  const typingTimer = useRef(0)
+  const typingSent = useRef(0)
   const [secQ, setSecQ] = useState('')
   const [secA, setSecA] = useState('')
   const [secErr, setSecErr] = useState('')
@@ -80,6 +98,30 @@ export default function Home({ user, setUser, onLogout }) {
     deepLinkDone.current = true
     openChat(target)
   }, [conversations])
+
+  function sendTyping() {
+    const now = Date.now()
+    if (now - typingSent.current < 1200) return
+    typingSent.current = now
+    const cur = activeRef.current
+    const ws = wsRef.current
+    if (!cur || !ws || ws.readyState !== 1) return
+    ws.send(JSON.stringify({ type: 'typing', conversationId: cur.conversationId }))
+  }
+
+  // 扫码进来：?u=用户名 直接去添加好友并预先搜一遍
+  useEffect(() => {
+    if (!user) return
+    const name = new URLSearchParams(window.location.search).get('u')
+    if (!name) return
+    const url = new URL(window.location.href)
+    url.searchParams.delete('u')
+    window.history.replaceState({}, '', url.toString())
+    setTab('contacts')
+    setView({ name: 'add' })
+    setKeyword(name)
+    search(name)
+  }, [user])
 
   async function togglePush() {
     try {
@@ -276,6 +318,22 @@ export default function Home({ user, setUser, onLogout }) {
           loadConversations()
           return
         }
+        if (payload.event === 'read' && payload.data) {
+          const cur = activeRef.current
+          if (cur && payload.data.conversationId === cur.conversationId) {
+            setPeerReadSeq(payload.data.lastReadSeq)
+          }
+          return
+        }
+        if (payload.event === 'typing' && payload.data) {
+          const cur = activeRef.current
+          if (cur && payload.data.conversationId === cur.conversationId) {
+            setPeerTyping(true)
+            window.clearTimeout(typingTimer.current)
+            typingTimer.current = window.setTimeout(() => setPeerTyping(false), 3000)
+          }
+          return
+        }
         if (payload.event !== 'message' || !payload.data) return
         const incoming = payload.data
         const current = activeRef.current
@@ -310,15 +368,20 @@ export default function Home({ user, setUser, onLogout }) {
     setView({ name: 'chats' })
     setActive(conversation)
     setMessages([])
+    setPeerReadSeq(conversation.peerReadSeq == null ? null : conversation.peerReadSeq)
+    setPeerTyping(false)
     setMsgLoading(true)
     try {
       const rows = await api.messages(conversation.conversationId)
       setMessages(rows)
       setHasMore(rows.length >= PAGE_SIZE)
       await api.markRead(conversation.conversationId)
-      setConversations((prev) =>
-        prev.map((c) => (c.conversationId === conversation.conversationId ? { ...c, unread: 0 } : c))
-      )
+      const fresh = await api.conversations().catch(() => null)
+      if (fresh) {
+        setConversations(fresh)
+        const self = fresh.find((c) => c.conversationId === conversation.conversationId)
+        if (self) setPeerReadSeq(self.peerReadSeq == null ? null : self.peerReadSeq)
+      }
     } catch (err) {
       notify(err.message)
     } finally {
@@ -339,6 +402,8 @@ export default function Home({ user, setUser, onLogout }) {
     setView({ name: 'chats' })
     setActive(conv)
     setMessages([])
+    setPeerReadSeq(conv.peerReadSeq == null ? null : conv.peerReadSeq)
+    setPeerTyping(false)
     setMsgLoading(true)
     setHighlightSeq(hit.seq)
     try {
@@ -425,8 +490,8 @@ export default function Home({ user, setUser, onLogout }) {
     }
   }
 
-  async function search() {
-    const kw = keyword.trim()
+  async function search(raw) {
+    const kw = (raw == null ? keyword : String(raw)).trim()
     if (!kw) return
     setSearching(true)
     try {
@@ -695,6 +760,9 @@ export default function Home({ user, setUser, onLogout }) {
                 onRecall={recall}
                 onBack={() => setActive(null)}
                 placeholder={isMobile ? '输入消息…' : undefined}
+                peerRead={peerReadSeq}
+                peerTyping={peerTyping}
+                onTyping={sendTyping}
               />
             </>
           ) : (
@@ -838,13 +906,14 @@ export default function Home({ user, setUser, onLogout }) {
                 <ProfileCard
                   isMe
                   topAction={
-                    <button
-                      className="pcard-gear"
-                      aria-label="设置"
-                      onClick={() => setSettingsOpen(true)}
-                    >
-                      <GearIcon />
-                    </button>
+                    <div className="pcard-ops-top">
+                      <button className="pcard-gear" aria-label="我的码" onClick={() => setCodeOpen(true)}>
+                        <CodeIcon />
+                      </button>
+                      <button className="pcard-gear" aria-label="设置" onClick={() => setSettingsOpen(true)}>
+                        <GearIcon />
+                      </button>
+                    </div>
                   }
                   onUpdateUser={(next) => setUser && setUser(next)}
                   onOpenWall={() => {
@@ -988,6 +1057,8 @@ export default function Home({ user, setUser, onLogout }) {
         </div>
       )}
 
+
+      {codeOpen && <MyCode user={user} onClose={() => setCodeOpen(false)} />}
 
       {toast && <div className="toast">{toast}</div>}
     </div>

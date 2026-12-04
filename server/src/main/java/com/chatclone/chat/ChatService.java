@@ -350,6 +350,10 @@ public class ChatService {
         MessageEntity last = messageRepository
                 .findFirstByConversationIdOrderBySeqDesc(conv.getId()).orElse(null);
         long unread = Math.max(0L, conv.getLastSeq() - member.getLastReadSeq());
+        Long peerReadSeq = peerId == null ? null : memberRepository
+                .findByConversationIdAndUserId(conv.getId(), peerId)
+                .map(ConversationMemberEntity::getLastReadSeq)
+                .orElse(null);
 
         return new ConversationVO(
                 conv.getId(),
@@ -360,7 +364,8 @@ public class ChatService {
                 last == null ? null : brief(last),
                 last == null ? null : last.getMsgType(),
                 last == null ? null : last.getCreatedAt(),
-                unread);
+                unread,
+                peerReadSeq);
     }
 
     private String brief(MessageEntity message) {

@@ -23,6 +23,7 @@ public class ChatWsHandler extends TextWebSocketHandler {
 
     private final WsHub wsHub;
     private final ObjectMapper objectMapper;
+    private final ConversationMemberRepository memberRepository;
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
@@ -39,6 +40,20 @@ public class ChatWsHandler extends TextWebSocketHandler {
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
         JsonNode node = objectMapper.readTree(message.getPayload());
         String type = node.path("type").asText("");
+        if ("typing".equals(type)) {
+            Long userId = (Long) session.getAttributes().get(ATTR_USER);
+            Long convId = node.path("conversationId").asLong(0);
+            if (userId == null || convId == 0) return;
+            if (!memberRepository.existsByConversationIdAndUserId(convId, userId)) return;
+            for (ConversationMemberEntity m : memberRepository.findByConversationId(convId)) {
+                if (!m.getUserId().equals(userId)) {
+                    wsHub.push(m.getUserId(), "typing", java.util.Map.of(
+                            "conversationId", convId,
+                            "from", userId));
+                }
+            }
+            return;
+        }
         if ("ping".equals(type)) {
             synchronized (session) {
                 session.sendMessage(new TextMessage("{\"event\":\"pong\"}"));
