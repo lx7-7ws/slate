@@ -66,12 +66,22 @@ export default function Home({ user, setUser, onLogout }) {
   )
   const [friends, setFriends] = useState([])
   const [requests, setRequests] = useState({ received: [], sent: [] })
-  const [conversations, setConversations] = useState([])
+  // 会话列表本地缓存：刷新时先用上次的，接口回来再覆盖，避免闪一下「加载中」
+  const convCacheKey = `slate.convs.${user?.username || user?.id || 'me'}`
+  function readConvCache() {
+    try {
+      const list = JSON.parse(localStorage.getItem(convCacheKey) || '[]')
+      return Array.isArray(list) ? list : []
+    } catch (e) {
+      return []
+    }
+  }
+  const [conversations, setConversations] = useState(readConvCache)
   const [active, setActive] = useState(null)
   const [messages, setMessages] = useState([])
   const [msgLoading, setMsgLoading] = useState(false)
   const [hasMore, setHasMore] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => readConvCache().length === 0)
   const [toast, setToast] = useState('')
 
   // 密保问题设置
@@ -103,6 +113,11 @@ export default function Home({ user, setUser, onLogout }) {
       await disablePush()
     } catch (e) {
       /* 离线也让他退 */
+    }
+    try {
+      localStorage.removeItem(convCacheKey)
+    } catch (e) {
+      /* ignore */
     }
     onLogout()
   }
@@ -200,7 +215,13 @@ export default function Home({ user, setUser, onLogout }) {
 
   async function loadConversations() {
     try {
-      setConversations(await api.conversations())
+      const list = await api.conversations()
+      setConversations(list)
+      try {
+        localStorage.setItem(convCacheKey, JSON.stringify(list))
+      } catch (e) {
+        /* 存不下就算了 */
+      }
     } catch (err) {
       notify(err.message)
     }
