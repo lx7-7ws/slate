@@ -2212,26 +2212,20 @@ html[data-theme='dark'] .m-large {
 }
 
 
-/* e 字母的果冻高光：用渐变裁到字形内部，光斑落在右上角 */
-.jelly-e {
-  position: relative;
-  display: inline-block;
+/* 标题的玻璃反光：极淡的一层顶部高光，克制 */
+html[data-theme='light'] .m-large {
   background-image:
-    radial-gradient(ellipse 46% 32% at 76% 31%,
-      rgba(255, 255, 255, 0.92) 0%,
-      rgba(255, 255, 255, 0.45) 30%,
-      rgba(255, 255, 255, 0) 66%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(255, 255, 255, 0.20) 22%,
+      rgba(255, 255, 255, 0) 46%),
     linear-gradient(#0b0b0c, #0b0b0c);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-html[data-theme='dark'] .jelly-e {
-  background-image:
-    radial-gradient(ellipse 46% 32% at 76% 31%,
-      #ffffff 0%,
-      rgba(255, 255, 255, 0.55) 32%,
-      rgba(255, 255, 255, 0) 68%),
-    linear-gradient(#ccd1da, #ccd1da);
+html[data-theme='dark'] .m-large {
+  color: #ffffff;
+  text-shadow: none;
 }
