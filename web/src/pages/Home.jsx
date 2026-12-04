@@ -81,14 +81,30 @@ export default function Home({ user, onLogout }) {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
+  // 手机上键盘弹出时，把可视高度同步给 CSS，避免输入框被挡住
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    function sync() {
+      document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`)
+    }
+    sync()
+    vv.addEventListener('resize', sync)
+    vv.addEventListener('scroll', sync)
+    return () => {
+      vv.removeEventListener('resize', sync)
+      vv.removeEventListener('scroll', sync)
+    }
+  }, [])
+
   useEffect(() => {
     reload()
     loadConversations()
-    // 轮询兜底：好友申请/好友列表/会话列表没有实时推送，每 15 秒静默刷新一次
+    // 轮询兜底：实时推送断了也能自愈，30 秒静默刷新一次
     const tick = window.setInterval(() => {
       reload()
       loadConversations()
-    }, 15000)
+    }, 30000)
     return () => window.clearInterval(tick)
   }, [])
 
@@ -131,6 +147,19 @@ export default function Home({ user, onLogout }) {
         try {
           payload = JSON.parse(event.data)
         } catch {
+          return
+        }
+        if (payload.event === 'friendRequest') {
+          reload()
+          loadConversations()
+          const who = payload.data && payload.data.nickname ? payload.data.nickname : '有人'
+          notify(`${who} 请求加你为好友`)
+          return
+        }
+        if (payload.event === 'friendAccepted') {
+          reload()
+          loadConversations()
+          notify('对方通过了你的好友申请')
           return
         }
         if (payload.event === 'recall' && payload.data) {

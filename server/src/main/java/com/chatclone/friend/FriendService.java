@@ -1,5 +1,6 @@
 package com.chatclone.friend;
 
+import com.chatclone.chat.WsHub;
 import com.chatclone.common.BizException;
 import com.chatclone.common.ErrorCode;
 import com.chatclone.common.IdGen;
@@ -34,6 +35,7 @@ public class FriendService {
     private final FriendRepository friendRepository;
     private final FriendRequestRepository requestRepository;
     private final UserRepository userRepository;
+    private final WsHub wsHub;
 
     /**
      * 发起好友申请。若对方恰好也给我发过未处理的申请，则直接互相成为好友（对齐微信逻辑）。
@@ -58,6 +60,8 @@ public class FriendService {
             r.setHandledAt(LocalDateTime.now());
             requestRepository.save(r);
             bindBoth(fromId, toId);
+            wsHub.push(toId, "friendAccepted", Map.of("friendId", fromId));
+            wsHub.push(fromId, "friendAccepted", Map.of("friendId", toId));
             return "对方也向你发过申请，已直接互为好友";
         }
 
@@ -73,6 +77,12 @@ public class FriendService {
                 .status(REQ_PENDING)
                 .createdAt(LocalDateTime.now())
                 .build());
+
+        UserEntity self = userRepository.findById(fromId).orElse(null);
+        wsHub.push(toId, "friendRequest", Map.of(
+                "fromUserId", fromId,
+                "nickname", self == null || self.getNickname() == null ? "" : self.getNickname(),
+                "message", req.getMessage() == null ? "" : req.getMessage()));
         return "好友申请已发送";
     }
 
@@ -91,6 +101,7 @@ public class FriendService {
             return null;
         }
         bindBoth(userId, request.getFromUserId());
+        wsHub.push(request.getFromUserId(), "friendAccepted", Map.of("friendId", userId));
         UserEntity friendUser = userRepository.findById(request.getFromUserId())
                 .orElseThrow(() -> new BizException(ErrorCode.NOT_FOUND, "用户不存在"));
         FriendEntity relation = friendRepository

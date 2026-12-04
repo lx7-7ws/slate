@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Avatar from '../components/Avatar'
+import Lightbox from '../components/Lightbox'
 import { api } from '../api'
 
 function timeText(value) {
@@ -23,6 +24,7 @@ export default function MomentsPage({ me }) {
   const [commentTarget, setCommentTarget] = useState(null)
   const [commentText, setCommentText] = useState('')
   const [error, setError] = useState('')
+  const [preview, setPreview] = useState(null)
 
   async function load() {
     try {
@@ -145,7 +147,7 @@ export default function MomentsPage({ me }) {
               {moment.images?.length > 0 && (
                 <div className="moment-images">
                   {moment.images.map((src, index) => (
-                    <img key={index} src={src} alt="" />
+                    <img key={index} src={src} alt="" onClick={() => setPreview(src)} />
                   ))}
                 </div>
               )}
@@ -187,6 +189,8 @@ export default function MomentsPage({ me }) {
           ))}
         </div>
       </div>
+
+      <Lightbox src={preview} onClose={() => setPreview(null)} />
     </>
   )
 }

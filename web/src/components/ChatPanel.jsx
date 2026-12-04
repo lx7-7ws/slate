@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
+import Lightbox from '../components/Lightbox'
 
 function timeLabel(value) {
   if (!value) return ''
@@ -12,6 +13,7 @@ function timeLabel(value) {
 
 export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onRecall, onBack, placeholder }) {
   const [input, setInput] = useState('')
+  const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
   const [uploading, setUploading] = useState(false)
   const bodyRef = useRef(null)
@@ -96,7 +98,12 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
               {!mine && <Avatar user={{ nickname: conv.name, avatar: conv.avatar }} size="sm" />}
               <div className={`bubble ${mine ? 'mine' : 'theirs'} ${message.msgType === 2 ? 'media' : ''}`}>
                 {message.msgType === 2 ? (
-                  <img src={message.content} alt="图片" className="bubble-image" />
+                  <img
+                    src={message.content}
+                    alt="图片"
+                    className="bubble-image"
+                    onClick={() => setPreview(message.content)}
+                  />
                 ) : (
                   message.content
                 )}
@@ -146,6 +153,8 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
           发送
         </button>
       </div>
+
+      <Lightbox src={preview} onClose={() => setPreview(null)} />
     </div>
   )
 }
