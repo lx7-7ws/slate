@@ -1611,3 +1611,9 @@ html[data-theme='light'] {
   background: var(--bubble-mine-bg);
   color: var(--bubble-mine-fg);
 }
+
+/* 深色主题：自己的气泡与对方同色，仅靠右对齐区分（X 私信的做法） */
+html[data-theme='dark'] {
+  --bubble-mine-bg: #16181c;
+  --bubble-mine-fg: #e7e9ea;
+}
