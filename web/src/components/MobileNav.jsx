@@ -48,36 +48,38 @@ export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, o
                 <div className="tiny">@{user.username}</div>
               </div>
             </div>
-            <button className="btn ghost m-theme-toggle" onClick={onToggleTheme}>
-              {theme === 'light' ? '切换到深色' : '切换到浅色'}
-            </button>
-            <button
-              className="btn ghost m-theme-toggle"
-              onClick={() => {
-                setMeOpen(false)
-                onProfile && onProfile()
-              }}
-            >
-              我的主页
-            </button>
-            <button
-              className="btn ghost m-theme-toggle"
-              onClick={() => {
-                setMeOpen(false)
-                onPush && onPush()
-              }}
-            >
-              消息通知
-            </button>
-            <button
-              className="btn ghost m-theme-toggle"
-              onClick={() => {
-                setMeOpen(false)
-                onSecurity()
-              }}
-            >
-              密保问题
-            </button>
+            <div className="m-me-grid">
+              <button className="m-cell" onClick={onToggleTheme}>
+                {theme === 'light' ? '深色' : '浅色'}
+              </button>
+              <button
+                className="m-cell"
+                onClick={() => {
+                  setMeOpen(false)
+                  onProfile && onProfile()
+                }}
+              >
+                我的主页
+              </button>
+              <button
+                className="m-cell"
+                onClick={() => {
+                  setMeOpen(false)
+                  onPush && onPush()
+                }}
+              >
+                消息通知
+              </button>
+              <button
+                className="m-cell"
+                onClick={() => {
+                  setMeOpen(false)
+                  onSecurity()
+                }}
+              >
+                密保问题
+              </button>
+            </div>
             <div className="m-me-ops">
               <button className="btn ghost" onClick={() => setMeOpen(false)}>
                 关闭

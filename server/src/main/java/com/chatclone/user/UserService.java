@@ -69,7 +69,7 @@ public class UserService {
     }
 
     public UserVO me(Long userId) {
-        return toVO(getEntity(userId), null);
+        return toVO(getEntity(userId), userId);
     }
 
     @Transactional
@@ -86,7 +86,7 @@ public class UserService {
         }
         user.setUpdatedAt(LocalDateTime.now());
         userRepository.save(user);
-        return toVO(user, null);
+        return toVO(user, userId);
     }
 
     // ==== 密保问题：忘记密码时的自助重置 ====
@@ -119,7 +119,7 @@ public class UserService {
         user.setSecurityAnswerHash(answerHash(answer));
         user.setUpdatedAt(LocalDateTime.now());
         userRepository.save(user);
-        return toVO(user, null);
+        return toVO(user, userId);
     }
 
     // 答案连错 5 次，锁 10 分钟，防止被当查询接口刷
@@ -209,7 +209,10 @@ public class UserService {
         vo.setNickname(user.getNickname());
         vo.setAvatar(user.getAvatar());
         vo.setBio(user.getBio());
-        vo.setSecurityQuestion(user.getSecurityQuestion());
+        // 密保问题只给本人看，别人搜到用户时不应带上
+        if (viewerId != null && viewerId.equals(user.getId())) {
+            vo.setSecurityQuestion(user.getSecurityQuestion());
+        }
         vo.setCreatedAt(user.getCreatedAt());
         if (viewerId != null) {
             vo.setFriend(friendRepository.existsByUserIdAndFriendIdAndStatus(viewerId, user.getId(), 1));

@@ -9,6 +9,97 @@ function monthOf(value) {
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
+
+const CROP = 260
+
+/** 选完图先拖一下取景，确认后裁成 512 方图再上传 */
+function AvatarCropper({ src, onCancel, onDone }) {
+  const [disp, setDisp] = useState(null)
+  const [off, setOff] = useState({ x: 0, y: 0 })
+  const [base, setBase] = useState(1)
+  const imgRef = useRef(null)
+  const dragRef = useRef(null)
+
+  function clamp(o, d) {
+    const minX = Math.min(0, CROP - d.w)
+    const minY = Math.min(0, CROP - d.h)
+    return {
+      x: Math.max(minX, Math.min(0, o.x)),
+      y: Math.max(minY, Math.min(0, o.y))
+    }
+  }
+
+  function onLoad(e) {
+    const img = e.currentTarget
+    const b = CROP / Math.min(img.naturalWidth, img.naturalHeight)
+    const d = { w: img.naturalWidth * b, h: img.naturalHeight * b }
+    setBase(b)
+    setDisp(d)
+    setOff({ x: (CROP - d.w) / 2, y: (CROP - d.h) / 2 })
+  }
+
+  function down(e) {
+    if (!disp) return
+    dragRef.current = { sx: e.clientX, sy: e.clientY, ox: off.x, oy: off.y }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  function move(e) {
+    const d = dragRef.current
+    if (!d || !disp) return
+    setOff(clamp({ x: d.ox + (e.clientX - d.sx), y: d.oy + (e.clientY - d.sy) }, disp))
+  }
+
+  function up() {
+    dragRef.current = null
+  }
+
+  function confirm() {
+    const img = imgRef.current
+    if (!img || !disp) return
+    const canvas = document.createElement('canvas')
+    canvas.width = 512
+    canvas.height = 512
+    const ctx = canvas.getContext('2d')
+    const sw = CROP / base
+    ctx.drawImage(img, -off.x / base, -off.y / base, sw, sw, 0, 0, 512, 512)
+    canvas.toBlob(
+      (blob) => blob && onDone(new File([blob], 'avatar.jpg', { type: 'image/jpeg' })),
+      'image/jpeg',
+      0.92
+    )
+  }
+
+  return (
+    <div className="crop-mask">
+      <div
+        className="crop-box"
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+      >
+        <img
+          ref={imgRef}
+          src={src}
+          alt=""
+          draggable={false}
+          onLoad={onLoad}
+          style={
+            disp
+              ? { width: disp.w, height: disp.h, transform: `translate(${off.x}px, ${off.y}px)` }
+              : { visibility: 'hidden' }
+          }
+        />
+      </div>
+      <div className="crop-ops">
+        <button onClick={onCancel}>取消</button>
+        <button onClick={confirm}>用这张</button>
+      </div>
+    </div>
+  )
+}
+
 /**
  * 一张卡：头像 / 名字 / @用户名 / 加入时间 / 一句话 / 最近说的一句话
  * 自己的卡可以就地改：点头像换图，点名字改名字，点一句话改一句话。
@@ -21,6 +112,7 @@ export default function ProfileCard({ userId, isMe, onUpdateUser, onOpenWall }) 
   const [err, setErr] = useState('')
   const fileRef = useRef(null)
   const keepRef = useRef(false)
+  const [cropSrc, setCropSrc] = useState(null)
 
   useEffect(() => {
     let alive = true
@@ -60,9 +152,16 @@ export default function ProfileCard({ userId, isMe, onUpdateUser, onOpenWall }) 
     }
   }
 
-  async function pickAvatar(e) {
+  function pickAvatar(e) {
     const file = e.target.files && e.target.files[0]
+    if (fileRef.current) fileRef.current.value = ''
     if (!file) return
+    setErr('')
+    setCropSrc(URL.createObjectURL(file))
+  }
+
+  async function useCropped(file) {
+    setCropSrc(null)
     setBusy(true)
     setErr('')
     try {
@@ -74,7 +173,6 @@ export default function ProfileCard({ userId, isMe, onUpdateUser, onOpenWall }) 
       setErr(e2.message)
     } finally {
       setBusy(false)
-      if (fileRef.current) fileRef.current.value = ''
     }
   }
 
@@ -171,6 +269,13 @@ export default function ProfileCard({ userId, isMe, onUpdateUser, onOpenWall }) 
         )}
         {err && <div className="form-error">{err}</div>}
       </div>
+      {cropSrc && (
+        <AvatarCropper
+          src={cropSrc}
+          onCancel={() => setCropSrc(null)}
+          onDone={useCropped}
+        />
+      )}
     </div>
   )
 }
