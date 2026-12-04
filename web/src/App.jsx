@@ -14,8 +14,11 @@ function useAppHeight() {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         const h = Math.round(vv.height)
+        // 键盘弹起时 iOS 会把视觉视口整体上推，所以要跟着 offsetTop 走，否则内容会被顶出屏幕
+        const top = Math.round(vv.offsetTop || 0)
         document.documentElement.style.setProperty('--app-h', `${h}px`)
-        if (h < window.innerHeight - 60) window.scrollTo(0, 0)
+        document.documentElement.style.setProperty('--app-top', `${top}px`)
+        if (h < window.innerHeight - 60 && top) window.scrollTo(0, top)
       })
     }
     apply()
