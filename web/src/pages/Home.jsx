@@ -413,14 +413,14 @@ export default function Home({ user, onLogout }) {
 
         {isMobile && (
           <div className="m-large">
-            {tab === 'chats' ? 'Slate' : tab === 'contacts' ? '好友' : '墙'}
+            {tab === 'chats' ? 'Slate' : tab === 'contacts' ? '人' : '墙'}
           </div>
         )}
 
         <div className="tabs">
           {[
             ['chats', '消息'],
-            ['contacts', '好友'],
+            ['contacts', '人'],
             ['discover', '墙']
           ].map(([key, label]) => (
             <button
@@ -547,7 +547,7 @@ export default function Home({ user, onLogout }) {
               </div>
               <div className="placeholder">
                 <div className="big">选择一个会话</div>
-                <div>或从好友里点开一个人，发第一条消息</div>
+                <div>或点开一个人，发第一条消息</div>
               </div>
             </>
           ))}
@@ -555,7 +555,7 @@ export default function Home({ user, onLogout }) {
         {tab === 'contacts' && view.name === 'friends' && (
           <>
             <div className="content-head">
-              <div className="title">好友</div>
+              <div className="title">人</div>
               <div className="sub">{friends.length} 位好友</div>
             </div>
             <div className="placeholder">
