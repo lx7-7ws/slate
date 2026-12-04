@@ -2940,3 +2940,42 @@ html[data-theme='light'] .rec-tip {
   width: 100%;
   margin-top: 10px;
 }
+
+/* ========== 名片比例精修 ========== */
+.pcard {
+  padding: clamp(76px, 13vh, 150px) 26px clamp(64px, 10vh, 130px);
+}
+
+.pcard .avatar.xl {
+  width: 128px;
+  height: 128px;
+  border-radius: 30px;
+  font-size: 46px;
+}
+
+.pcard-avatar {
+  margin-bottom: 30px;
+}
+
+.pcard-name {
+  font-size: 38px;
+  margin-top: 0;
+}
+
+.pcard-handle {
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.pcard-since {
+  margin-top: 18px;
+}
+
+.pcard-bio {
+  font-size: 16px;
+  margin-top: 24px;
+}
+
+.pcard-quote {
+  padding-top: 36px;
+}
