@@ -2242,3 +2242,11 @@ html, body {
     font-size: 16px !important;
   }
 }
+
+/* ==== flex 行里按钮不被压缩、文字不换行 ==== */
+.btn { white-space: nowrap; }
+.search-box input { min-width: 0; }
+.search-box .btn {
+  flex: none;
+  white-space: nowrap;
+}
