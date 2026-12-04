@@ -413,7 +413,11 @@ export default function Home({ user, onLogout }) {
 
         {isMobile && (
           <div className="m-large">
-            {tab === 'chats' ? 'Slate' : tab === 'contacts' ? '通讯录' : '发现'}
+            {tab === 'chats' ? (
+              <>
+                Slat<span className="jelly-e">e</span>
+              </>
+            ) : tab === 'contacts' ? '通讯录' : '发现'}
           </div>
         )}
 
