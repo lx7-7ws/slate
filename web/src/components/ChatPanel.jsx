@@ -299,9 +299,9 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
     const text = input.trim()
     if (!text || sending) return
     setSending(true)
-    setInput('')
     try {
-      await onSend(text)
+      const ok = await onSend(text)
+      if (ok !== false) setInput('')
     } finally {
       setSending(false)
     }

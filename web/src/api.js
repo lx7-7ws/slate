@@ -61,6 +61,10 @@ async function request(path, { method = 'GET', body } = {}) {
   })
   const payload = await res.json().catch(() => ({ code: 500, message: '响应解析失败' }))
   if (payload.code !== 0) {
+    if (res.status === 401 || payload.code === 401) {
+      setToken('')
+      window.dispatchEvent(new Event('slate:unauthorized'))
+    }
     const error = new Error(payload.message || '请求失败')
     error.code = payload.code
     throw error

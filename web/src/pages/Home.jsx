@@ -98,6 +98,15 @@ export default function Home({ user, setUser, onLogout }) {
     openChat(target)
   }, [conversations])
 
+  async function doLogout() {
+    try {
+      await disablePush()
+    } catch (e) {
+      /* 离线也让他退 */
+    }
+    onLogout()
+  }
+
   function sendTyping() {
     const now = Date.now()
     if (now - typingSent.current < 1200) return
@@ -422,8 +431,10 @@ export default function Home({ user, setUser, onLogout }) {
       const message = await api.sendMessage(active.conversationId, { msgType: 1, content: text })
       setMessages((prev) => [...prev, message])
       loadConversations()
+      return true
     } catch (err) {
-      notify(err.message)
+      notify(`没发出去：${err.message}，文字给你留着`)
+      return false
     }
   }
 
@@ -573,7 +584,7 @@ export default function Home({ user, setUser, onLogout }) {
           }}
           pendingCount={pendingCount}
           totalUnread={totalUnread}
-          onLogout={onLogout}
+          onLogout={doLogout}
           onSecurity={openSecurity}
           onPush={togglePush}
           onProfile={() => {
@@ -611,7 +622,7 @@ export default function Home({ user, setUser, onLogout }) {
             <button className="sec-btn" onClick={openSecurity}>
               密保
             </button>
-            <button className="logout" onClick={onLogout}>
+            <button className="logout" onClick={doLogout}>
               退出
             </button>
           </div>
@@ -995,7 +1006,7 @@ export default function Home({ user, setUser, onLogout }) {
               <span>密保问题</span>
               <span className="set-val">›</span>
             </button>
-            <button className="set-row danger" onClick={onLogout}>
+            <button className="set-row danger" onClick={doLogout}>
               <span>退出登录</span>
             </button>
           </div>

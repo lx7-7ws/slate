@@ -35,6 +35,12 @@ export default function App() {
   const [loading, setLoading] = useState(Boolean(getToken()))
 
   useEffect(() => {
+    const onDead = () => setUser(null)
+    window.addEventListener('slate:unauthorized', onDead)
+    return () => window.removeEventListener('slate:unauthorized', onDead)
+  }, [])
+
+  useEffect(() => {
     if (!getToken()) return
     api
       .me()

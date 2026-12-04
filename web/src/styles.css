@@ -3070,3 +3070,24 @@ body,
 .chat-search-btn:active {
   background: rgba(127, 127, 127, 0.14);
 }
+
+/* ========== 名片页按钮：去主色，回到黑白 ========== */
+.pcard-page .btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.pcard-page .btn.ghost {
+  border-color: var(--line);
+  color: var(--text-2);
+}
+
+.pcard-page .btn.danger {
+  border-color: var(--line);
+  color: var(--text-2);
+}
+
+.pcard-page .btn:hover {
+  background: rgba(127, 127, 127, 0.12);
+}
