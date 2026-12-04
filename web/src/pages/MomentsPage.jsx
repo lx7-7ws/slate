@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
 import Lightbox from '../components/Lightbox'
 import { api } from '../api'
@@ -25,6 +25,9 @@ export default function MomentsPage({ me }) {
   const [commentText, setCommentText] = useState('')
   const [error, setError] = useState('')
   const [preview, setPreview] = useState(null)
+  const [images, setImages] = useState([])
+  const [uploading, setUploading] = useState(false)
+  const fileRef = useRef(null)
 
   async function load() {
     try {
@@ -40,12 +43,30 @@ export default function MomentsPage({ me }) {
     load()
   }, [])
 
+  async function pickImages(e) {
+    const picked = Array.from(e.target.files || []).slice(0, 9 - images.length)
+    e.target.value = ''
+    if (!picked.length) return
+    setUploading(true)
+    try {
+      for (const file of picked) {
+        const { url } = await api.uploadImage(file)
+        setImages((prev) => (prev.length >= 9 ? prev : [...prev, url]))
+      }
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setUploading(false)
+    }
+  }
+
   async function publish() {
-    if (!text.trim() || busy) return
+    if ((!text.trim() && images.length === 0) || busy) return
     setBusy(true)
     try {
-      await api.publishMoment({ content: text.trim(), visibility })
+      await api.publishMoment({ content: text.trim(), visibility, images })
       setText('')
+      setImages([])
       await load()
     } catch (err) {
       setError(err.message)
@@ -108,7 +129,40 @@ export default function MomentsPage({ me }) {
               rows={3}
               placeholder="这一刻的想法…"
             />
+            {(images.length > 0 || uploading) && (
+              <div className="publish-images">
+                {images.map((src, index) => (
+                  <div className="thumb" key={`${src}-${index}`}>
+                    <img src={src} alt="" onClick={() => setPreview(src)} />
+                    <button
+                      className="thumb-del"
+                      onClick={() => setImages((prev) => prev.filter((_, i) => i !== index))}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                {uploading && <div className="thumb thumb-loading">…</div>}
+              </div>
+            )}
+
             <div className="publish-foot">
+              <button
+                className="btn ghost sm pick-image"
+                onClick={() => fileRef.current && fileRef.current.click()}
+                disabled={uploading || images.length >= 9}
+                title="添加照片"
+              >
+                ＋ 照片
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/gif,image/webp"
+                multiple
+                hidden
+                onChange={pickImages}
+              />
               <select
                 value={visibility}
                 onChange={(e) => setVisibility(Number(e.target.value))}
@@ -118,7 +172,7 @@ export default function MomentsPage({ me }) {
                 <option value={1}>公开</option>
                 <option value={3}>仅自己可见</option>
               </select>
-              <button className="btn sm" onClick={publish} disabled={busy || !text.trim()}>
+              <button className="btn sm" onClick={publish} disabled={busy || (!text.trim() && images.length === 0)}>
                 {busy ? '发布中' : '发布'}
               </button>
             </div>

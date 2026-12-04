@@ -2042,3 +2042,66 @@ html[data-theme='dark'] .shell.mobile .content {
   padding: 0 17px;
   font-size: 14px;
 }
+
+/* 朋友圈发布框：照片九宫格 */
+.publish-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+
+.thumb {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(118, 118, 128, 0.12);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+}
+
+.thumb-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  font-size: 16px;
+}
+
+.publish-foot .pick-image {
+  margin-right: auto;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* 手机版九宫格改为固定尺寸，避免受视口宽度影响 */
+.shell.mobile .moment-images img {
+  width: 104px;
+  height: 104px;
+  border-radius: 12px;
+}
