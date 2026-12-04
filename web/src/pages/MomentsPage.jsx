@@ -92,7 +92,7 @@ export default function MomentsPage({ me }) {
 
   return (
     <>
-      <div className="content-head">
+      <div className="content-head m-hide">
         <div className="title">朋友圈</div>
         <div className="sub">{moments.length} 条动态</div>
       </div>

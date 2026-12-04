@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
 import ChatPanel from '../components/ChatPanel'
+import MobileNav from '../components/MobileNav'
 import MomentsPage from './MomentsPage'
 import { api, getToken } from '../api'
 
@@ -21,6 +22,10 @@ function shortTime(value) {
 export default function Home({ user, onLogout }) {
   const [tab, setTab] = useState('chats')
   const [view, setView] = useState({ name: 'friends' })
+  // 手机版判定：窗口宽度 ≤ 900；调试时可用 ?mobile=1 强制进入手机版
+  const detectMobile = () =>
+    new URLSearchParams(window.location.search).get('mobile') === '1' || window.innerWidth <= 900
+  const [isMobile, setIsMobile] = useState(detectMobile)
   const [friends, setFriends] = useState([])
   const [requests, setRequests] = useState({ received: [], sent: [] })
   const [conversations, setConversations] = useState([])
@@ -67,6 +72,14 @@ export default function Home({ user, onLogout }) {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    function onResize() {
+      setIsMobile(detectMobile())
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   useEffect(() => {
     reload()
@@ -303,9 +316,40 @@ export default function Home({ user, onLogout }) {
   const pendingCount = requests.received.length
   const totalUnread = conversations.reduce((sum, c) => sum + (c.unread || 0), 0)
 
+  // 手机版：一屏只放一层，列表页和详情页互斥显示
+  const listMode =
+    isMobile &&
+    ((tab === 'chats' && !active) || (tab === 'contacts' && view.name === 'friends'))
+  const showMobileNav = isMobile && (listMode || tab === 'discover')
+
+  function switchTab(key) {
+    setTab(key)
+    setView(key === 'contacts' ? { name: 'friends' } : { name: key })
+    if (isMobile && key === 'chats') setActive(null)
+  }
+
+  function backToFriends() {
+    setView({ name: 'friends' })
+  }
+
   return (
-    <div className="shell">
-      <aside className="sidebar">
+    <div className={`shell ${isMobile ? 'mobile' : ''}`}>
+      {showMobileNav && (
+        <MobileNav
+          user={user}
+          tab={tab}
+          onSwitch={switchTab}
+          onAddFriend={() => {
+            setTab('contacts')
+            setView({ name: 'add' })
+          }}
+          pendingCount={pendingCount}
+          totalUnread={totalUnread}
+          onLogout={onLogout}
+        />
+      )}
+
+      <aside className={`sidebar ${isMobile && !listMode ? 'm-hidden' : ''}`}>
         <div className="sidebar-head">
           <Avatar user={user} />
           <div style={{ minWidth: 0 }}>
@@ -421,7 +465,7 @@ export default function Home({ user, onLogout }) {
         </div>
       </aside>
 
-      <main className="content">
+      <main className={`content ${isMobile && listMode ? 'm-hidden' : ''}`}>
         {tab === 'chats' &&
           (active ? (
             <>
@@ -435,6 +479,8 @@ export default function Home({ user, onLogout }) {
                 onSend={send}
                 onSendImage={sendImage}
                 onRecall={recall}
+                onBack={() => setActive(null)}
+                placeholder={isMobile ? '输入消息…' : undefined}
               />
             </>
           ) : (
@@ -466,6 +512,11 @@ export default function Home({ user, onLogout }) {
         {tab === 'contacts' && view.name === 'requests' && (
           <>
             <div className="content-head">
+              {isMobile && (
+                <button className="m-back" onClick={backToFriends}>
+                  ←
+                </button>
+              )}
               <div className="title">新的朋友</div>
               <div className="sub">{pendingCount} 条待处理</div>
             </div>
@@ -511,6 +562,11 @@ export default function Home({ user, onLogout }) {
         {tab === 'contacts' && view.name === 'add' && (
           <>
             <div className="content-head">
+              {isMobile && (
+                <button className="m-back" onClick={backToFriends}>
+                  ←
+                </button>
+              )}
               <div className="title">添加好友</div>
             </div>
             <div className="content-body">
@@ -557,6 +613,11 @@ export default function Home({ user, onLogout }) {
         {tab === 'contacts' && view.name === 'friend' && (
           <>
             <div className="content-head">
+              {isMobile && (
+                <button className="m-back" onClick={backToFriends}>
+                  ←
+                </button>
+              )}
               <div className="title">{view.friend.displayName}</div>
             </div>
             <div className="content-body">

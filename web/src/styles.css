@@ -726,9 +726,7 @@ input {
   .chat-back {
     display: block;
   }
-}
-
-/* ---------- 朋友圈 ---------- */
+}/* ---------- 朋友圈 ---------- */
 .publish-box {
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -866,12 +864,404 @@ input {
   color: var(--text-3);
 }
 
-@media (max-width: 720px) {
-  .sidebar {
-    width: 200px;
+/* ---------- 手机版：竖屏单栏 + 顶部悬浮胶囊导航 ---------- */
+.shell.mobile {
+  flex-direction: column;
+  background: #f7f7f8;
+}
+
+.shell.mobile .m-nav {
+  flex: none;
+  height: 60px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  z-index: 5;
+}
+
+.shell.mobile .m-me {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: none;
+}
+
+.shell.mobile .m-me .avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.shell.mobile .m-pill {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.09);
+}
+
+.shell.mobile .m-pill-item {
+  height: 30px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--text-2);
+  position: relative;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.shell.mobile .m-pill-item.on {
+  background: var(--text);
+  color: #fff;
+}
+
+.shell.mobile .m-pill-item .dot {
+  position: absolute;
+  top: 4px;
+  right: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.shell.mobile .m-search-btn {
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  font-size: 18px;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.shell.mobile .m-hidden {
+  display: none !important;
+}
+
+/* 列表页 */
+.shell.mobile .sidebar {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  flex: 1;
+  min-height: 0;
+  animation: m-slide-in 0.22s ease;
+}
+
+.shell.mobile .sidebar-head,
+.shell.mobile .tabs {
+  display: none;
+}
+
+.shell.mobile .list {
+  padding: 4px 12px calc(26px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shell.mobile .row {
+  height: 64px;
+  border-radius: 14px;
+  background: #fff;
+  padding: 0 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.shell.mobile .row.active,
+.shell.mobile .row:hover {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.shell.mobile .row .avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.shell.mobile .row .title {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.shell.mobile .row .desc {
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.shell.mobile .section-title {
+  margin: 14px 6px 0;
+}
+
+/* 详情页 */
+.shell.mobile .content {
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+  animation: m-slide-in 0.22s ease;
+}
+
+.shell.mobile .content-head {
+  height: 54px;
+  padding: 0 16px;
+  border: 0;
+  gap: 8px;
+}
+
+.shell.mobile .content-head .title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.shell.mobile .content-head.m-hide {
+  display: none;
+}
+
+.shell.mobile .m-back {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+  font-size: 15px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.shell.mobile .scroll {
+  max-width: none;
+  padding: 6px 14px calc(28px + env(safe-area-inset-bottom));
+}
+
+.shell.mobile .card-row {
+  background: #fff;
+  border: 0;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 8px;
+}
+
+.shell.mobile .search-box {
+  background: #fff;
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+/* 聊天页：悬浮胶囊输入条 */
+.shell.mobile .chat-head {
+  height: 56px;
+  padding: 0 10px;
+  border: 0;
+  gap: 8px;
+}
+
+.shell.mobile .chat-back {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+  font-size: 15px;
+  color: var(--text);
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.shell.mobile .chat-body {
+  padding: 10px 14px 6px;
+}
+
+.shell.mobile .bubble {
+  max-width: 76%;
+  border-radius: 14px;
+}
+
+.shell.mobile .chat-input {
+  border: 0;
+  margin: 0 12px calc(12px + env(safe-area-inset-bottom));
+  padding: 6px 6px 6px 14px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  align-items: center;
+}
+
+.shell.mobile .chat-input textarea {
+  max-height: 96px;
+  padding: 8px 0;
+  font-size: 16px;
+}
+
+.shell.mobile .chat-input .send {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 0;
+  position: relative;
+  flex: none;
+}
+
+.shell.mobile .chat-input .send::after {
+  content: '↑';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.shell.mobile .icon-btn {
+  width: 34px;
+  height: 34px;
+}
+
+/* 朋友圈 */
+.shell.mobile .publish-box {
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  margin-bottom: 14px;
+}
+
+.shell.mobile .publish-box textarea {
+  font-size: 16px;
+}
+
+.shell.mobile .moment-card {
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  padding: 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.shell.mobile .moment-text {
+  padding-left: 0;
+  margin-top: 8px;
+}
+
+.shell.mobile .moment-actions {
+  padding-left: 0;
+  gap: 22px;
+}
+
+.shell.mobile .moment-actions button {
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+.shell.mobile .moment-comments,
+.shell.mobile .comment-box {
+  margin-left: 0;
+}
+
+.shell.mobile .moment-images {
+  padding-left: 0;
+}
+
+.shell.mobile .moment-images img {
+  width: calc((100vw - 108px) / 3);
+  height: calc((100vw - 108px) / 3);
+  border-radius: 10px;
+}
+
+/* 我的卡片 */
+.shell.mobile .m-me-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.shell.mobile .m-me-name {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.shell.mobile .m-me-ops {
+  display: flex;
+  gap: 10px;
+}
+
+.shell.mobile .m-me-ops .btn {
+  flex: 1;
+}
+
+@keyframes m-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+
+/* 调试：桌面上用 ?mobile=1 预览手机版时，居中成一屏手机宽度 */
+@media (min-width: 901px) {
+  body:has(.shell.mobile) {
+    background: #e8e8ec;
   }
 
-  .tabs .tab {
-    font-size: 12px;
+  .shell.mobile {
+    max-width: 420px;
+    margin: 0 auto;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
   }
+}
+
+/* 手机端细节：安全区、iOS 视口高度、输入框去边框 */
+@media (max-width: 900px) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+  }
+}
+
+.shell.mobile .m-nav {
+  height: calc(60px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+
+.publish-box textarea {
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
 }

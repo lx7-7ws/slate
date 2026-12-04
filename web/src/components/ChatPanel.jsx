@@ -10,7 +10,7 @@ function timeLabel(value) {
   return `${hh}:${mm}`
 }
 
-export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onRecall, onBack }) {
+export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onRecall, onBack, placeholder }) {
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -140,7 +140,7 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
               submit()
             }
           }}
-          placeholder="输入消息，Enter 发送"
+          placeholder={placeholder || '输入消息，Enter 发送'}
         />
         <button className="btn sm send" onClick={submit} disabled={!input.trim() || sending}>
           发送
