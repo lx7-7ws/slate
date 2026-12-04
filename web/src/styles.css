@@ -1595,3 +1595,19 @@ html[data-theme='light'] .lightbox {
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
   }
 }
+
+/* 自己的消息气泡：纯色，与页面底色相反 */
+:root {
+  --bubble-mine-bg: #ffffff;
+  --bubble-mine-fg: #000000;
+}
+
+html[data-theme='light'] {
+  --bubble-mine-bg: #000000;
+  --bubble-mine-fg: #ffffff;
+}
+
+.bubble.mine {
+  background: var(--bubble-mine-bg);
+  color: var(--bubble-mine-fg);
+}
