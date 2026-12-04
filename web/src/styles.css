@@ -3032,17 +3032,3 @@ html[data-theme='light'] .rec-tip {
   color: rgba(255, 255, 255, 0.45);
 }
 
-/* ========== 已读 ========== */
-.read-tip {
-  align-self: flex-end;
-  font-size: 11px;
-  color: var(--text-3);
-  opacity: 0.8;
-  padding: 2px 4px 6px;
-}
-
-.read-tip {
-  width: 100%;
-  text-align: right;
-  padding: 2px 6px 8px;
-}

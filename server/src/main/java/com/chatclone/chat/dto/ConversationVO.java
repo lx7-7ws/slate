@@ -22,6 +22,4 @@ public class ConversationVO {
     private Integer lastMessageType;
     private LocalDateTime lastMessageAt;
     private Long unread;
-    /** 单聊时对方读到的序号，用于显示“已读” */
-    private Long peerReadSeq;
 }

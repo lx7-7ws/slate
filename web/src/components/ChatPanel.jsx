@@ -46,7 +46,7 @@ function hitLabel(value) {
   return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`
 }
 
-export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onBack, placeholder, highlightSeq, onOpenHit, peerRead, peerTyping, onTyping }) {
+export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
@@ -402,13 +402,6 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
             </div>
           )
         })}
-        {peerRead != null &&
-          (() => {
-            const lastMine = [...messages].reverse().find((m) => m.senderId === me.id)
-            return lastMine && Number(lastMine.seq) <= Number(peerRead) ? (
-              <div className="read-tip">已读</div>
-            ) : null
-          })()}
       </div>
 
       {recording && (

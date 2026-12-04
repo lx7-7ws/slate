@@ -77,7 +77,6 @@ export default function Home({ user, setUser, onLogout }) {
   // 密保问题设置
   const [securityOpen, setSecurityOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [peerReadSeq, setPeerReadSeq] = useState(null)
   const [peerTyping, setPeerTyping] = useState(false)
   const [codeOpen, setCodeOpen] = useState(false)
   const typingTimer = useRef(0)
@@ -318,13 +317,6 @@ export default function Home({ user, setUser, onLogout }) {
           loadConversations()
           return
         }
-        if (payload.event === 'read' && payload.data) {
-          const cur = activeRef.current
-          if (cur && payload.data.conversationId === cur.conversationId) {
-            setPeerReadSeq(payload.data.lastReadSeq)
-          }
-          return
-        }
         if (payload.event === 'typing' && payload.data) {
           const cur = activeRef.current
           if (cur && payload.data.conversationId === cur.conversationId) {
@@ -368,7 +360,6 @@ export default function Home({ user, setUser, onLogout }) {
     setView({ name: 'chats' })
     setActive(conversation)
     setMessages([])
-    setPeerReadSeq(conversation.peerReadSeq == null ? null : conversation.peerReadSeq)
     setPeerTyping(false)
     setMsgLoading(true)
     try {
@@ -377,11 +368,7 @@ export default function Home({ user, setUser, onLogout }) {
       setHasMore(rows.length >= PAGE_SIZE)
       await api.markRead(conversation.conversationId)
       const fresh = await api.conversations().catch(() => null)
-      if (fresh) {
-        setConversations(fresh)
-        const self = fresh.find((c) => c.conversationId === conversation.conversationId)
-        if (self) setPeerReadSeq(self.peerReadSeq == null ? null : self.peerReadSeq)
-      }
+      if (fresh) setConversations(fresh)
     } catch (err) {
       notify(err.message)
     } finally {
@@ -402,7 +389,6 @@ export default function Home({ user, setUser, onLogout }) {
     setView({ name: 'chats' })
     setActive(conv)
     setMessages([])
-    setPeerReadSeq(conv.peerReadSeq == null ? null : conv.peerReadSeq)
     setPeerTyping(false)
     setMsgLoading(true)
     setHighlightSeq(hit.seq)
@@ -760,7 +746,6 @@ export default function Home({ user, setUser, onLogout }) {
                 onRecall={recall}
                 onBack={() => setActive(null)}
                 placeholder={isMobile ? '输入消息…' : undefined}
-                peerRead={peerReadSeq}
                 peerTyping={peerTyping}
                 onTyping={sendTyping}
               />
