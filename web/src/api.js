@@ -13,6 +13,37 @@ export function fileUrl(path) {
   return `${path}${path.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`
 }
 
+// 上传前在手机本地压一遍：最长边 1920、质量 0.85，流量能省八成以上
+async function compressImage(file) {
+  if (!file || !file.type || !file.type.startsWith('image/')) return file
+  if (file.type === 'image/gif') return file // 动图不压，压了就不动了
+  try {
+    const bitmap = await createImageBitmap(file)
+    const longest = Math.max(bitmap.width, bitmap.height)
+    const scale = Math.min(1, 1920 / longest)
+    if (scale === 1 && file.size < 400 * 1024) {
+      bitmap.close && bitmap.close()
+      return file
+    }
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close && bitmap.close()
+    const keepPng = file.type === 'image/png'
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, keepPng ? 'image/png' : 'image/jpeg', keepPng ? undefined : 0.85)
+    )
+    if (!blob || blob.size >= file.size) return file
+    const base = (file.name || 'image').replace(/\.[^.]+$/, '')
+    return new File([blob], `${base}.${keepPng ? 'png' : 'jpg'}`, {
+      type: keepPng ? 'image/png' : 'image/jpeg'
+    })
+  } catch (err) {
+    return file // 压缩失败就原图上传，不挡流程
+  }
+}
+
 export function setToken(token) {
   if (token) localStorage.setItem(TOKEN_KEY, token)
   else localStorage.removeItem(TOKEN_KEY)
@@ -72,7 +103,7 @@ export const api = {
     request(`/api/chat/conversations/${id}/messages/${messageId}/recall`, { method: 'POST' }),
   uploadImage: async (file) => {
     const form = new FormData()
-    form.append('file', file)
+    form.append('file', await compressImage(file))
     const headers = {}
     const token = getToken()
     if (token) headers.Authorization = `Bearer ${token}`

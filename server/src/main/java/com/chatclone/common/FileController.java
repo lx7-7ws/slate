@@ -107,7 +107,7 @@ public class FileController {
         }
         return ResponseEntity.ok()
                 .contentType(mediaType)
-                .cacheControl(CacheControl.noCache().cachePrivate())
+                .cacheControl(CacheControl.maxAge(7, java.util.concurrent.TimeUnit.DAYS).cachePrivate())
                 .body(new FileSystemResource(file));
     }
 }
