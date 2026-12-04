@@ -78,6 +78,8 @@ export const api = {
   setSecurity: (data) => request('/api/user/security', { method: 'PUT', body: data }),
   me: () => request('/api/user/me'),
   updateMe: (data) => request('/api/user/me', { method: 'PUT', body: data }),
+  profileMe: () => request('/api/profile/me'),
+  profileOf: (userId) => request(`/api/profile/${userId}`),
   searchUsers: (keyword) => request(`/api/user/search?keyword=${encodeURIComponent(keyword)}`),
 
   friends: () => request('/api/friend/list'),

@@ -7,7 +7,7 @@ const TAB_ITEMS = [
   ['discover', '墙']
 ]
 
-export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, onAddFriend, pendingCount, totalUnread, onLogout, onSecurity }) {
+export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, onAddFriend, pendingCount, totalUnread, onLogout, onSecurity, onProfile }) {
   const [meOpen, setMeOpen] = useState(false)
 
   return (
@@ -50,6 +50,15 @@ export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, o
             </div>
             <button className="btn ghost m-theme-toggle" onClick={onToggleTheme}>
               {theme === 'light' ? '切换到深色' : '切换到浅色'}
+            </button>
+            <button
+              className="btn ghost m-theme-toggle"
+              onClick={() => {
+                setMeOpen(false)
+                onProfile && onProfile()
+              }}
+            >
+              我的主页
             </button>
             <button
               className="btn ghost m-theme-toggle"

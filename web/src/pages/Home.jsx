@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
+import ProfileCard from '../components/ProfileCard'
 import ChatPanel from '../components/ChatPanel'
 import MobileNav from '../components/MobileNav'
 import MomentsPage from './MomentsPage'
@@ -420,12 +421,26 @@ export default function Home({ user, setUser, onLogout }) {
           totalUnread={totalUnread}
           onLogout={onLogout}
           onSecurity={openSecurity}
+          onProfile={() => {
+            setTab('contacts')
+            setView({ name: 'me' })
+          }}
         />
       )}
 
       <aside className={`sidebar ${isMobile && !listMode ? 'm-hidden' : ''}`}>
         <div className="sidebar-head">
-          <Avatar user={user} />
+          <button
+            type="button"
+            className="head-avatar"
+            onClick={() => {
+              setTab('contacts')
+              setView({ name: 'me' })
+            }}
+            title="我的主页"
+          >
+            <Avatar user={user} />
+          </button>
           <div style={{ minWidth: 0 }}>
             <div className="name">{user.nickname}</div>
             <div className="sub">@{user.username}</div>
@@ -702,42 +717,62 @@ export default function Home({ user, setUser, onLogout }) {
           </>
         )}
 
-        {tab === 'contacts' && view.name === 'friend' && (
+        {tab === 'contacts' && view.name === 'me' && (
           <>
-            <div className="content-head">
-              {isMobile && (
+            {isMobile && (
+              <div className="content-head">
                 <button className="m-back" onClick={backToFriends}>
                   ←
                 </button>
-              )}
-              <div className="title">{view.friend.displayName}</div>
-            </div>
+              </div>
+            )}
             <div className="content-body">
               <div className="scroll">
-                <div style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '8px 0 20px' }}>
-                  <Avatar user={view.friend} size="lg" />
-                  <div>
-                    <div style={{ fontSize: 17 }}>{view.friend.displayName}</div>
-                    <div className="tiny" style={{ marginTop: 4 }}>
-                      @{view.friend.username}
-                    </div>
-                  </div>
-                </div>
+                <ProfileCard
+                  isMe
+                  onUpdateUser={(next) => setUser && setUser(next)}
+                  onOpenWall={() => {
+                    setTab('discover')
+                    setView({ name: 'discover' })
+                  }}
+                />
+              </div>
+            </div>
+          </>
+        )}
 
-                <div className="field">
-                  <label>备注名</label>
+        {tab === 'contacts' && view.name === 'friend' && (
+          <>
+            {isMobile && (
+              <div className="content-head">
+                <button className="m-back" onClick={backToFriends}>
+                  ←
+                </button>
+              </div>
+            )}
+            <div className="content-body">
+              <div className="scroll">
+                <ProfileCard
+                  userId={view.friend.friendId || view.friend.id}
+                  onOpenWall={() => {
+                    setTab('discover')
+                    setView({ name: 'discover' })
+                  }}
+                />
+
+                <div className="pcard-remark">
                   <input
                     value={remark}
                     onChange={(e) => setRemark(e.target.value)}
-                    placeholder="不填则显示昵称"
+                    placeholder="备注名，不填则显示昵称"
                   />
+                  <button className="btn ghost sm" onClick={() => saveRemark(view.friend)}>
+                    保存
+                  </button>
                 </div>
 
-                <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
-                  <button className="btn" onClick={() => saveRemark(view.friend)}>
-                    保存备注
-                  </button>
-                  <button className="btn ghost" onClick={() => startChatWith(view.friend)}>
+                <div className="pcard-ops">
+                  <button className="btn" onClick={() => startChatWith(view.friend)}>
                     发消息
                   </button>
                   <button className="btn danger" onClick={() => removeFriend(view.friend)}>

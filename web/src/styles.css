@@ -2304,3 +2304,183 @@ html, body {
   80% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* ========== 个人卡：一张卡，一屏看完 ========== */
+.pcard-wrap {
+  padding: 28px 0 8px;
+  display: flex;
+  justify-content: center;
+}
+
+.pcard {
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 30px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.pcard-avatar {
+  position: relative;
+  padding: 0;
+  margin-bottom: 20px;
+  line-height: 0;
+}
+
+.pcard-avatar.editable {
+  cursor: pointer;
+}
+
+.pcard-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 26px;
+  font-size: 12px;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.pcard-name {
+  font-family: 'Slate Jelly', 'PingFang SC', -apple-system, 'Segoe UI', sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.pcard-name.editable,
+.pcard-bio.editable {
+  cursor: text;
+}
+
+.pcard-name-input {
+  font-family: 'Slate Jelly', 'PingFang SC', -apple-system, 'Segoe UI', sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--text);
+  padding: 0 0 4px;
+  outline: none;
+}
+
+.pcard-handle {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-top: 8px;
+}
+
+.pcard-since {
+  font-size: 12px;
+  color: var(--text-3);
+  opacity: 0.75;
+  margin-top: 4px;
+}
+
+.pcard-bio {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text);
+  margin-top: 18px;
+  white-space: pre-wrap;
+}
+
+.pcard-bio-input {
+  font-size: 15px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--text);
+  padding: 6px 0;
+  margin-top: 16px;
+  outline: none;
+}
+
+.pcard-bio-empty {
+  font-size: 14px;
+  color: var(--text-3);
+  margin-top: 16px;
+  padding: 0;
+  border-bottom: 1px dashed var(--line);
+  line-height: 1.6;
+}
+
+.pcard-quote {
+  margin-top: 22px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-3);
+  text-align: left;
+  padding: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pcard-quote:hover {
+  color: var(--text);
+}
+
+.pcard-remark {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 420px;
+  margin: 18px auto 0;
+  padding: 0 4px;
+}
+
+.pcard-remark input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pcard-ops {
+  display: flex;
+  gap: 10px;
+  max-width: 420px;
+  margin: 10px auto 0;
+  padding: 0 4px;
+}
+
+.pcard-ops .btn {
+  flex: 1;
+}
+
+.card-empty {
+  padding: 60px 0;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.head-avatar {
+  padding: 0;
+  line-height: 0;
+}
+
+/* 大头像 */
+.avatar.xl {
+  width: 108px;
+  height: 108px;
+  border-radius: 26px;
+  font-size: 40px;
+  border: 1px solid rgba(127, 127, 127, 0.22);
+}
