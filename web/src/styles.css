@@ -2229,3 +2229,16 @@ html[data-theme='dark'] .m-large {
   color: #ffffff;
   text-shadow: none;
 }
+
+/* ==== 禁止整页缩放 / iOS 聚焦自动放大 ==== */
+html, body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+@media (max-width: 900px) {
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
