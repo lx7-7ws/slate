@@ -413,7 +413,7 @@ export default function Home({ user, onLogout }) {
 
         {isMobile && (
           <div className="m-large">
-            {tab === 'chats' ? '消息' : tab === 'contacts' ? '通讯录' : '发现'}
+            {tab === 'chats' ? 'Slate' : tab === 'contacts' ? '通讯录' : '发现'}
           </div>
         )}
 
