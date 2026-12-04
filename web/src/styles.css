@@ -3032,3 +3032,21 @@ html[data-theme='light'] .rec-tip {
   color: rgba(255, 255, 255, 0.45);
 }
 
+
+/* ========== iOS 键盘：根高度跟随可视视口 ========== */
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html,
+body,
+#root {
+  height: var(--app-h, 100%);
+}
+
+.shell.mobile {
+  height: var(--app-h, 100dvh);
+  min-height: 0;
+}
