@@ -2484,3 +2484,78 @@ html, body {
   font-size: 40px;
   border: 1px solid rgba(127, 127, 127, 0.22);
 }
+
+/* ========== 顶部消息横幅：不在会话里时才出现 ========== */
+.msg-banner {
+  position: fixed;
+  z-index: 200;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 50%;
+  width: min(430px, calc(100% - 24px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+  cursor: pointer;
+  text-align: left;
+  animation: banner-in 0.2s ease-out;
+}
+
+.msg-banner-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.msg-banner-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-banner-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.msg-banner-text {
+  margin-top: 1px;
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+html[data-theme='light'] .msg-banner {
+  background: #ffffff;
+  border-color: rgba(15, 20, 25, 0.12);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+.msg-banner .avatar {
+  flex: none;
+  border: 1px solid rgba(127, 127, 127, 0.18);
+}
