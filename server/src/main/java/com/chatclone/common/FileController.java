@@ -32,7 +32,8 @@ import java.util.regex.Pattern;
 @RestController
 public class FileController {
 
-    private static final Set<String> ALLOWED = Set.of("jpg", "jpeg", "png", "gif", "webp");
+    private static final Set<String> IMAGE_EXTS = Set.of("jpg", "jpeg", "png", "gif", "webp");
+    private static final Set<String> AUDIO_EXTS = Set.of("m4a", "mp4", "webm", "ogg", "mp3", "aac", "opus");
     private static final long MAX_SIZE = 10L * 1024 * 1024;
 
     private static final Pattern SAFE_NAME = Pattern.compile("[A-Za-z0-9._-]{1,120}");
@@ -52,14 +53,14 @@ public class FileController {
             throw new BizException(ErrorCode.PARAM_ERROR, "文件为空");
         }
         if (file.getSize() > MAX_SIZE) {
-            throw new BizException(ErrorCode.PARAM_ERROR, "图片不能超过 10MB");
+            throw new BizException(ErrorCode.PARAM_ERROR, "文件不能超过 10MB");
         }
         String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
         String ext = original.contains(".")
                 ? original.substring(original.lastIndexOf('.') + 1).toLowerCase()
                 : "";
-        if (!ALLOWED.contains(ext)) {
-            throw new BizException(ErrorCode.PARAM_ERROR, "只支持 jpg/png/gif/webp 图片");
+        if (!IMAGE_EXTS.contains(ext) && !AUDIO_EXTS.contains(ext)) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "只支持常见的图片和语音格式");
         }
         Path dir = Paths.get(root);
         Files.createDirectories(dir);

@@ -148,9 +148,8 @@ public class ChatService {
         String senderName = userRepository.findById(userId)
                 .map(u -> u.getNickname() == null ? u.getUsername() : u.getNickname())
                 .orElse("有人");
-        String preview = (message.getMsgType() != null && message.getMsgType() == 2)
-                ? "[图片]"
-                : previewOf(message.getContent());
+        int type = message.getMsgType() == null ? 1 : message.getMsgType();
+        String preview = type == 2 ? "[图片]" : type == 4 ? "[语音]" : previewOf(message.getContent());
         for (Long memberId : memberIdsOf(conversationId)) {
             if (!memberId.equals(userId)) {
                 wsHub.push(memberId, "message", vo);

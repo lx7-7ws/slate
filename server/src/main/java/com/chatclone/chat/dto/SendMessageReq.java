@@ -8,9 +8,9 @@ import lombok.Data;
 @Data
 public class SendMessageReq {
 
-    /** 1 文本 2 图片 */
+    /** 1 文本 2 图片 4 语音 */
     @Min(1)
-    @Max(2)
+    @Max(4)
     private Integer msgType = 1;
 
     @NotBlank(message = "消息内容不能为空")

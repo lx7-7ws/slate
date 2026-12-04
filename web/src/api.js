@@ -158,6 +158,17 @@ export const api = {
     if (payload.code !== 0) throw new Error(payload.message || '上传失败')
     return payload.data
   },
+  uploadAudio: async (file) => {
+    const form = new FormData()
+    form.append('file', file)
+    const headers = {}
+    const token = getToken()
+    if (token) headers.Authorization = `Bearer ${token}`
+    const res = await fetch('/api/upload', { method: 'POST', headers, body: form })
+    const payload = await res.json().catch(() => ({ code: 500, message: '上传失败' }))
+    if (payload.code !== 0) throw new Error(payload.message || '上传失败')
+    return payload.data
+  },
   markRead: (id, seq) =>
     request(`/api/chat/conversations/${id}/read`, { method: 'POST', body: { seq } }),
 

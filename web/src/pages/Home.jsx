@@ -9,6 +9,15 @@ import { api, getToken, enablePush, disablePush } from '../api'
 const REQ_STATUS = { 0: '待处理', 1: '已通过', 2: '已拒绝' }
 const PAGE_SIZE = 30
 
+function convPreview(conv) {
+  const type = conv && conv.lastMessageType
+  if (!type) return (conv && conv.lastMessage) || '开始聊天'
+  if (type === 2) return '[图片]'
+  if (type === 4) return '[语音]'
+  if (type === 3) return '[消息已撤回]'
+  return conv.lastMessage || '开始聊天'
+}
+
 function shortTime(value) {
   if (!value) return ''
   const date = new Date(String(value).replace(' ', 'T'))
@@ -337,6 +346,22 @@ export default function Home({ user, setUser, onLogout }) {
     }
   }
 
+  async function sendVoice(file, duration) {
+    if (!active) return
+    try {
+      const { url } = await api.uploadAudio(file)
+      const message = await api.sendMessage(active.conversationId, {
+        msgType: 4,
+        content: `${url}|${duration}`
+      })
+      setMessages((prev) => [...prev, message])
+      loadConversations()
+    } catch (err) {
+      notify(err.message)
+      throw err
+    }
+  }
+
   async function recall(message) {
     if (!active || !message.id) return
     try {
@@ -541,7 +566,7 @@ export default function Home({ user, setUser, onLogout }) {
                   <Avatar user={{ nickname: item.name, avatar: item.avatar }} />
                   <div className="main">
                     <div className="title">{item.name}</div>
-                    <div className="desc">{item.lastMessage || '开始聊天'}</div>
+                    <div className="desc">{convPreview(item)}</div>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
                     <span className="time">{shortTime(item.lastMessageAt)}</span>
@@ -622,6 +647,7 @@ export default function Home({ user, setUser, onLogout }) {
                 onLoadMore={loadMore}
                 onSend={send}
                 onSendImage={sendImage}
+                onSendVoice={sendVoice}
                 onRecall={recall}
                 onBack={() => setActive(null)}
                 placeholder={isMobile ? '输入消息…' : undefined}
