@@ -55,6 +55,9 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
   const [sq, setSq] = useState('')
   const [range, setRange] = useState('all')
   const [hits, setHits] = useState([])
+  const [searchMore, setSearchMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const searchListRef = useRef(null)
   const [searching, setSearching] = useState(false)
   const searchTimer = useRef(0)
   const [recording, setRecording] = useState(false)
@@ -113,6 +116,7 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
     const text = sq.trim()
     if (!text && range === 'all') {
       setHits([])
+      setSearchMore(false)
       setSearching(false)
       return
     }
@@ -125,17 +129,45 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
           q: text,
           conversationId: conv.conversationId,
           from: r.from,
-          to: r.to
+          to: r.to,
+          offset: 0
         })
         setHits(rows)
+        setSearchMore(rows.length >= 40)
+        if (searchListRef.current) searchListRef.current.scrollTop = 0
       } catch (err) {
         setHits([])
+        setSearchMore(false)
       } finally {
         setSearching(false)
       }
     }, 300)
     return () => window.clearTimeout(searchTimer.current)
   }, [sq, range, searchOpen, conv.conversationId])
+
+  function loadMoreHits() {
+    const el = searchListRef.current
+    if (!el || !searchMore || loadingMore) return
+    if (el.scrollHeight - el.scrollTop - el.clientHeight > 120) return
+    setLoadingMore(true)
+    const r = rangeOf(range)
+    api.searchMessages({
+      q: sq.trim(),
+      conversationId: conv.conversationId,
+      from: r.from,
+      to: r.to,
+      offset: hits.length
+    })
+      .then((rows) => {
+        setHits((prev) => {
+          const seen = new Set(prev.map((h) => h.messageId))
+          return prev.concat(rows.filter((h) => !seen.has(h.messageId)))
+        })
+        setSearchMore(rows.length >= 40)
+      })
+      .catch(() => setSearchMore(false))
+      .finally(() => setLoadingMore(false))
+  }
 
   function handleScroll() {
     const el = bodyRef.current
@@ -444,7 +476,7 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
               </button>
             ))}
           </div>
-          <div className="chat-search-list">
+          <div className="chat-search-list" ref={searchListRef} onScroll={loadMoreHits}>
             {searching && <div className="empty">搜索中…</div>}
             {!searching && !sq.trim() && range === 'all' && (
               <div className="empty">输入关键词，或选个日期看看哪天说过什么</div>
@@ -454,7 +486,7 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
             )}
             {hits.map((hit) => (
               <div
-                key={hit.seq}
+                key={hit.messageId}
                 className="chat-search-hit"
                 onClick={() => {
                   setSearchOpen(false)
@@ -468,6 +500,10 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
                 <div className="hit-text">{hit.content}</div>
               </div>
             ))}
+            {loadingMore && <div className="empty">再往下找找…</div>}
+            {!loadingMore && hits.length > 0 && !searchMore && (
+              <div className="empty">到头了，就这些</div>
+            )}
           </div>
         </div>
       )}

@@ -92,6 +92,11 @@ public class ChatService {
      */
     public List<SearchHitVO> search(Long userId, String keyword, Long conversationId,
                                     java.time.LocalDateTime from, java.time.LocalDateTime to) {
+        return search(userId, keyword, conversationId, from, to, 0);
+    }
+
+    public List<SearchHitVO> search(Long userId, String keyword, Long conversationId,
+                                    java.time.LocalDateTime from, java.time.LocalDateTime to, int offset) {
         String q = keyword == null ? "" : keyword.trim();
         if (q.length() > 40) {
             q = q.substring(0, 40);
@@ -113,7 +118,7 @@ public class ChatService {
         if (targets.isEmpty()) {
             return List.of();
         }
-        PageRequest page = PageRequest.of(0, 40);
+        PageRequest page = PageRequest.of(Math.max(offset, 0) / 40, 40);
         List<MessageEntity> rows;
         if (!q.isEmpty() && from != null && to != null) {
             rows = messageRepository

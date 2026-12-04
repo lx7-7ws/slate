@@ -60,10 +60,11 @@ public class ChatController {
     public ApiResponse<List<SearchHitVO>> search(@RequestParam(value = "q", required = false) String q,
                                                  @RequestParam(value = "conversationId", required = false) Long conversationId,
                                                  @RequestParam(value = "from", required = false) String from,
-                                                 @RequestParam(value = "to", required = false) String to) {
+                                                 @RequestParam(value = "to", required = false) String to,
+                                                 @RequestParam(value = "offset", required = false, defaultValue = "0") int offset) {
         java.time.LocalDateTime start = parseTime(from);
         java.time.LocalDateTime end = parseTime(to);
-        return ApiResponse.ok(chatService.search(UserContext.require(), q, conversationId, start, end));
+        return ApiResponse.ok(chatService.search(UserContext.require(), q, conversationId, start, end, offset));
     }
 
     /** 前端传毫秒时间戳，按服务器时区换算 */
