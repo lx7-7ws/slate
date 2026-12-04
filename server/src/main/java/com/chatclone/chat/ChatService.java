@@ -9,6 +9,7 @@ import com.chatclone.common.IdGen;
 import com.chatclone.friend.FriendEntity;
 import com.chatclone.friend.FriendRepository;
 import com.chatclone.friend.FriendService;
+import com.chatclone.push.PushService;
 import com.chatclone.user.UserEntity;
 import com.chatclone.user.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,7 @@ public class ChatService {
     private final FriendService friendService;
     private final UserRepository userRepository;
     private final WsHub wsHub;
+    private final PushService pushService;
 
     /**
      * 打开单聊：不存在就创建。创建时会话行与两条成员记录一起写入。
@@ -143,12 +145,30 @@ public class ChatService {
         });
 
         MessageVO vo = toMessageVO(message);
+        String senderName = userRepository.findById(userId)
+                .map(u -> u.getNickname() == null ? u.getUsername() : u.getNickname())
+                .orElse("有人");
+        String preview = (message.getMsgType() != null && message.getMsgType() == 2)
+                ? "[图片]"
+                : previewOf(message.getContent());
         for (Long memberId : memberIdsOf(conversationId)) {
             if (!memberId.equals(userId)) {
                 wsHub.push(memberId, "message", vo);
+                if (!wsHub.isOnline(memberId)) {
+                    pushService.notifyUser(memberId, senderName, preview,
+                            "/?chat=" + conversationId);
+                }
             }
         }
         return vo;
+    }
+
+    private static String previewOf(String content) {
+        String text = content == null ? "" : content.trim();
+        if (text.startsWith("/files/")) {
+            return "[图片]";
+        }
+        return text.length() > 60 ? text.substring(0, 60) + "…" : text;
     }
 
     /**

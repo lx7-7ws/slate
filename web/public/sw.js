@@ -1,4 +1,4 @@
-// 最简 Service Worker：让浏览器判定"可安装"，并为导航请求提供离线兜底
+// Service Worker：可安装判定 + 导航离线兜底 + 消息推送
 // 不做激进缓存，避免用户看到旧版本；接口、上传、WebSocket 一律不拦截
 
 const CACHE = 'slate-shell-v1'
@@ -19,7 +19,6 @@ self.addEventListener('fetch', (e) => {
   if (req.mode !== 'navigate') return
   if (req.url.includes('/api/') || req.url.includes('/files/') || req.url.includes('/ws')) return
 
-  // 导航：网络优先，成功则顺带更新外壳缓存；断网时回退到缓存
   e.respondWith(
     fetch(req)
       .then((res) => {
@@ -34,5 +33,46 @@ self.addEventListener('fetch', (e) => {
             headers: { 'Content-Type': 'text/plain; charset=utf-8' },
           }))
       )
+  )
+})
+
+// 收到推送：一条通知，同一个会话的消息叠着替换，不刷屏
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch (err) {
+    data = { body: event.data ? event.data.text() : '' }
+  }
+  const title = data.title || 'Slate'
+  const body = data.body || ''
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: data.url || 'slate-message',
+      renotify: true,
+      data: { url: data.url || '/' },
+    })
+  )
+})
+
+// 点通知：已经开着就直接聚焦，没开就打开并跳到那条会话
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = (event.notification.data && event.notification.data.url) || '/'
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ('focus' in client) {
+          try {
+            client.navigate(target)
+          } catch (err) {}
+          return client.focus()
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(target)
+    })
   )
 })

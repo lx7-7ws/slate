@@ -1,0 +1,178 @@
+package com.chatclone.push;
+
+import com.chatclone.common.IdGen;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import nl.martijndwars.webpush.Notification;
+import nl.martijndwars.webpush.Subscription;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.KeyPair;
+import java.security.Security;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.ECPrivateKey;
+import java.security.interfaces.ECPublicKey;
+import java.security.spec.ECGenParameterSpec;
+import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.List;
+
+/**
+ * Web Push：VAPID 密钥首次启动自动生成并落在数据卷里，之后复用。
+ * 通知只在对方不在线时发，避免正在聊的人被弹一屏。
+ */
+@Service
+@RequiredArgsConstructor
+public class PushService {
+
+    private static final Logger log = LoggerFactory.getLogger(PushService.class);
+
+    static {
+        if (Security.getProvider("BC") == null) {
+            Security.addProvider(new BouncyCastleProvider());
+        }
+    }
+
+    private final PushSubscriptionRepository repository;
+    private final ObjectMapper objectMapper;
+
+    @Value("${app.storage.root}")
+    private String storageRoot;
+
+    @Value("${app.push.subject:mailto:slate@example.com}")
+    private String subject;
+
+    private nl.martijndwars.webpush.PushService sender;
+    private String publicKey;
+
+    @PostConstruct
+    public void init() {
+        try {
+            Path dir = Paths.get(storageRoot).toAbsolutePath().getParent();
+            Files.createDirectories(dir);
+            Path file = dir.resolve("vapid.json");
+
+            String pub;
+            String priv;
+            if (Files.exists(file)) {
+                JsonNode node = objectMapper.readTree(Files.readString(file, StandardCharsets.UTF_8));
+                pub = node.path("publicKey").asText();
+                priv = node.path("privateKey").asText();
+            } else {
+                String[] keys = generate();
+                pub = keys[0];
+                priv = keys[1];
+                String json = objectMapper.writeValueAsString(
+                        java.util.Map.of("publicKey", pub, "privateKey", priv));
+                Files.writeString(file, json, StandardCharsets.UTF_8);
+            }
+            this.publicKey = pub;
+            this.sender = new nl.martijndwars.webpush.PushService(pub, priv, subject);
+            log.info("web push ready, publicKey length={}", pub.length());
+        } catch (Exception e) {
+            log.warn("init web push failed: {}", e.getMessage());
+        }
+    }
+
+    public String publicKey() {
+        return publicKey;
+    }
+
+    private static String[] generate() throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
+        generator.initialize(new ECGenParameterSpec("secp256r1"));
+        KeyPair pair = generator.generateKeyPair();
+
+        ECPublicKey pub = (ECPublicKey) pair.getPublic();
+        byte[] x = toFixed(pub.getW().getAffineX(), 32);
+        byte[] y = toFixed(pub.getW().getAffineY(), 32);
+        byte[] point = new byte[65];
+        point[0] = 0x04;
+        System.arraycopy(x, 0, point, 1, 32);
+        System.arraycopy(y, 0, point, 33, 32);
+
+        BigInteger s = ((ECPrivateKey) pair.getPrivate()).getS();
+        byte[] d = toFixed(s, 32);
+
+        Base64.Encoder enc = Base64.getUrlEncoder().withoutPadding();
+        return new String[]{enc.encodeToString(point), enc.encodeToString(d)};
+    }
+
+    private static byte[] toFixed(BigInteger value, int size) {
+        byte[] raw = value.toByteArray();
+        byte[] out = new byte[size];
+        if (raw.length > size) {
+            System.arraycopy(raw, raw.length - size, out, 0, size);
+        } else {
+            System.arraycopy(raw, 0, out, size - raw.length, raw.length);
+        }
+        return out;
+    }
+
+    public void subscribe(Long userId, String endpoint, String p256dh, String auth) {
+        if (endpoint == null || p256dh == null || auth == null) {
+            return;
+        }
+        List<PushSubscriptionEntity> existing = repository.findByEndpoint(endpoint);
+        for (PushSubscriptionEntity item : existing) {
+            if (item.getUserId().equals(userId)) {
+                return; // 同一台设备已经登记过
+            }
+            repository.delete(item); // 换了账号，老订阅作废
+        }
+        repository.save(PushSubscriptionEntity.builder()
+                .id(IdGen.next())
+                .userId(userId)
+                .endpoint(endpoint)
+                .p256dh(p256dh)
+                .auth(auth)
+                .createdAt(LocalDateTime.now())
+                .build());
+    }
+
+    public void unsubscribe(Long userId, String endpoint) {
+        if (endpoint == null) {
+            return;
+        }
+        repository.findByUserId(userId).stream()
+                .filter(s -> s.getEndpoint().equals(endpoint))
+                .forEach(repository::delete);
+    }
+
+    /** 某个用户所有设备上弹一条通知；失效的订阅顺手清掉 */
+    @Async
+    public void notifyUser(Long userId, String title, String body, String url) {
+        if (sender == null) {
+            return;
+        }
+        List<PushSubscriptionEntity> subs = repository.findByUserId(userId);
+        for (PushSubscriptionEntity sub : subs) {
+            try {
+                String payload = objectMapper.writeValueAsString(
+                        java.util.Map.of("title", title, "body", body, "url", url));
+                Subscription subscription = new Subscription(sub.getEndpoint(), new Subscription.Keys(sub.getP256dh(), sub.getAuth()));
+                sender.send(new Notification(subscription, payload));
+            } catch (Exception e) {
+                String msg = String.valueOf(e.getMessage());
+                if (msg.contains("410") || msg.contains("404")) {
+                    repository.delete(sub);
+                    log.info("push subscription expired, removed userId={}", userId);
+                } else {
+                    log.warn("push failed userId={}: {}", userId, msg);
+                }
+            }
+        }
+    }
+}

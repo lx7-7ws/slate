@@ -7,7 +7,7 @@ const TAB_ITEMS = [
   ['discover', '墙']
 ]
 
-export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, onAddFriend, pendingCount, totalUnread, onLogout, onSecurity, onProfile }) {
+export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, onAddFriend, pendingCount, totalUnread, onLogout, onSecurity, onProfile, onPush }) {
   const [meOpen, setMeOpen] = useState(false)
 
   return (
@@ -59,6 +59,15 @@ export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, o
               }}
             >
               我的主页
+            </button>
+            <button
+              className="btn ghost m-theme-toggle"
+              onClick={() => {
+                setMeOpen(false)
+                onPush && onPush()
+              }}
+            >
+              消息通知
             </button>
             <button
               className="btn ghost m-theme-toggle"

@@ -68,6 +68,50 @@ async function request(path, { method = 'GET', body } = {}) {
   return payload.data
 }
 
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
+  const raw = atob(base64)
+  const output = new Uint8Array(raw.length)
+  for (let i = 0; i < raw.length; i += 1) output[i] = raw.charCodeAt(i)
+  return output
+}
+
+/** 打开消息通知：申请权限 -> 订阅 -> 存到服务器 */
+export async function enablePush() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    throw new Error('这个浏览器不支持通知')
+  }
+  const standalone =
+    window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+  if (!standalone && /iPhone|iPad|iPod/.test(window.navigator.userAgent)) {
+    throw new Error('要先把这个 App 添加到主屏，iPhone 才能收通知')
+  }
+  const permission = await Notification.requestPermission()
+  if (permission !== 'granted') throw new Error('没有拿到通知权限')
+  const reg = await navigator.serviceWorker.ready
+  const { key } = await request('/api/push/public-key')
+  if (!key) throw new Error('服务器还没准备好推送')
+  const existed = await reg.pushManager.getSubscription()
+  const sub =
+    existed ||
+    (await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(key)
+    }))
+  await request('/api/push/subscribe', { method: 'POST', body: sub.toJSON() })
+}
+
+export async function disablePush() {
+  if (!('serviceWorker' in navigator)) return
+  const reg = await navigator.serviceWorker.ready
+  const sub = await reg.pushManager.getSubscription()
+  if (!sub) return
+  await request('/api/push/unsubscribe', { method: 'POST', body: { endpoint: sub.endpoint } }).catch(() => {})
+  await sub.unsubscribe()
+}
+
 export const api = {
   register: (data) => request('/api/auth/register', { method: 'POST', body: data }),
   login: (data) => request('/api/auth/login', { method: 'POST', body: data }),

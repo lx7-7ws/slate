@@ -4,7 +4,7 @@ import ProfileCard from '../components/ProfileCard'
 import ChatPanel from '../components/ChatPanel'
 import MobileNav from '../components/MobileNav'
 import MomentsPage from './MomentsPage'
-import { api, getToken } from '../api'
+import { api, getToken, enablePush, disablePush } from '../api'
 
 const REQ_STATUS = { 0: '待处理', 1: '已通过', 2: '已拒绝' }
 const PAGE_SIZE = 30
@@ -46,6 +46,30 @@ export default function Home({ user, setUser, onLogout }) {
   const [secA, setSecA] = useState('')
   const [secErr, setSecErr] = useState('')
   const [secBusy, setSecBusy] = useState(false)
+
+  async function togglePush() {
+    try {
+      const supported =
+        'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+      if (!supported) {
+        setToast('这个浏览器不支持通知')
+        setTimeout(() => setToast(''), 2200)
+        return
+      }
+      const reg = await navigator.serviceWorker.ready
+      const sub = await reg.pushManager.getSubscription()
+      if (sub && Notification.permission === 'granted') {
+        await disablePush()
+        setToast('通知已关闭')
+      } else {
+        await enablePush()
+        setToast('通知已开启，锁屏也能收到')
+      }
+    } catch (err) {
+      setToast(err.message)
+    }
+    setTimeout(() => setToast(''), 2200)
+  }
 
   function openSecurity() {
     setSecQ(user.securityQuestion || '')
@@ -421,6 +445,7 @@ export default function Home({ user, setUser, onLogout }) {
           totalUnread={totalUnread}
           onLogout={onLogout}
           onSecurity={openSecurity}
+          onPush={togglePush}
           onProfile={() => {
             setTab('contacts')
             setView({ name: 'me' })
