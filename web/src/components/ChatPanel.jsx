@@ -68,6 +68,22 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
   const [recTip, setRecTip] = useState('')
   const [playingId, setPlayingId] = useState(null)
   const bodyRef = useRef(null)
+
+  // 键盘弹起/收起时，若本来就在底部就继续贴住底部（不打断正在看历史的）
+  useEffect(() => {
+    const onKb = () => {
+      const el = bodyRef.current
+      if (!el) return
+      const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120
+      if (!nearBottom) return
+      window.setTimeout(() => {
+        const box = bodyRef.current
+        if (box) box.scrollTop = box.scrollHeight
+      }, 220)
+    }
+    window.addEventListener('slate:kb', onKb)
+    return () => window.removeEventListener('slate:kb', onKb)
+  }, [])
   const recRef = useRef(null)
   const recChunks = useRef([])
   const recPressed = useRef(false)

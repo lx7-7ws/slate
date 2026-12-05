@@ -4,8 +4,8 @@ import AuthPage from './pages/AuthPage'
 import Home from './pages/Home'
 
 
-// iOS 键盘弹出不改布局高度，会整页被顶出去：用可视视口实时给根高度兜底
-function useAppHeight() {
+// 键盘：整页不动，只把底部输入栏往上顶（微信的手感）
+function useKeyboardHeight() {
   useEffect(() => {
     const vv = window.visualViewport
     if (!vv) return undefined
@@ -13,27 +13,22 @@ function useAppHeight() {
     const apply = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
-        const h = Math.round(vv.height)
-        // 键盘弹起时 iOS 会把视觉视口整体上推，所以要跟着 offsetTop 走，否则内容会被顶出屏幕
-        const top = Math.round(vv.offsetTop || 0)
-        document.documentElement.style.setProperty('--app-h', `${h}px`)
-        document.documentElement.style.setProperty('--app-top', `${top}px`)
-        // 不再用 scrollTo 硬跳：根容器是 fixed，靠 --app-top 跟随可视区即可，硬跳会闪一下
+        const kb = Math.max(0, Math.round(window.innerHeight - vv.height))
+        document.documentElement.style.setProperty('--kb-h', (kb > 40 ? kb : 0) + 'px')
+        window.dispatchEvent(new CustomEvent('slate:kb', { detail: kb }))
       })
     }
     apply()
     vv.addEventListener('resize', apply)
-    vv.addEventListener('scroll', apply)
     return () => {
       cancelAnimationFrame(raf)
       vv.removeEventListener('resize', apply)
-      vv.removeEventListener('scroll', apply)
     }
   }, [])
 }
 
 export default function App() {
-  useAppHeight()
+  useKeyboardHeight()
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(Boolean(getToken()))
 
