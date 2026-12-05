@@ -5,6 +5,7 @@ import ChatPanel from '../components/ChatPanel'
 import MobileNav from '../components/MobileNav'
 import MomentsPage from './MomentsPage'
 import MyCode from '../components/MyCode'
+import PermGate from '../components/PermGate'
 import { api, getToken, enablePush, disablePush, exportMine, saveJson } from '../api'
 
 const REQ_STATUS = { 0: '待处理', 1: '已通过', 2: '已拒绝' }
@@ -84,6 +85,16 @@ export default function Home({ user, setUser, onLogout }) {
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(() => readConvCache().length === 0)
   const [toast, setToast] = useState('')
+
+  // 首次进入的一次性权限说明
+  const [showPerms, setShowPerms] = useState(false)
+
+  useEffect(() => {
+    if (!isMobile) return
+    if (localStorage.getItem('slate.perm.done') === '1') return
+    const t = window.setTimeout(() => setShowPerms(true), 600)
+    return () => window.clearTimeout(t)
+  }, [isMobile])
 
   // 导出我的数据
   const [exporting, setExporting] = useState(false)
@@ -1077,6 +1088,18 @@ export default function Home({ user, setUser, onLogout }) {
 
         {tab === 'discover' && <MomentsPage me={user} composerOpen={composerOpen} />}
       </main>
+
+      {showPerms && (
+        <PermGate
+          onDone={(failed) => {
+            localStorage.setItem('slate.perm.done', '1')
+            setShowPerms(false)
+            if (failed && failed.length) {
+              notify(failed.join('和') + '没给到，不影响用。想开的话去手机「设置」里给 Slate 打开就行')
+            }
+          }}
+        />
+      )}
 
       {settingsOpen && (
         <div className="modal-mask" onClick={() => setSettingsOpen(false)}>

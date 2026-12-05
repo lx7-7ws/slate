@@ -3163,3 +3163,112 @@ body {
   margin-bottom: calc(12px + env(safe-area-inset-bottom) + var(--kb-h, 0px));
   transition: margin-bottom 0.18s ease-out;
 }
+
+/* ========== 首次进入：权限说明（麦克风 / 通知） ========== */
+.perm-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.perm-card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 26px 22px 18px;
+  text-align: center;
+}
+
+.perm-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: #fff;
+  background: #111;
+  font-weight: 600;
+}
+
+html[data-theme='dark'] .perm-icon {
+  background: #f2f2f5;
+  color: #111;
+}
+
+.perm-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 18px;
+  color: var(--text);
+}
+
+.perm-item {
+  text-align: left;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+
+.perm-item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.perm-item-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.perm-note {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+  text-align: left;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--line);
+}
+
+.perm-ops {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.perm-allow {
+  height: 46px;
+  border-radius: 14px;
+  border: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--text);
+}
+
+.perm-allow:disabled {
+  opacity: 0.5;
+}
+
+.perm-skip {
+  height: 42px;
+  border-radius: 14px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text-3);
+}
