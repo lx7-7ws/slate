@@ -4775,12 +4775,12 @@ html[data-theme='dark'] .room-field {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 26px 34px;
   animation: boardIn 0.18s ease;
 }
 .board-sheet {
   width: 100%;
-  max-width: 460px;
+  max-width: 420px;
   height: 70%;
   max-height: 580px;
   background: #fff;
