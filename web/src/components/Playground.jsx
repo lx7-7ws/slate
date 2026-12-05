@@ -75,16 +75,11 @@ const ICONS = {
   )
 }
 
+// 只留真能用的，鸡腿永远压在最后
 const TILES = [
-  { key: 'jitui', name: 'Chicken Leg Run', desc: '网页游戏，复制链接去浏览器玩', state: '玩', img: '/shelf/jitui.png', url: 'https://4mfpmww0dnasz.doubao.link/app/app_17hsuycmdtn' },
-  { key: 'plate', name: '门牌号', desc: '给这个厅一个固定的号码', state: '未开' },
-  { key: 'quiet', name: '静默', desc: '两小时内，消息不响不弹', state: '未开' },
   { key: 'room', name: '一次会话', desc: '进来就走，说过的话不留', img: '/shelf/room.png', state: '开', room: true },
-  { key: 'knock', name: '敲门', desc: '对方点一下你的头像，你才知道', state: '未开' },
-  { key: 'cut', name: '剪下', desc: '把一条消息剪下来，贴到墙上', state: '未开' },
-  { key: 'echo', name: '回声', desc: '对方读到，气泡边上亮一下', state: '未开' },
   { key: 'qr', name: '转码', desc: '把一段话变成一张能被扫的图', state: '开', qr: true },
-  { key: 'sheet', name: '我们的一页', desc: '一张只有两个人能看的纸', state: '未开' }
+  { key: 'jitui', name: 'Chicken Leg Run', desc: '网页游戏，复制链接去浏览器玩', state: '玩', img: '/shelf/jitui.png', url: 'https://4mfpmww0dnasz.doubao.link/app/app_17hsuycmdtn' }
 ]
 
 export default function Playground({ onClose, onNotice, conversations = [], onSendImageTo, initial }) {
@@ -156,7 +151,7 @@ export default function Playground({ onClose, onNotice, conversations = [], onSe
               onNotice && onNotice('「' + p.name + '」还没开')
             }}
           >
-            <div className="shelf-img">
+            <div className={'shelf-img' + (p.qr ? ' is-qr' : '')}>
               {p.img ? <img src={p.img} alt="" /> : ICONS[p.key]}
             </div>
             <div className="shelf-text">
@@ -166,20 +161,6 @@ export default function Playground({ onClose, onNotice, conversations = [], onSe
             <span className={'shelf-state' + (p.url || p.room || p.qr ? ' on' : '')}>{p.state}</span>
           </button>
         ))}
-        <button
-          className="shelf-item empty"
-          onClick={() => onNotice && onNotice('这一格还空着，下次放新的')}
-        >
-          <div className="shelf-img">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M12 5.5v13M5.5 12h13" strokeLinecap="round" />
-            </svg>
-          </div>
-          <div className="shelf-text">
-            <div className="shelf-name">下一件</div>
-            <div className="shelf-desc">还空着</div>
-          </div>
-        </button>
       </div>
 
 
