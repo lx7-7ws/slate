@@ -81,10 +81,11 @@ public class ChatService {
             }
             result.add(toVO(conv, member, userId));
         }
+        // 置顶的排前面，其余按最后消息时间倒序
         result.sort(Comparator
-                .comparing((ConversationVO v) -> v.getLastMessageAt() == null
-                        ? LocalDateTime.MIN : v.getLastMessageAt())
-                .reversed());
+                .comparing((ConversationVO v) -> Boolean.TRUE.equals(v.getPinned()) ? 0 : 1)
+                .thenComparing((ConversationVO v) -> v.getLastMessageAt() == null
+                        ? LocalDateTime.MIN : v.getLastMessageAt(), Comparator.reverseOrder()));
         return result;
     }
 
@@ -405,6 +406,22 @@ public class ChatService {
                 .toList();
     }
 
+    /** 开关置顶 */
+    @Transactional
+    public boolean setPinned(Long userId, Long conversationId, boolean pinned) {
+        ConversationMemberEntity m = requireMember(conversationId, userId);
+        m.setPinned(pinned);
+        memberRepository.save(m);
+        return pinned;
+    }
+
+    /** 清空这个会话的全部消息（双方都看不到） */
+    @Transactional
+    public void clearMessages(Long userId, Long conversationId) {
+        requireMember(conversationId, userId);
+        messageRepository.deleteAll(messageRepository.findByConversationIdOrderBySeqAsc(conversationId));
+    }
+
     /** 开关免打扰 */
     @Transactional
     public boolean setMuted(Long userId, Long conversationId, boolean muted) {
@@ -463,6 +480,7 @@ public class ChatService {
                 last == null ? null : last.getCreatedAt(),
                 unread,
                 memberCount,
+                Boolean.TRUE.equals(member.getPinned()),
                 Boolean.TRUE.equals(member.getMuted()),
                 atMe);
     }

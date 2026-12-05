@@ -34,6 +34,10 @@ public class ConversationMemberEntity {
     @Column(name = "last_read_seq", nullable = false)
     private Long lastReadSeq;
 
+    /** 置顶 */
+    @Column(name = "pinned")
+    private Boolean pinned;
+
     /** 免打扰：不推离线通知 */
     @Column(name = "muted")
     private Boolean muted;

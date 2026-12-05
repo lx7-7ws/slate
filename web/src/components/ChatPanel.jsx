@@ -46,7 +46,7 @@ function hitLabel(value) {
   return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`
 }
 
-export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMuteChange, conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
+export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMuteChange, onClearHistory, onConvRefresh, conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
@@ -74,6 +74,7 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
   const [localName, setLocalName] = useState(null)
   const avatarInputRef = useRef(null)
   const [memberPanel, setMemberPanel] = useState(false)
+  const [chatMenu, setChatMenu] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [atPicker, setAtPicker] = useState(false)
   const bodyRef = useRef(null)
@@ -442,6 +443,17 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
           </button>
         )}
         <button
+          className="chat-menu-btn"
+          onClick={() => setChatMenu(true)}
+          aria-label="更多"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.9" fill="currentColor" />
+            <circle cx="12" cy="12" r="1.9" fill="currentColor" />
+            <circle cx="19" cy="12" r="1.9" fill="currentColor" />
+          </svg>
+        </button>
+        <button
           className="chat-search-btn"
           onClick={() => setSearchOpen(true)}
           title="搜索这个会话的聊天记录"
@@ -588,6 +600,62 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
         <div className={`rec-mask ${recCancel ? 'cancel' : ''}`}>
           <div className="rec-time">{recSec}″</div>
           <div className="rec-hint">{recCancel ? '松手取消' : '松开发送，上滑取消'}</div>
+        </div>
+      )}
+
+      {chatMenu && (
+        <div className="confirm-mask" onClick={() => setChatMenu(false)}>
+          <div className="member-sheet menu-sheet chat-menu-sheet" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="menu-row"
+              onClick={() => {
+                setChatMenu(false)
+                alert('通话还在做，先把入口留好')
+              }}
+            >
+              语音通话
+              <span className="menu-note">开发中</span>
+            </button>
+            <button
+              className="menu-row"
+              onClick={async () => {
+                setChatMenu(false)
+                try {
+                  await api.setMute(conv.conversationId, !conv.muted)
+                  onMuteChange && onMuteChange(conv.conversationId, !conv.muted)
+                } catch (err) {
+                  alert(err.message)
+                }
+              }}
+            >
+              消息免打扰
+              <span className="menu-value">{conv.muted ? '已开启' : '已关闭'}</span>
+            </button>
+            <button
+              className="menu-row"
+              onClick={async () => {
+                setChatMenu(false)
+                try {
+                  await api.setPin(conv.conversationId, !conv.pinned)
+                  onConvRefresh && onConvRefresh()
+                } catch (err) {
+                  alert(err.message)
+                }
+              }}
+            >
+              置顶聊天
+              <span className="menu-value">{conv.pinned ? '已置顶' : '未置顶'}</span>
+            </button>
+            <button
+              className="menu-row danger"
+              onClick={() => {
+                setChatMenu(false)
+                window.confirm('清空后这个会话的聊天记录双方都看不到，确定吗？') && onClearHistory && onClearHistory()
+              }}
+            >
+              清空聊天记录
+            </button>
+          </div>
         </div>
       )}
 

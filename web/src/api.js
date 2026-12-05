@@ -185,6 +185,10 @@ export const api = {
   groupInfo: (id) => request(`/api/group/${id}`),
   groupRename: (id, name) =>
     request(`/api/group/${id}/name`, { method: 'POST', body: { name } }),
+  setPin: (id, pinned) =>
+    request(`/api/chat/conversations/${id}/pin`, { method: 'POST', body: { muted: pinned } }),
+  clearHistory: (id) =>
+    request(`/api/chat/conversations/${id}/messages/all`, { method: 'DELETE' }),
   setMute: (id, muted) =>
     request(`/api/chat/conversations/${id}/mute`, { method: 'POST', body: { muted } }),
   groupAvatar: (id, avatar) =>

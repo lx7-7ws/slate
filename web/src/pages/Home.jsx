@@ -1046,6 +1046,16 @@ export default function Home({ user, setUser, onLogout }) {
                 onRecall={recall}
                 onDelete={deleteMessage}
                 onToggleFlag={toggleFlag}
+                onConvRefresh={() => loadConversations().catch(() => {})}
+                onClearHistory={async () => {
+                  try {
+                    await api.clearHistory(active.conversationId)
+                    setMessages([])
+                    loadConversations().catch(() => {})
+                  } catch (err) {
+                    notify(err.message)
+                  }
+                }}
                 onMuteChange={(cid, muted) => {
                   setTimeout(() => loadConversations().catch(() => {}), 200)
                   setConversations((list) =>

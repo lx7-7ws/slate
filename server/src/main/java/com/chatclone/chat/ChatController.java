@@ -114,6 +114,18 @@ public class ChatController {
         private Boolean muted;
     }
 
+    @PostMapping("/conversations/{id}/pin")
+    public ApiResponse<Boolean> pin(@PathVariable("id") Long id, @RequestBody MuteReq req) {
+        return ApiResponse.ok(chatService.setPinned(UserContext.require(), id,
+                req != null && Boolean.TRUE.equals(req.getMuted())));
+    }
+
+    @DeleteMapping("/conversations/{id}/messages/all")
+    public ApiResponse<Void> clear(@PathVariable("id") Long id) {
+        chatService.clearMessages(UserContext.require(), id);
+        return ApiResponse.ok();
+    }
+
     @PostMapping("/conversations/{id}/mute")
     public ApiResponse<Boolean> mute(@PathVariable("id") Long id, @RequestBody MuteReq req) {
         return ApiResponse.ok(chatService.setMuted(UserContext.require(), id,
