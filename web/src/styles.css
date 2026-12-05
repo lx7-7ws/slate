@@ -3925,7 +3925,9 @@ html[data-theme='dark'] .call-status.muted { color: #57b4a9; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
 }
 .call-op-label { font-size: 11px; color: var(--text-3); }
 
@@ -4819,8 +4821,9 @@ html[data-theme='dark'] .room-field {
   gap: 8px;
 }
 .board-dot {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
   border-radius: 10px;
   border: 1px solid transparent;
   background: #f5f6f7;
@@ -4838,15 +4841,18 @@ html[data-theme='dark'] .room-field {
   background: #fff;
 }
 .board-eraser,
+.board-undo,
 .board-clear {
   height: 34px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 10px;
   border: 0;
   background: #f5f6f7;
   color: var(--text-2);
   font-size: 13px;
   cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 .board-eraser.on {
   background: #fff;
@@ -4855,13 +4861,15 @@ html[data-theme='dark'] .room-field {
 }
 .board-send {
   height: 34px;
-  padding: 0 16px;
+  padding: 0 12px;
   border: 0;
   border-radius: 10px;
   background: var(--accent, #1c4f4b);
   color: #fff;
   font-size: 14px;
   cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 .board-send:disabled {
   opacity: 0.35;

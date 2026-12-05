@@ -10,6 +10,7 @@ export default function Board({ onClose, onSend }) {
   const ctxRef = useRef(null)
   const drawing = useRef(false)
   const inked = useRef(false)
+  const stack = useRef([])  // 每一笔之前的一张快照，最多留 20 步
   const last = useRef({ x: 0, y: 0 })
   const [size, setSize] = useState(4)
   const [erase, setErase] = useState(false)
@@ -58,6 +59,11 @@ export default function Board({ onClose, onSend }) {
     const ctx = ctxRef.current
     if (!ctx) return
     drawing.current = true
+    const canvas = canvasRef.current
+    if (canvas) {
+      stack.current.push(canvas.toDataURL())
+      if (stack.current.length > 20) stack.current.shift()
+    }
     last.current = pos(e)
     ctx.strokeStyle = erase ? '#ffffff' : '#1c4f4b'
     ctx.lineWidth = erase ? 18 : size
@@ -90,6 +96,7 @@ export default function Board({ onClose, onSend }) {
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight)
     inked.current = false
+    stack.current = []
     setEmpty(true)
   }
 
@@ -126,6 +133,26 @@ export default function Board({ onClose, onSend }) {
     octx.fillRect(0, 0, out.width, out.height)
     octx.drawImage(canvas, sx, sy, sw, sh, 0, 0, out.width, out.height)
     return new Promise((r) => out.toBlob(r, 'image/png'))
+  }
+
+  function undo() {
+    const snap = stack.current.pop()
+    if (!snap) return
+    const ctx = ctxRef.current
+    const canvas = canvasRef.current
+    if (!ctx || !canvas) return
+    const img = new Image()
+    img.onload = () => {
+      ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight)
+      ctx.drawImage(img, 0, 0, canvas.clientWidth, canvas.clientHeight)
+      if (!stack.current.length) {
+        inked.current = false
+        setEmpty(true)
+      }
+    }
+    img.src = snap
   }
 
   async function send() {
@@ -178,6 +205,9 @@ export default function Board({ onClose, onSend }) {
             aria-label="橡皮"
           >
             擦
+          </button>
+          <button className="board-undo" onClick={undo} aria-label="撤销一笔">
+            撤销
           </button>
           <button className="board-clear" onClick={clear} aria-label="清空">
             清空
