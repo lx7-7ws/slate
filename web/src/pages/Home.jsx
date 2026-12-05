@@ -1051,10 +1051,38 @@ export default function Home({ user, setUser, onLogout }) {
   const listRef = useRef(null)
   const pullRef = useRef({ y: 0, on: false, open: false })
   const pullVal = useRef(0)
-  const [pull, setPull] = useState(0)
+  const animRef = useRef(0)
+  const [pull, setPullState] = useState(0)
   const [pullOpen, setPullOpen] = useState(false)
   const [recent, setRecent] = useState([])
   const [shelfInitial, setShelfInitial] = useState('')
+
+  const setPull = (v) => {
+    pullVal.current = v
+    setPullState(v)
+  }
+
+  // 收 / 放带一点速度曲线：放开时末尾轻轻过冲一下再坐实
+  const animatePull = (to, over) => {
+    cancelAnimationFrame(animRef.current)
+    const from = pullVal.current
+    if (Math.abs(to - from) < 0.5) {
+      setPull(to)
+      return
+    }
+    const t0 = performance.now()
+    const dur = 320
+    const c1 = over ? 1.05 : 1
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur)
+      const e = over
+        ? 1 + (c1 + 1) * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2)
+        : 1 - Math.pow(1 - p, 3)
+      setPull(from + (to - from) * e)
+      if (p < 1) animRef.current = requestAnimationFrame(step)
+    }
+    animRef.current = requestAnimationFrame(step)
+  }
 
   useEffect(() => {
     setRecent(getRecent())
@@ -1066,45 +1094,45 @@ export default function Home({ user, setUser, onLogout }) {
     const start = (e) => {
       const t = e.touches && e.touches[0]
       if (!t) return
+      cancelAnimationFrame(animRef.current)
       pullRef.current = { y: t.clientY, on: el.scrollTop <= 0, open: pullRef.current.open }
     }
     const move = (e) => {
       const t = e.touches && e.touches[0]
       if (!t || !pullRef.current.on) return
+      const dy = t.clientY - pullRef.current.y
+      // 已经停住了：手指往上带就收起来
+      if (pullRef.current.open) {
+        if (dy < -14) {
+          cancelAnimationFrame(animRef.current)
+          pullRef.current.open = false
+          setPullOpen(false)
+          animatePull(0, false)
+        }
+        return
+      }
       if (el.scrollTop > 0) {
         pullRef.current.on = false
-        pullVal.current = 0
         setPull(0)
         return
       }
-      const dy = t.clientY - pullRef.current.y
-      // 已经停住了，手指往回滑就收起来
-      if (pullRef.current.open && dy < -20) {
-        pullRef.current.open = false
-        setPullOpen(false)
-        pullVal.current = 0
-        setPull(0)
-        return
-      }
-      const v = dy > 0 ? Math.min(dy, 96) : 0
-      pullVal.current = v
+      // 有阻力：手指走 100，这栏只走 55；过了头再拉还能耗一点，不是硬卡住
+      const raw = dy * 0.55
+      const v = dy > 0 ? (raw <= 96 ? raw : 96 + Math.min(20, (raw - 96) * 0.2)) : 0
       setPull(v)
     }
     const end = () => {
       if (!pullRef.current.on) return
       pullRef.current.on = false
+      if (pullRef.current.open) return
       const v = pullVal.current
-      if (v >= 72) {
-        // 拉够了：停住，让手去点那一栏
+      if (v >= 60) {
+        // 拉够了：弹到位，轻轻过冲，然后停住等手来点
         pullRef.current.open = true
-        pullVal.current = 96
         setPullOpen(true)
-        setPull(96)
-      } else {
-        pullRef.current.open = false
-        pullVal.current = 0
-        setPullOpen(false)
-        setPull(0)
+        animatePull(96, true)
+      } else if (v > 0) {
+        animatePull(0, false)
       }
     }
     el.addEventListener('touchstart', start, { passive: true })
@@ -1116,6 +1144,7 @@ export default function Home({ user, setUser, onLogout }) {
       el.removeEventListener('touchmove', move)
       el.removeEventListener('touchend', end)
       el.removeEventListener('touchcancel', end)
+      cancelAnimationFrame(animRef.current)
     }
   }, [])
 
@@ -1428,7 +1457,10 @@ export default function Home({ user, setUser, onLogout }) {
         </div>
 
         <div className="list-wrap">
-          <div className={'pull-tools' + (pullOpen ? ' open' : '')} style={{ height: pull, opacity: Math.min(1, pull / 56) }}>
+          <div
+            className={'pull-tools' + (pullOpen ? ' open' : '')}
+            style={{ height: Math.max(0, pull), opacity: Math.min(1, Math.max(0, pull) / 52) }}
+          >
             <div className="pull-tools-head">{recent.length ? '最近用过' : '最近用过的东西会长在这里'}</div>
             <div className="pull-tools-row">
               {recent.map((k) => (
@@ -1440,7 +1472,7 @@ export default function Home({ user, setUser, onLogout }) {
                     setShelfInitial(k)
                     setPlayOpen(true)
                     setPullOpen(false)
-                    setPull(0)
+                    animatePull(0, false)
                   }}
                 >
                   <span className="pull-tool-img">
