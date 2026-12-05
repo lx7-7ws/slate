@@ -3276,6 +3276,16 @@ html[data-theme='dark'] .perm-icon {
   opacity: 0.5;
 }
 
+.perm-use {
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+
 .perm-skip {
   height: 42px;
   border-radius: 14px;

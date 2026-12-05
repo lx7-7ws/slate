@@ -13,7 +13,7 @@ function withTimeout(promise, ms) {
 export default function PermGate({ onDone }) {
   const [busy, setBusy] = useState(false)
 
-  async function allow() {
+  async function allow(kind) {
     if (busy) return
     setBusy(true)
     const failed = []
@@ -24,6 +24,12 @@ export default function PermGate({ onDone }) {
       stream.getTracks().forEach((t) => t.stop())
     } catch (e) {
       failed.push('麦克风')
+    }
+
+    // 只开麦克风的话，通知这步就不问了
+    if (kind === 'mic') {
+      onDone(failed)
+      return
     }
 
     // 2. 再问通知
@@ -64,8 +70,11 @@ export default function PermGate({ onDone }) {
         </div>
 
         <div className="perm-ops">
-          <button className="perm-allow" onClick={allow} disabled={busy}>
+          <button className="perm-allow" onClick={() => allow('all')} disabled={busy}>
             {busy ? '正在请求…' : '都允许'}
+          </button>
+          <button className="perm-use" onClick={() => allow('mic')} disabled={busy}>
+            使用时允许
           </button>
           <button className="perm-skip" onClick={() => onDone([])} disabled={busy}>
             先不用
