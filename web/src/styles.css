@@ -3331,3 +3331,26 @@ html[data-fs='large'] { --fs-mul: 1.18; }
   color: var(--text-3);
   text-align: left;
 }
+
+
+/* ========== 状态栏：让页面铺到最顶上，别再出现一条白边 ========== */
+html,
+body {
+  background: var(--bg);
+}
+
+.shell.mobile .m-nav {
+  position: relative;
+}
+
+/* 浅色主题时状态栏文字是白的，给它一条黑底，时间电量才看得清 */
+html[data-theme='light'] .shell.mobile .m-nav::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top);
+  background: #000;
+  pointer-events: none;
+}
