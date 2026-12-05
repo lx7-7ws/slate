@@ -59,7 +59,7 @@ const ICONS = {
 }
 
 const TILES = [
-  { key: 'jitui', name: '鸡腿跑酷', img: '', url: 'https://4mfpmww0dnasz.doubao.link/app/app_17hsuycmdtn', state: '玩' },
+  { key: 'jitui', name: 'Chicken Leg Run', img: '', url: 'https://4mfpmww0dnasz.doubao.link/app/app_17hsuycmdtn', state: '玩' },
   { key: 'plate', state: '未开', name: '门牌号', img: '' },
   { key: 'quiet', state: '未开', name: '静默', img: '' },
   { key: 'room', state: '未开', name: '两小时的厅', img: '' },
