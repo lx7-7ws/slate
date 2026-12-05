@@ -78,8 +78,8 @@ export default function ChatPanel({ peerRead = 0,  conv, me, messages, loading, 
       if (!nearBottom) return
       window.setTimeout(() => {
         const box = bodyRef.current
-        if (box) box.scrollTop = box.scrollHeight
-      }, 220)
+        if (box) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' })
+      }, 320)
     }
     window.addEventListener('slate:kb', onKb)
     return () => window.removeEventListener('slate:kb', onKb)
@@ -512,7 +512,7 @@ export default function ChatPanel({ peerRead = 0,  conv, me, messages, loading, 
             if (el) {
               window.setTimeout(
                 () => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }),
-                260
+                300
               )
             }
           }}
