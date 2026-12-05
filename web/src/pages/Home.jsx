@@ -1118,14 +1118,8 @@ export default function Home({ user, setUser, onLogout }) {
       const t = e.touches && e.touches[0]
       if (!t || !pullRef.current.on) return
       const dy = t.clientY - pullRef.current.y
-      // 已经开着了：手指往上滑，这栏跟着一起收（往下滑就跟着回来），不是一下弹走
-      if (pullRef.current.open) {
-        if (e.cancelable) e.preventDefault()
-        const up = -dy
-        const v = 96 - up * 0.8
-        apply(Math.max(0, Math.min(104, v)))
-        return
-      }
+      // 已经开着了：不跟手，点一下就收（见下面的 click）
+      if (pullRef.current.open) return
       if (list.scrollTop > 0) {
         pullRef.current.on = false
         apply(0)
@@ -1139,17 +1133,7 @@ export default function Home({ user, setUser, onLogout }) {
       if (!pullRef.current.on) return
       pullRef.current.on = false
       const v = pullVal.current
-      // 开着的时候：滑得不够就弹回去，滑得够就收掉
-      if (pullRef.current.open) {
-        if (v <= 48) {
-          pullRef.current.open = false
-          setPullOpen(false)
-          animate(0, false)
-        } else if (Math.abs(v - 96) > 1) {
-          animate(96, true)
-        }
-        return
-      }
+      if (pullRef.current.open) return
       if (v >= 70) {
         // 拉够了：弹到位，末尾轻轻过冲一下再坐实
         pullRef.current.open = true
@@ -1159,11 +1143,22 @@ export default function Home({ user, setUser, onLogout }) {
         animate(0, false)
       }
     }
+    // 开着的时候，点一下列表任意处就收；点格子由格子自己收（顺带进去）
+    const tapClose = (e) => {
+      if (!pullRef.current.open) return
+      const t = e.target
+      if (t && t.closest && t.closest('.pull-tool')) return
+      pullRef.current.open = false
+      setPullOpen(false)
+      animate(0, false)
+    }
+    wrap.addEventListener('click', tapClose)
     wrap.addEventListener('touchstart', start, { passive: true })
     wrap.addEventListener('touchmove', move, { passive: false })
     wrap.addEventListener('touchend', end, { passive: true })
     wrap.addEventListener('touchcancel', end, { passive: true })
     return () => {
+      wrap.removeEventListener('click', tapClose)
       wrap.removeEventListener('touchstart', start)
       wrap.removeEventListener('touchmove', move)
       wrap.removeEventListener('touchend', end)
