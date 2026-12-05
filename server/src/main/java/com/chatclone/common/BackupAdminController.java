@@ -42,6 +42,22 @@ public class BackupAdminController {
         requireAllowed();
         Map<String, Object> out = new LinkedHashMap<>(backup.status());
         out.put("repoUrl", backup.repoUrl());
+        String token = backup.ghToken();
+        out.put("tokenConfigured", token != null && !token.isBlank());
+        out.put("tokenHint", token == null || token.isBlank() ? "" : "…" + token.substring(Math.max(0, token.length() - 4)));
+        return ApiResponse.ok(out);
+    }
+
+    /** 设置 GitHub token（存进库，不用改 Railway 环境变量） */
+    @PostMapping("/api/backup/token")
+    public ApiResponse<Map<String, Object>> setToken(@org.springframework.web.bind.annotation.RequestBody Map<String, Object> body) {
+        requireAllowed();
+        String token = String.valueOf(body.getOrDefault("token", "")).trim();
+        if (token.isEmpty()) throw new BizException(ErrorCode.PARAM_ERROR, "token 不能为空");
+        backup.saveToken(token);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("saved", true);
+        out.put("tokenHint", "…" + token.substring(Math.max(0, token.length() - 4)));
         return ApiResponse.ok(out);
     }
 

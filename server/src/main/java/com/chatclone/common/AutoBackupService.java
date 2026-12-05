@@ -37,12 +37,13 @@ public class AutoBackupService {
 
     private final DbDump dbDump;
     private final ObjectMapper mapper;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @Value("${app.backup.dir:./data/backups}")
     private String dir;
 
     @Value("${app.backup.gh-token:${BACKUP_GH_TOKEN:}}")
-    private String ghToken;
+    private String tokenCfg;
 
     @Value("${app.backup.gh-repo:${BACKUP_GH_REPO:lx7-7ws/slate}}")
     private String ghRepo;
@@ -56,6 +57,25 @@ public class AutoBackupService {
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .build();
+
+    /** GitHub token：优先用库里存的（设置里填过），没填就用环境变量 */
+    public String ghToken() {
+        try {
+            List<Map<String, Object>> rows = jdbc.queryForList("SELECT v FROM app_secret WHERE k = 'gh_token'");
+            if (!rows.isEmpty()) {
+                Object v = rows.get(0).get("v");
+                if (v != null && !String.valueOf(v).isBlank()) return String.valueOf(v).trim();
+            }
+        } catch (Exception ignored) {
+        }
+        return tokenCfg == null ? "" : tokenCfg.trim();
+    }
+
+    /** 把 token 存进库（设置页/接口调用） */
+    public void saveToken(String token) {
+        jdbc.update("MERGE INTO app_secret (k, v) KEY(k) VALUES (?, ?)", "gh_token",
+                token == null ? "" : token.trim());
+    }
 
     // ---------- 定时 ----------
     @Scheduled(cron = "0 0 3 * * *")
@@ -99,7 +119,7 @@ public class AutoBackupService {
             st.put("rowCount", dump.get("rowCount"));
 
             String pushError = null;
-            if (ghToken != null && !ghToken.isBlank()) {
+            if (ghToken() != null && !ghToken().isBlank()) {
                 try {
                     pushToGithub(name, json);
                     st.put("remote", "ok");
@@ -109,7 +129,7 @@ public class AutoBackupService {
                     log.warn("推到 GitHub 失败: {}", pushError);
                 }
             } else {
-                st.put("remote", "未配置 BACKUP_GH_TOKEN");
+                st.put("remote", "还没设置 GitHub token");
             }
 
             st.put("ok", pushError == null);
@@ -158,7 +178,7 @@ public class AutoBackupService {
         // 同名文件已存在时带 sha 覆盖
         String sha = null;
         HttpRequest get = HttpRequest.newBuilder(URI.create(api))
-                .header("Authorization", "Bearer " + ghToken)
+                .header("Authorization", "Bearer " + ghToken())
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "slate-backup")
                 .GET().build();
@@ -175,7 +195,7 @@ public class AutoBackupService {
 
         String payload = mapper.writeValueAsString(body);
         HttpRequest put = HttpRequest.newBuilder(URI.create(api))
-                .header("Authorization", "Bearer " + ghToken)
+                .header("Authorization", "Bearer " + ghToken())
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "slate-backup")
                 .header("Content-Type", "application/json")
@@ -194,7 +214,7 @@ public class AutoBackupService {
         try {
             String dirApi = "https://api.github.com/repos/" + ghRepo + "/contents/" + ghDir;
             HttpRequest get = HttpRequest.newBuilder(URI.create(dirApi))
-                    .header("Authorization", "Bearer " + ghToken)
+                    .header("Authorization", "Bearer " + ghToken())
                     .header("Accept", "application/vnd.github+json")
                     .header("User-Agent", "slate-backup")
                     .GET().build();
@@ -222,7 +242,7 @@ public class AutoBackupService {
     private void deleteRemote(String name) throws IOException, InterruptedException {
         String api = "https://api.github.com/repos/" + ghRepo + "/contents/" + ghDir + "/" + name;
         HttpRequest get = HttpRequest.newBuilder(URI.create(api))
-                .header("Authorization", "Bearer " + ghToken)
+                .header("Authorization", "Bearer " + ghToken())
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "slate-backup")
                 .GET().build();
@@ -232,7 +252,7 @@ public class AutoBackupService {
         String payload = mapper.writeValueAsString(Map.of(
                 "message", "prune: " + name, "sha", sha));
         HttpRequest del = HttpRequest.newBuilder(URI.create(api))
-                .header("Authorization", "Bearer " + ghToken)
+                .header("Authorization", "Bearer " + ghToken())
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "slate-backup")
                 .header("Content-Type", "application/json")
