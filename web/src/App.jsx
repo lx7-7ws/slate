@@ -37,8 +37,26 @@ function useKeyboardHeight() {
   }, [])
 }
 
+// 视口高度由浏览器量出来再写给 CSS：iOS 的 vh / dvh 都不可靠
+function useAppHeight() {
+  useEffect(() => {
+    const apply = () => {
+      const h = document.documentElement.clientHeight || window.innerHeight
+      document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px')
+    }
+    apply()
+    window.addEventListener('resize', apply)
+    window.addEventListener('orientationchange', apply)
+    return () => {
+      window.removeEventListener('resize', apply)
+      window.removeEventListener('orientationchange', apply)
+    }
+  }, [])
+}
+
 export default function App() {
   useKeyboardHeight()
+  useAppHeight()
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(Boolean(getToken()))
 

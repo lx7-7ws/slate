@@ -1259,9 +1259,9 @@ input {
   body {
     height: 100%;
   }
-  /* iOS 的 dvh 会报小（整页短一截、输入栏悬空），统一用 100vh */
+  /* iOS 的 vh/dvh 都不可靠，改由 JS 量出来（--app-h） */
   #root {
-    height: 100vh;
+    height: var(--app-h, 100%);
   }
 }
 
@@ -1331,7 +1331,7 @@ input {
 
 /* 键盘弹出时跟随可视高度 */
 .shell.mobile {
-  height: 100%;
+  height: var(--app-h, 100%);
 }
 
 /* ================= X 风格细化 ================= */
@@ -3054,7 +3054,7 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 100vh;
+  height: var(--app-h, 100%);
   overflow: hidden;
 }
 
@@ -3167,7 +3167,7 @@ body {
 
 /* ========== 键盘：整页不动，只顶输入栏（微信手感） ========== */
 .shell.mobile .chat-input {
-  margin-bottom: calc(10px + var(--kb-h, 0px));
+  margin-bottom: calc(14px + var(--kb-h, 0px));
   /* 曲线的节奏对齐 iOS 键盘：先快后慢，看起来像被键盘一起托上去 */
   transition: margin-bottom 0.32s cubic-bezier(0.32, 0.72, 0, 1);
   will-change: margin-bottom;
@@ -3370,7 +3370,7 @@ body {
 
 /* 兜底：输入栏永远贴着可视区底部 */
 .shell.mobile {
-  min-height: 100vh;
+  height: var(--app-h, 100%);
 }
 
 
@@ -3384,4 +3384,10 @@ body {
   line-height: 1;
   color: var(--text-3);
   cursor: pointer;
+}
+
+
+/* 名片页底部留出安全区，别让“保存”被切掉一半 */
+.shell.mobile .pcard {
+  padding-bottom: calc(30px + env(safe-area-inset-bottom));
 }
