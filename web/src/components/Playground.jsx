@@ -1,4 +1,4 @@
-// 大堂：钥匙孔进来。这里是 Slate 的功能与玩的地方，按用处分区摆着。
+// 后院：钥匙孔进来。这里是 Slate 不对外的一块地方，功能和小玩法都装在这排柜子里。
 // 每个东西一张独立横卡：左边一个小标记，右边显示状态。
 
 const ICONS = {
@@ -64,10 +64,10 @@ export default function Playground({ onClose, onNotice }) {
             <path d="M15 5 L8 12 L15 19" strokeLinecap="round" />
           </svg>
         </button>
-        <div className="play-title">大堂</div>
+        <div className="play-title">后院</div>
       </div>
 
-      <div className="play-note">钥匙在这。功能和玩的地方，都装在这一层。</div>
+      <div className="play-note">不对外的地方，想用就进。</div>
 
       <div className="drawer-grid">
         {TILES.map((p) => (
