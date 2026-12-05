@@ -1,13 +1,58 @@
-// 玩法页：左上角钥匙孔点进来。全部是 Slate 自己想出来的小玩法，不是别家的功能。
-// 目前只放了骨架，做好的会亮起来，没做的标「未开」。
-const PLAYS = [
-  { key: 'plate', name: '门牌号', desc: '四位数字，加好友只报号码，不暴露账号', ready: false },
-  { key: 'quiet', name: '静默', desc: '主动安静一段时间，对方只看到一条细灰线', ready: false },
-  { key: 'knock', name: '敲门', desc: '长按头像两秒，轻轻振一下，不说话', ready: false },
-  { key: 'cut', name: '剪下', desc: '长按一条消息，贴到自己的墙上', ready: false },
-  { key: 'echo', name: '回声', desc: '对方读到你的话时，气泡边缘亮一下', ready: false },
-  { key: 'room', name: '两小时的厅', desc: '建厅时定个时限，到点自动散，不留残局', ready: false },
-  { key: 'sheet', name: '我们的一页', desc: '一张只属于两个人的白纸，一起画', ready: false }
+// 大堂：钥匙孔进来。这里是 Slate 的功能与玩的地方，按用处分区摆着。
+// 每个东西一张独立横卡：左边一个小标记，右边显示状态。
+
+const ICONS = {
+  plate: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+      <path d="M7 10h4M7 14h4M14.5 10h2.5M14.5 14h2.5" strokeLinecap="round" />
+    </svg>
+  ),
+  quiet: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M15 4.2A8.6 8.6 0 1 0 15 19.8 7.4 7.4 0 0 1 15 4.2Z" strokeLinecap="round" />
+    </svg>
+  ),
+  knock: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="9" cy="12" r="3.2" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" strokeLinecap="round" />
+    </svg>
+  ),
+  cut: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M6 4.5 15 17M18 4.5 9 17" strokeLinecap="round" />
+      <circle cx="6.2" cy="18.6" r="2.2" />
+      <circle cx="17.8" cy="18.6" r="2.2" />
+    </svg>
+  ),
+  echo: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M5 9.5a5 5 0 0 1 0 5M9 7a9 9 0 0 1 0 10M13 4.5a13 13 0 0 1 0 15" strokeLinecap="round" />
+    </svg>
+  ),
+  room: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="7.5" />
+      <path d="M12 7.8V12l3 1.8" strokeLinecap="round" />
+    </svg>
+  ),
+  sheet: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M5 4.5h10l4 4v11h-14z" />
+      <path d="M15 4.5v4h4" />
+    </svg>
+  )
+}
+
+const TILES = [
+  { key: 'plate', name: '门牌号' },
+  { key: 'quiet', name: '静默' },
+  { key: 'room', name: '两小时的厅' },
+  { key: 'knock', name: '敲门' },
+  { key: 'cut', name: '剪下' },
+  { key: 'echo', name: '回声' },
+  { key: 'sheet', name: '我们的一页' }
 ]
 
 export default function Playground({ onClose, onNotice }) {
@@ -19,25 +64,38 @@ export default function Playground({ onClose, onNotice }) {
             <path d="M15 5 L8 12 L15 19" strokeLinecap="round" />
           </svg>
         </button>
-        <div className="play-title">玩法</div>
+        <div className="play-title">大堂</div>
       </div>
 
-      <div className="play-note">这些东西别人没有，也不打算有。</div>
+      <div className="play-note">钥匙在这。功能和玩的地方，都装在这一层。</div>
 
-      <div className="play-list">
-        {PLAYS.map((p) => (
+      <div className="drawer-grid">
+        {TILES.map((p) => (
           <button
             key={p.key}
-            className={`play-row ${p.ready ? '' : 'idle'}`}
-            onClick={() => (p.ready ? null : onNotice && onNotice('「' + p.name + '」还没开'))}
+            className="drawer"
+            onClick={() => onNotice && onNotice('「' + p.name + '」还没开')}
           >
-            <div className="play-main">
-              <div className="play-name">{p.name}</div>
-              <div className="play-desc">{p.desc}</div>
+            <div className="drawer-glyph">{ICONS[p.key]}</div>
+            <div className="drawer-foot">
+              <span className="drawer-name">{p.name}</span>
+              <span className="drawer-state">未开</span>
             </div>
-            <div className="play-state">{p.ready ? '可用' : '未开'}</div>
           </button>
         ))}
+        <button
+          className="drawer empty"
+          onClick={() => onNotice && onNotice('这一格还空着，下次放新的')}
+        >
+          <div className="drawer-glyph">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M12 5.5v13M5.5 12h13" strokeLinecap="round" />
+            </svg>
+          </div>
+          <div className="drawer-foot">
+            <span className="drawer-name">空着一格</span>
+          </div>
+        </button>
       </div>
     </div>
   )

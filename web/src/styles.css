@@ -3980,7 +3980,7 @@ html[data-theme='dark'] .call-btn.red { background: rgba(255, 69, 58, 0.16); col
 .call-pill-end svg { width: 18px; height: 18px; }
 
 
-/* ========== 玩法页（钥匙孔入口） ========== */
+/* ========== 抽屉（钥匙孔入口） ========== */
 .m-large {
   display: flex;
   align-items: flex-start;
@@ -3989,21 +3989,24 @@ html[data-theme='dark'] .call-btn.red { background: rgba(255, 69, 58, 0.16); col
 
 .play-btn {
   margin-top: 5px;
+  margin-right: -5px;
   color: #5c6672;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 34px;
   height: 34px;
-  margin-right: -5px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-2);
 }
 
 .play-btn:active {
   background: rgba(15, 20, 25, 0.06);
+}
+
+html[data-theme='dark'] .play-btn {
+  color: var(--text-2);
 }
 
 html[data-theme='dark'] .play-btn:active {
@@ -4016,13 +4019,13 @@ html[data-theme='dark'] .play-btn:active {
   z-index: 60;
   background: var(--bg);
   color: var(--text);
-  padding: calc(env(safe-area-inset-top, 20px) + 8px) 20px 24px;
+  padding: calc(env(safe-area-inset-top, 20px) + 8px) 20px 32px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 html[data-theme='light'] .play-page {
-  background: #ffffff;
+  background: #f5f6f8;
 }
 
 .play-head {
@@ -4035,7 +4038,7 @@ html[data-theme='light'] .play-page {
 .play-back {
   width: 34px;
   height: 34px;
-  margin-left: -6px;
+  margin-left: -8px;
   border: 0;
   background: transparent;
   color: var(--text-2);
@@ -4051,68 +4054,89 @@ html[data-theme='light'] .play-page {
 }
 
 .play-note {
-  margin: 6px 0 22px;
+  margin: 4px 0 20px;
+  padding-left: 2px;
   font-size: 13px;
   color: var(--text-3);
 }
 
-.play-list {
-  border-top: 1px solid var(--line);
+/* 格子柜：两列方格，一件东西一格 */
+.drawer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
-.play-row {
+.drawer {
+  position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  padding: 16px 2px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
+  min-height: 96px;
+  padding: 13px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #0f1013;
   text-align: left;
+  transition: transform 0.12s ease;
 }
 
-.play-row:active {
-  background: rgba(0, 0, 0, 0.03);
+html[data-theme='light'] .drawer {
+  background: #ffffff;
+  border-color: #e9ecef;
+  box-shadow: 0 1px 2px rgba(15, 20, 25, 0.05);
 }
 
-html[data-theme='dark'] .play-row:active {
-  background: rgba(255, 255, 255, 0.04);
+.drawer:active {
+  transform: scale(0.985);
 }
 
-.play-main {
-  min-width: 0;
-}
-
-.play-name {
-  font-size: 15px;
-  color: var(--text);
-}
-
-.play-desc {
-  margin-top: 3px;
-  font-size: 12.5px;
-  color: var(--text-3);
-  line-height: 1.45;
-}
-
-.play-row.idle .play-name {
-  color: var(--text-2);
-}
-
-.play-state {
-  flex: none;
-  font-size: 12px;
+.drawer-glyph {
   color: var(--text-3);
 }
 
-html[data-theme='light'] .play-row.idle .play-name {
+html[data-theme='light'] .drawer-glyph {
   color: #9aa2ab;
 }
 
+.drawer-foot {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
 
-/* 手机窄壳里跑时，玩法页贴着壳，不要铺满整个浏览器窗口 */
+.drawer-name {
+  font-size: 14.5px;
+  color: var(--text-2);
+  letter-spacing: -0.01em;
+}
+
+html[data-theme='light'] .drawer-name {
+  color: #6b747d;
+}
+
+.drawer-state {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+html[data-theme='light'] .drawer-state {
+  color: #b9c0c7;
+}
+
+.drawer.empty {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+.drawer.empty .drawer-name {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* 手机窄壳里跑时，抽屉贴着壳，不要铺满整个浏览器窗口 */
 .shell.mobile {
   position: relative;
 }
