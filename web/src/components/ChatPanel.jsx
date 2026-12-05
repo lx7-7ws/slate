@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
 import Lightbox from '../components/Lightbox'
+import Board from '../components/Board'
 import { api, fileUrl } from '../api'
 
 const SEARCH_RANGES = [
@@ -51,6 +52,25 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [boardOpen, setBoardOpen] = useState(false)
+  const boardTimer = useRef(0)
+  const didLongPress = useRef(false)
+
+  // 长按＋进画板；轻点还是发图片
+  function plusDown() {
+    didLongPress.current = false
+    boardTimer.current = window.setTimeout(() => {
+      didLongPress.current = true
+      if (navigator.vibrate) navigator.vibrate(12)
+      setBoardOpen(true)
+    }, 420)
+  }
+  function plusUp() {
+    if (boardTimer.current) {
+      window.clearTimeout(boardTimer.current)
+      boardTimer.current = 0
+    }
+  }
   const [searchOpen, setSearchOpen] = useState(false)
   const previewTimer = useRef(0)
   const [sq, setSq] = useState('')
@@ -884,9 +904,20 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
       <div className="chat-input">
         <button
           className="icon-btn"
-          onClick={() => fileRef.current && fileRef.current.click()}
+          onClick={() => {
+            if (didLongPress.current) {
+              didLongPress.current = false
+              return
+            }
+            if (fileRef.current) fileRef.current.click()
+          }}
+          onPointerDown={plusDown}
+          onPointerUp={plusUp}
+          onPointerLeave={plusUp}
+          onPointerCancel={plusUp}
+          onContextMenu={(e) => e.preventDefault()}
           disabled={uploading}
-          title="发送图片"
+          title="发送图片，长按画一块板"
         >
           {uploading ? '…' : '＋'}
         </button>
@@ -1005,6 +1036,13 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
       )}
 
       <Lightbox src={preview} onClose={() => setPreview(null)} />
+
+      {boardOpen && (
+        <Board
+          onClose={() => setBoardOpen(false)}
+          onSend={(file) => onSendImage(file)}
+        />
+      )}
     </div>
   )
 }
