@@ -5103,7 +5103,9 @@ html[data-theme='dark'] .pull-tool-img {
   color: #7b8691;
 }
 .shelf-img.is-qr,
-html[data-theme='dark'] .shelf-img.is-qr {
+html[data-theme='dark'] .shelf-img.is-qr,
+.shelf-item.live .shelf-img.is-qr,
+html[data-theme='dark'] .shelf-item.live .shelf-img.is-qr {
   background: linear-gradient(158deg, #2f7169, #123331);
   color: #ecf7f5;
 }
