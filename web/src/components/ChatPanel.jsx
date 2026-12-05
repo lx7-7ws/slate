@@ -67,6 +67,7 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
   const [recCancel, setRecCancel] = useState(false)
   const [recTip, setRecTip] = useState('')
   const [playingId, setPlayingId] = useState(null)
+  const [confirmMsg, setConfirmMsg] = useState(null)
   const bodyRef = useRef(null)
 
   // 键盘弹起/收起时，若本来就在底部就继续贴住底部（不打断正在看历史的）
@@ -95,6 +96,7 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
   const recStartY = useRef(0)
   const fileRef = useRef(null)
   const atBottomRef = useRef(true)
+  const prevHeightRef = useRef(0)
 
   useEffect(() => {
     atBottomRef.current = true
@@ -194,7 +196,22 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
     const el = bodyRef.current
     if (!el) return
     atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
+    // 滑到最上面就自动加载更早的消息（不用点按钮）
+    if (el.scrollTop < 70 && hasMore && !loadingMore && onLoadMore) {
+      setLoadingMore(true)
+      prevHeightRef.current = el.scrollHeight
+      Promise.resolve(onLoadMore()).finally(() => setLoadingMore(false))
+    }
   }
+
+  // 加载更早的消息后，把滚动位置补回去，画面不跳
+  useEffect(() => {
+    const el = bodyRef.current
+    if (!el || !prevHeightRef.current) return
+    const delta = el.scrollHeight - prevHeightRef.current
+    if (delta > 0) el.scrollTop = el.scrollTop + delta
+    prevHeightRef.current = 0
+  }, [messages.length])
 
   function stopTracks(stream) {
     if (!stream) return
@@ -469,7 +486,7 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
                     <button
                       className="msg-more-btn"
                       aria-label="更多"
-                      onClick={() => onDelete && onDelete(message)}
+                      onClick={() => setConfirmMsg(message)}
                     >
                       ▾
                     </button>
@@ -484,6 +501,19 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
         <div className={`rec-mask ${recCancel ? 'cancel' : ''}`}>
           <div className="rec-time">{recSec}″</div>
           <div className="rec-hint">{recCancel ? '松手取消' : '松开发送，上滑取消'}</div>
+        </div>
+      )}
+
+      {confirmMsg && (
+        <div className="confirm-mask" onClick={() => setConfirmMsg(null)}>
+          <div className="confirm-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="confirm-title">删除这条消息？</div>
+            <div className="confirm-note">删掉就找不回来了</div>
+            <button className="confirm-del" onClick={() => { onDelete && onDelete(confirmMsg); setConfirmMsg(null) }}>
+              删除
+            </button>
+            <button className="confirm-cancel" onClick={() => setConfirmMsg(null)}>取消</button>
+          </div>
         </div>
       )}
 
