@@ -4771,26 +4771,24 @@ html[data-theme='dark'] .room-field {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(18, 22, 26, 0.32);
+  background: rgba(18, 22, 26, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
   animation: boardIn 0.18s ease;
 }
 .board-sheet {
   width: 100%;
   max-width: 460px;
-  height: 78%;
-  max-height: 640px;
+  height: 70%;
+  max-height: 580px;
   background: #fff;
   border-radius: 22px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.26), 0 0 0 1px rgba(0, 0, 0, 0.04);
 }
 @keyframes boardIn {
   from { opacity: 0; transform: translateY(8px); }
