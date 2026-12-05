@@ -1,6 +1,8 @@
 // 后院：钥匙孔进来。这里是 Slate 不对外的一块地方，功能和小玩法都装在这排柜子里。
 // 每个东西一张独立横卡：左边一张图（用户自己传），右边是名字和状态。
 
+import { useState } from 'react'
+
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
 const ICONS = {
@@ -41,6 +43,13 @@ const ICONS = {
       <path d="M9.4 8.2a5.6 5.6 0 0 1 0 7.6M13.4 5.4a10 10 0 0 1 0 13.2M17.4 3.4a14 14 0 0 1 0 17.2" />
     </svg>
   ),
+  jitui: (
+    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
+      <path d="M13.6 15.4a5.2 4.6 0 1 0-6.4-6.4" />
+      <path d="M9.6 13.4 17 20.8" />
+      <path d="M17 20.8l1.9-1.9-5.4-5.4" />
+    </svg>
+  ),
   sheet: (
     <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
       <path d="M5.4 4.6h9.6l4 4v10.8H5.4z" />
@@ -50,16 +59,18 @@ const ICONS = {
 }
 
 const TILES = [
-  { key: 'plate', name: '门牌号', img: '' },
-  { key: 'quiet', name: '静默', img: '' },
-  { key: 'room', name: '两小时的厅', img: '' },
-  { key: 'knock', name: '敲门', img: '' },
-  { key: 'cut', name: '剪下', img: '' },
-  { key: 'echo', name: '回声', img: '' },
-  { key: 'sheet', name: '我们的一页', img: '' }
+  { key: 'jitui', name: '鸡腿跑酷', img: '', play: true, state: '玩' },
+  { key: 'plate', state: '未开', name: '门牌号', img: '' },
+  { key: 'quiet', state: '未开', name: '静默', img: '' },
+  { key: 'room', state: '未开', name: '两小时的厅', img: '' },
+  { key: 'knock', state: '未开', name: '敲门', img: '' },
+  { key: 'cut', state: '未开', name: '剪下', img: '' },
+  { key: 'echo', state: '未开', name: '回声', img: '' },
+  { key: 'sheet', state: '未开', name: '我们的一页', img: '' }
 ]
 
 export default function Playground({ onClose, onNotice }) {
+  const [playing, setPlaying] = useState(false)
   return (
     <div className="play-page">
       <div className="play-head">
@@ -77,15 +88,15 @@ export default function Playground({ onClose, onNotice }) {
         {TILES.map((p) => (
           <button
             key={p.key}
-            className="drawer"
-            onClick={() => onNotice && onNotice('「' + p.name + '」还没开')}
+            className={'drawer' + (p.play ? ' live' : '')}
+            onClick={() => (p.play ? setPlaying(true) : onNotice && onNotice('「' + p.name + '」还没开'))}
           >
             <div className="drawer-img">
               {p.img ? <img src={p.img} alt="" /> : ICONS[p.key]}
             </div>
             <div className="drawer-foot">
               <span className="drawer-name">{p.name}</span>
-              <span className="drawer-state">未开</span>
+              <span className={'drawer-state' + (p.play ? ' on' : '')}>{p.state}</span>
             </div>
           </button>
         ))}
@@ -103,6 +114,17 @@ export default function Playground({ onClose, onNotice }) {
           </div>
         </button>
       </div>
+
+      {playing && (
+        <div className="play-game">
+          <button className="game-close" onClick={() => setPlaying(false)} aria-label="关闭">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" strokeLinecap="round" />
+            </svg>
+          </button>
+          <iframe src="/game/jitui.html" title="鸡腿跑酷" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope" />
+        </div>
+      )}
     </div>
   )
 }

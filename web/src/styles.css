@@ -4164,3 +4164,56 @@ html[data-theme='light'] .drawer-state {
   position: absolute;
   inset: 0;
 }
+
+/* Shelf 里点开的小游戏：铺满整页 */
+.play-game {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: #170f1c;
+}
+
+.play-game iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.game-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 20px) + 60px);
+  right: 14px;
+  z-index: 7;
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.game-close:active {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.drawer.live .drawer-img {
+  background: #1d1724;
+  color: #e8c79a;
+}
+
+html[data-theme='light'] .drawer.live .drawer-img {
+  background: #f6efe2;
+  color: #a9783c;
+}
+
+.drawer-state.on {
+  color: var(--accent);
+}
+
+html[data-theme='light'] .drawer-state.on {
+  color: #1c4f4b;
+}
