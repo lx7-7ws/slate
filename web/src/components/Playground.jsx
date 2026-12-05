@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Room from './Room'
+import QrPage from './QrPage'
 
 // 后院：钥匙孔进来。这里是 Slate 不对外的一块地方，功能和小玩法都装在这排柜子里。
 // 每个东西一张独立横卡：左边一张图（用户自己传），右边是名字和状态。
@@ -51,6 +52,14 @@ const ICONS = {
       <path d="M17 20.8l1.9-1.9-5.4-5.4" />
     </svg>
   ),
+  qr: (
+    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
+      <rect x="3.6" y="3.6" width="6.4" height="6.4" rx="1" />
+      <rect x="14" y="3.6" width="6.4" height="6.4" rx="1" />
+      <rect x="3.6" y="14" width="6.4" height="6.4" rx="1" />
+      <path d="M14 14.6h2.6v2.6M20.4 14v2.6M14.6 20.4h5.8" />
+    </svg>
+  ),
   sheet: (
     <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
       <path d="M5.4 4.6h9.6l4 4v10.8H5.4z" />
@@ -67,13 +76,15 @@ const TILES = [
   { key: 'knock', name: '敲门', desc: '对方点一下你的头像，你才知道', state: '未开' },
   { key: 'cut', name: '剪下', desc: '把一条消息剪下来，贴到墙上', state: '未开' },
   { key: 'echo', name: '回声', desc: '对方读到，气泡边上亮一下', state: '未开' },
+  { key: 'qr', name: '二维码', desc: '把一段话变成一张能被扫的图', state: '开', qr: true },
   { key: 'sheet', name: '我们的一页', desc: '一张只有两个人能看的纸', state: '未开' }
 ]
 
-export default function Playground({ onClose, onNotice }) {
+export default function Playground({ onClose, onNotice, conversations = [], onSendImageTo }) {
   const [link, setLink] = useState(null)
   const [copied, setCopied] = useState(false)
   const [roomOpen, setRoomOpen] = useState(false)
+  const [qrOpen, setQrOpen] = useState(false)
 
   const copy = async (u) => {
     try {
@@ -91,6 +102,15 @@ export default function Playground({ onClose, onNotice }) {
 
   // 会话是整页的，打开时连 Shelf 一起从屏幕上撤掉，底下不能露出「下一件」
   if (roomOpen) return <Room onClose={() => setRoomOpen(false)} />
+  if (qrOpen)
+    return (
+      <QrPage
+        onClose={() => setQrOpen(false)}
+        conversations={conversations}
+        onSendImageTo={onSendImageTo}
+        onNotice={onNotice}
+      />
+    )
 
   return (
     <div className="play-page">
@@ -109,9 +129,10 @@ export default function Playground({ onClose, onNotice }) {
         {TILES.map((p) => (
           <button
             key={p.key}
-            className={'shelf-item' + (p.url || p.room ? ' live' : '')}
+            className={'shelf-item' + (p.url || p.room || p.qr ? ' live' : '')}
             onClick={() => {
               if (p.room) { setRoomOpen(true); return }
+              if (p.qr) { setQrOpen(true); return }
               if (p.url) { setLink(p); setCopied(false); return }
               onNotice && onNotice('「' + p.name + '」还没开')
             }}
@@ -123,7 +144,7 @@ export default function Playground({ onClose, onNotice }) {
               <div className="shelf-name">{p.name}</div>
               <div className="shelf-desc">{p.desc}</div>
             </div>
-            <span className={'shelf-state' + (p.url || p.room ? ' on' : '')}>{p.state}</span>
+            <span className={'shelf-state' + (p.url || p.room || p.qr ? ' on' : '')}>{p.state}</span>
           </button>
         ))}
         <button

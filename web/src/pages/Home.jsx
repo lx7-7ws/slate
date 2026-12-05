@@ -1058,6 +1058,14 @@ export default function Home({ user, setUser, onLogout }) {
     }
   }
 
+  // 发给指定会话（二维码这类页面不在某条会话里，需要自己挑发送对象）
+  async function sendImageTo(convId, file) {
+    const { url } = await api.uploadImage(file)
+    await api.sendMessage(convId, { msgType: 2, content: url })
+    loadConversations()
+    return true
+  }
+
   async function sendVoice(file, duration) {
     if (!active) return
     try {
@@ -1762,6 +1770,8 @@ export default function Home({ user, setUser, onLogout }) {
       {playOpen && (
         <Playground
           onClose={() => setPlayOpen(false)}
+          conversations={conversations}
+          onSendImageTo={sendImageTo}
           onNotice={(msg) => {
             setToast(msg)
             setTimeout(() => setToast(''), 2000)
