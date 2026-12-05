@@ -89,6 +89,9 @@ export default function Playground({ onClose, onNotice }) {
     setCopied(true)
   }
 
+  // 会话是整页的，打开时连 Shelf 一起从屏幕上撤掉，底下不能露出「下一件」
+  if (roomOpen) return <Room onClose={() => setRoomOpen(false)} />
+
   return (
     <div className="play-page">
       <div className="play-head">
@@ -139,7 +142,6 @@ export default function Playground({ onClose, onNotice }) {
         </button>
       </div>
 
-      {roomOpen && <Room onClose={() => setRoomOpen(false)} />}
 
       {link && (
         <div className="link-mask" onClick={() => setLink(null)}>

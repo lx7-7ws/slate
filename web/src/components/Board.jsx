@@ -198,7 +198,6 @@ export default function Board({ onClose, onSend }) {
           onContextMenu={(e) => e.preventDefault()}
         />
       </div>
-      <div className="board-foot">{empty ? '长按进来，随便画两笔。' : '画完点发送，会作为一张图片发进聊天。'}</div>
       </div>
     </div>
   )
