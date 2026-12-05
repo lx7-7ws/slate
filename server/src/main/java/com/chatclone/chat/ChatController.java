@@ -61,10 +61,11 @@ public class ChatController {
                                                  @RequestParam(value = "conversationId", required = false) Long conversationId,
                                                  @RequestParam(value = "from", required = false) String from,
                                                  @RequestParam(value = "to", required = false) String to,
-                                                 @RequestParam(value = "offset", required = false, defaultValue = "0") int offset) {
+                                                 @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
+                                                 @RequestParam(value = "flagged", required = false, defaultValue = "0") int flagged) {
         java.time.LocalDateTime start = parseTime(from);
         java.time.LocalDateTime end = parseTime(to);
-        return ApiResponse.ok(chatService.search(UserContext.require(), q, conversationId, start, end, offset));
+        return ApiResponse.ok(chatService.search(UserContext.require(), q, conversationId, start, end, offset, flagged == 1));
     }
 
     /** 前端传毫秒时间戳，按服务器时区换算 */

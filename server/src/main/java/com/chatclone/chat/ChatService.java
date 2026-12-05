@@ -93,16 +93,22 @@ public class ChatService {
      */
     public List<SearchHitVO> search(Long userId, String keyword, Long conversationId,
                                     java.time.LocalDateTime from, java.time.LocalDateTime to) {
-        return search(userId, keyword, conversationId, from, to, 0);
+        return search(userId, keyword, conversationId, from, to, 0, false);
     }
 
     public List<SearchHitVO> search(Long userId, String keyword, Long conversationId,
                                     java.time.LocalDateTime from, java.time.LocalDateTime to, int offset) {
+        return search(userId, keyword, conversationId, from, to, offset, false);
+    }
+
+    public List<SearchHitVO> search(Long userId, String keyword, Long conversationId,
+                                    java.time.LocalDateTime from, java.time.LocalDateTime to, int offset,
+                                    boolean flaggedOnly) {
         String q = keyword == null ? "" : keyword.trim();
         if (q.length() > 40) {
             q = q.substring(0, 40);
         }
-        if (q.isEmpty() && (from == null || to == null)) {
+        if (!flaggedOnly && q.isEmpty() && (from == null || to == null)) {
             return List.of();
         }
         java.util.HashMap<Long, ConversationVO> convMap = new java.util.HashMap<>();
@@ -118,6 +124,9 @@ public class ChatService {
         }
         if (targets.isEmpty()) {
             return List.of();
+        }
+        if (flaggedOnly) {
+            return searchFlagged(userId, q, targets, from, to, offset, convMap);
         }
         PageRequest page = PageRequest.of(Math.max(offset, 0) / 40, 40);
         List<MessageEntity> rows;
@@ -149,6 +158,51 @@ public class ChatService {
                     .messageId(m.getId())
                     .seq(m.getSeq())
                     .content(m.getContent())
+                    .createdAt(m.getCreatedAt())
+                    .senderName(sender)
+                    .build());
+        }
+        return hits;
+    }
+
+    /** 只看自己折过角的消息：先取折角记录，再回表按会话/时间/关键词过滤 */
+    private List<SearchHitVO> searchFlagged(Long userId, String q, List<Long> targets,
+                                            java.time.LocalDateTime from, java.time.LocalDateTime to,
+                                            int offset, java.util.HashMap<Long, ConversationVO> convMap) {
+        List<Long> ids = messageFlagRepository.findByUserIdAndKind(userId, "dogear").stream()
+                .map(MessageFlagEntity::getMessageId)
+                .toList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        List<MessageEntity> rows = new ArrayList<>();
+        for (MessageEntity m : messageRepository.findAllById(ids)) {
+            if (!targets.contains(m.getConversationId())) continue;
+            if (m.getStatus() != null && m.getStatus() == 2) continue;
+            if (!q.isEmpty() && (m.getContent() == null || !m.getContent().contains(q))) continue;
+            if (from != null && m.getCreatedAt().isBefore(from)) continue;
+            if (to != null && m.getCreatedAt().isAfter(to)) continue;
+            rows.add(m);
+        }
+        rows.sort(Comparator.comparing(MessageEntity::getCreatedAt).reversed());
+        int start = Math.min(Math.max(offset, 0), rows.size());
+        int end = Math.min(start + 40, rows.size());
+        List<SearchHitVO> hits = new ArrayList<>();
+        for (MessageEntity m : rows.subList(start, end)) {
+            String content = m.getContent();
+            if (m.getMsgType() != null && m.getMsgType() == 2) content = "[图片]";
+            if (m.getMsgType() != null && m.getMsgType() == 4) content = "[语音]";
+            String sender = userRepository.findById(m.getSenderId())
+                    .map(u -> u.getNickname() == null ? u.getUsername() : u.getNickname())
+                    .orElse("有人");
+            ConversationVO conv = convMap.get(m.getConversationId());
+            hits.add(SearchHitVO.builder()
+                    .conversationId(m.getConversationId())
+                    .conversationName(conv == null ? "会话" : conv.getName())
+                    .conversationAvatar(conv == null ? null : conv.getAvatar())
+                    .messageId(m.getId())
+                    .seq(m.getSeq())
+                    .content(content)
                     .createdAt(m.getCreatedAt())
                     .senderName(sender)
                     .build());

@@ -55,6 +55,7 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
   const pressRef = useRef({ timer: null, fired: false })
   const [sq, setSq] = useState('')
   const [range, setRange] = useState('all')
+  const [flagOnly, setFlagOnly] = useState(false)
   const [hits, setHits] = useState([])
   const [searchMore, setSearchMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -107,6 +108,7 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
       setSq('')
       setHits([])
       setRange('all')
+      setFlagOnly(false)
       setSearching(false)
     }
   }, [searchOpen])
@@ -115,7 +117,7 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
   useEffect(() => {
     if (!searchOpen) return
     const text = sq.trim()
-    if (!text && range === 'all') {
+    if (!text && range === 'all' && !flagOnly) {
       setHits([])
       setSearchMore(false)
       setSearching(false)
@@ -131,7 +133,8 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
           conversationId: conv.conversationId,
           from: r.from,
           to: r.to,
-          offset: 0
+          offset: 0,
+          flagged: flagOnly
         })
         setHits(rows)
         setSearchMore(rows.length >= 40)
@@ -144,7 +147,7 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
       }
     }, 300)
     return () => window.clearTimeout(searchTimer.current)
-  }, [sq, range, searchOpen, conv.conversationId])
+  }, [sq, range, flagOnly, searchOpen, conv.conversationId])
 
   function loadMoreHits() {
     const el = searchListRef.current
@@ -157,7 +160,8 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
       conversationId: conv.conversationId,
       from: r.from,
       to: r.to,
-      offset: hits.length
+      offset: hits.length,
+      flagged: flagOnly
     })
       .then((rows) => {
         setHits((prev) => {
@@ -508,10 +512,16 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
             <button onClick={() => setSearchOpen(false)}>取消</button>
           </div>
           <div className="chat-search-ranges">
+            <button
+              className={`range-chip ${flagOnly ? 'on' : ''}`}
+              onClick={() => setFlagOnly((v) => !v)}
+            >
+              折角
+            </button>
             {SEARCH_RANGES.map((r) => (
               <button
                 key={r.key}
-                className={`range-chip ${range === r.key ? 'on' : ''}`}
+                className={`range-chip ${!flagOnly && range === r.key ? 'on' : ''}`}
                 onClick={() => setRange(r.key)}
               >
                 {r.label}
@@ -520,10 +530,10 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
           </div>
           <div className="chat-search-list" ref={searchListRef} onScroll={loadMoreHits}>
             {searching && <div className="empty">搜索中…</div>}
-            {!searching && !sq.trim() && range === 'all' && (
+            {!searching && !sq.trim() && range === 'all' && !flagOnly && (
               <div className="empty">输入关键词，或选个日期看看哪天说过什么</div>
             )}
-            {!searching && (sq.trim() || range !== 'all') && hits.length === 0 && (
+            {!searching && (sq.trim() || range !== 'all' || flagOnly) && hits.length === 0 && (
               <div className="empty">这个会话里没找到</div>
             )}
             {hits.map((hit) => (

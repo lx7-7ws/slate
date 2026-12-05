@@ -11,4 +11,6 @@ public interface MessageFlagRepository extends JpaRepository<MessageFlagEntity, 
     Optional<MessageFlagEntity> findByMessageIdAndUserIdAndKind(Long messageId, Long userId, String kind);
 
     List<MessageFlagEntity> findByUserIdAndMessageIdInAndKind(Long userId, Collection<Long> messageIds, String kind);
+
+    List<MessageFlagEntity> findByUserIdAndKind(Long userId, String kind);
 }
