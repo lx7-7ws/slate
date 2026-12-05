@@ -98,7 +98,7 @@ export default function Home({ user, setUser, onLogout }) {
 
   // 个人设置：已读回执 / 谁能搜到我 / 免打扰 / 字号
   const [prefs, setPrefs] = useState({
-    readReceipt: true,
+    readReceipt: false,
     searchable: 1,
     quietEnabled: false,
     quietStart: '23:00',

@@ -39,7 +39,7 @@ public class UserSettingsEntity {
     public static UserSettingsEntity defaults(Long userId) {
         return UserSettingsEntity.builder()
                 .userId(userId)
-                .readReceipt(1)
+                .readReceipt(0)
                 .searchable(1)
                 .quietEnabled(0)
                 .quietStart("23:00")
