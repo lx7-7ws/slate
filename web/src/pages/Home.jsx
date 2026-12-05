@@ -93,6 +93,8 @@ export default function Home({ user, setUser, onLogout }) {
   const candRef = useRef([])
   const callIdRef = useRef('')
   const remoteAudioRef = useRef(null)
+  const ringTimerRef = useRef(0)
+  const dropTimerRef = useRef(0)
   const [msgLoading, setMsgLoading] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(() => readConvCache().length === 0)
@@ -360,6 +362,10 @@ export default function Home({ user, setUser, onLogout }) {
   }
 
   function stopCallMedia() {
+    window.clearTimeout(ringTimerRef.current)
+    window.clearTimeout(dropTimerRef.current)
+    ringTimerRef.current = 0
+    dropTimerRef.current = 0
     if (pcRef.current) {
       try { pcRef.current.close() } catch (e) { /* ignore */ }
       pcRef.current = null
@@ -399,8 +405,30 @@ export default function Home({ user, setUser, onLogout }) {
       })
     }
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
-        setCall((c) => (c && c.status === 'talking' ? { ...c, status: 'ended' } : c))
+      const st = pc.connectionState
+      if (st === 'connected') {
+        window.clearTimeout(dropTimerRef.current)
+        setCall((c) => (c && c.status !== 'talking'
+          ? { ...c, status: 'talking', startedAt: c.startedAt || Date.now() }
+          : c))
+        return
+      }
+      if (st === 'failed' || st === 'disconnected') {
+        // 给两秒短暂恢复的机会，真断了就自动收起
+        window.clearTimeout(dropTimerRef.current)
+        dropTimerRef.current = window.setTimeout(() => {
+          const cur = callRef.current
+          if (cur && (cur.status === 'talking' || cur.status === 'calling')) {
+            wsSend({
+              type: 'call',
+              action: 'hangup',
+              toUserId: cur.peer.id,
+              conversationId: cur.convId,
+              callId: callIdRef.current
+            })
+            finishCall('网络断了，通话结束')
+          }
+        }, 2000)
       }
     }
     pcRef.current = pc
@@ -442,6 +470,19 @@ export default function Home({ user, setUser, onLogout }) {
       stream.getTracks().forEach((t) => pc.addTrack(t, stream))
       const offer = await pc.createOffer()
       await pc.setLocalDescription(offer)
+      ringTimerRef.current = window.setTimeout(() => {
+        const cur = callRef.current
+        if (cur && cur.status === 'calling') {
+          wsSend({
+            type: 'call',
+            action: 'hangup',
+            toUserId: cur.peer.id,
+            conversationId: cur.convId,
+            callId: callIdRef.current
+          })
+          finishCall('对方没有接听')
+        }
+      }, 45000)
       wsSend({
         type: 'call',
         action: 'offer',
@@ -758,7 +799,7 @@ export default function Home({ user, setUser, onLogout }) {
         if (payload.event === 'call' && payload.data) {
           const d = payload.data
           if (d.action === 'offer') {
-            if (callRef.current && callRef.current.status === 'talking') {
+            if (callRef.current) {
               wsSend({
                 type: 'call',
                 action: 'decline',
@@ -792,6 +833,7 @@ export default function Home({ user, setUser, onLogout }) {
               pc.setRemoteDescription({ type: 'answer', sdp: d.payload.sdp })
                 .then(flushCandidates)
                 .catch(() => {})
+              window.clearTimeout(ringTimerRef.current)
               setCall((c) => (c ? { ...c, status: 'talking', startedAt: Date.now() } : c))
             }
             return
@@ -808,7 +850,8 @@ export default function Home({ user, setUser, onLogout }) {
             return
           }
           if (d.action === 'decline' || d.action === 'hangup') {
-            finishCall(d.action === 'decline' ? '对方拒接了' : null)
+            if (d.action === 'decline') finishCall('对方拒接了')
+            else finishCall('对方挂断了')
             return
           }
           if (d.action === 'fail') {
@@ -833,6 +876,10 @@ export default function Home({ user, setUser, onLogout }) {
 
       ws.onclose = () => {
         window.clearInterval(heartbeat)
+        if (callRef.current) {
+          stopCallMedia()
+          setCall(null)
+        }
         if (!closed) retryTimer = window.setTimeout(connect, 3000)
       }
     }
