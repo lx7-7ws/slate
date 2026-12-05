@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
 import Lightbox from '../components/Lightbox'
 import Board from '../components/Board'
@@ -131,6 +131,7 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
   const fileRef = useRef(null)
   const atBottomRef = useRef(true)
   const prevHeightRef = useRef(0)
+  const loadingOlderRef = useRef(false)
 
   const isGroup = conv.convType === 2
 
@@ -163,6 +164,7 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
 
   useEffect(() => {
     const el = bodyRef.current
+    if (loadingOlderRef.current) return
     if (el && atBottomRef.current) el.scrollTop = el.scrollHeight
   }, [messages.length])
 
@@ -256,18 +258,24 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
     // 滑到最上面就自动加载更早的消息（不用点按钮）
     if (el.scrollTop < 70 && hasMore && !loadingMore && onLoadMore) {
       setLoadingMore(true)
+      loadingOlderRef.current = true
       prevHeightRef.current = el.scrollHeight
       Promise.resolve(onLoadMore()).finally(() => setLoadingMore(false))
     }
   }
 
-  // 加载更早的消息后，把滚动位置补回去，画面不跳
-  useEffect(() => {
+  // 加载更早的消息后，把滚动位置补回去（在绘制前补，画面才不跳）
+  useLayoutEffect(() => {
     const el = bodyRef.current
-    if (!el || !prevHeightRef.current) return
+    if (!el) return
+    if (!prevHeightRef.current) {
+      loadingOlderRef.current = false
+      return
+    }
     const delta = el.scrollHeight - prevHeightRef.current
     if (delta > 0) el.scrollTop = el.scrollTop + delta
     prevHeightRef.current = 0
+    loadingOlderRef.current = false
   }, [messages.length])
 
   function stopTracks(stream) {
