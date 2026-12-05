@@ -73,7 +73,7 @@ public class ChatWsHandler extends TextWebSocketHandler {
             if (node.has("payload")) {
                 data.put("payload", objectMapper.convertValue(node.get("payload"), java.util.Map.class));
             }
-            if (!wsHub.isOnline(toUserId)) {
+            if (!wsHub.isActive(toUserId)) {
                 // 对方 App 没开着：发一条系统推送，锁屏也能看到、也会响铃
                 if ("offer".equals(action)) {
                     String name = userRepository.findById(userId)
@@ -90,7 +90,16 @@ public class ChatWsHandler extends TextWebSocketHandler {
             wsHub.push(toUserId, "call", data);
             return;
         }
+        // 页面可见性：App 一进后台/锁屏，立即停止"在线"标记，这样消息才会走系统推送
+        if ("visible".equals(type)) {
+            Long userId = (Long) session.getAttributes().get(ATTR_USER);
+            if (userId == null) return;
+            wsHub.setVisible(userId, node.path("visible").asBoolean(false));
+            return;
+        }
         if ("ping".equals(type)) {
+            Long userId = (Long) session.getAttributes().get(ATTR_USER);
+            if (userId != null) wsHub.touchVisible(userId);
             synchronized (session) {
                 session.sendMessage(new TextMessage("{\"event\":\"pong\"}"));
             }

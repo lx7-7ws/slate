@@ -387,6 +387,27 @@ export default function Home({ user, setUser, onLogout }) {
     callRef.current = call
   }, [call])
 
+  // 每次打开都静默把设备登记一遍：密钥换了、服务器那条被清了，都能自动补上
+  useEffect(() => {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return
+    enablePush().catch(() => {})
+  }, [])
+
+  // 切后台/锁屏立刻停掉"在线"，这样服务端才会改走系统推送
+  useEffect(() => {
+    const onVis = () => {
+      wsSend({ type: 'visible', visible: !document.hidden })
+    }
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('pagehide', onVis)
+    window.addEventListener('pageshow', onVis)
+    return () => {
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('pagehide', onVis)
+      window.removeEventListener('pageshow', onVis)
+    }
+  }, [])
+
   function wsSend(obj) {
     try {
       if (wsRef.current && wsRef.current.readyState === 1) wsRef.current.send(JSON.stringify(obj))
@@ -766,9 +787,18 @@ export default function Home({ user, setUser, onLogout }) {
       wsRef.current = ws
 
       ws.onopen = () => {
+        // 告诉服务端「人现在在前台」，之后每 10 秒续一次；切后台会立即撤销
+        const mark = () => {
+          if (ws.readyState !== WebSocket.OPEN) return
+          ws.send(JSON.stringify({ type: 'visible', visible: !document.hidden }))
+        }
+        mark()
         heartbeat = window.setInterval(() => {
-          if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping' }))
-        }, 25000)
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'ping' }))
+            mark()
+          }
+        }, 10000)
         // 断线补齐：重连后把当前会话最近的一页拉回来，按 seq 去重合并
         const current = activeRef.current
         if (current) {

@@ -128,8 +128,12 @@ public class PushService {
         }
         List<PushSubscriptionEntity> existing = repository.findByEndpoint(endpoint);
         for (PushSubscriptionEntity item : existing) {
+            // 同一台设备重新登记：密钥可能变过（浏览器重装/换 VAPID），直接更新，不留老密钥
             if (item.getUserId().equals(userId)) {
-                return; // 同一台设备已经登记过
+                item.setP256dh(p256dh);
+                item.setAuth(auth);
+                repository.save(item);
+                return;
             }
             repository.delete(item); // 换了账号，老订阅作废
         }
@@ -181,12 +185,10 @@ public class PushService {
                 sender.send(new Notification(subscription, payload));
             } catch (Exception e) {
                 String msg = String.valueOf(e.getMessage());
-                if (msg.contains("410") || msg.contains("404")) {
-                    repository.delete(sub);
-                    log.info("push subscription expired, removed userId={}", userId);
-                } else {
-                    log.warn("push failed userId={}: {}", userId, msg);
-                }
+                // 订阅只要发不出去就是死的：键坏了、过期了、被系统回收了，一并删掉，
+                // 客户端下次打开会重新登记一条新的，否则会一直静默失败
+                repository.delete(sub);
+                log.warn("push failed, subscription removed userId={}: {}", userId, msg);
             }
         }
     }

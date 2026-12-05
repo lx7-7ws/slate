@@ -23,6 +23,9 @@ public class WsHub {
     private static final Logger log = LoggerFactory.getLogger(WsHub.class);
 
     private final ConcurrentHashMap<Long, Set<WebSocketSession>> sessions = new ConcurrentHashMap<>();
+    // 页面是否真的在屏幕上：App 被挂起时 WS 往往还连着，但人早就不看你了
+    private final ConcurrentHashMap<Long, Long> visibleUntil = new ConcurrentHashMap<>();
+    private static final long VISIBLE_WINDOW_MS = 25_000L;
     private final ObjectMapper objectMapper;
 
     public void register(Long userId, WebSocketSession session) {
@@ -38,6 +41,29 @@ public class WsHub {
         if (set.isEmpty()) {
             sessions.remove(userId);
         }
+    }
+
+    /** 客户端上报：页面切到后台/锁屏时 visible=false */
+    public void setVisible(Long userId, boolean visible) {
+        if (visible) {
+            visibleUntil.put(userId, System.currentTimeMillis() + VISIBLE_WINDOW_MS);
+        } else {
+            visibleUntil.remove(userId);
+        }
+    }
+
+    /** 前台心跳：页面可见时客户端每 10 秒续一次 */
+    public void touchVisible(Long userId) {
+        visibleUntil.put(userId, System.currentTimeMillis() + VISIBLE_WINDOW_MS);
+    }
+
+    /** 真的在屏幕前：连接还在，且最近有人看着 */
+    public boolean isActive(Long userId) {
+        if (!isOnline(userId)) {
+            return false;
+        }
+        Long until = visibleUntil.get(userId);
+        return until != null && until > System.currentTimeMillis();
     }
 
     public boolean isOnline(Long userId) {

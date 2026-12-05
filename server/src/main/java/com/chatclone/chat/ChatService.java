@@ -285,7 +285,7 @@ public class ChatService {
                 boolean mentioned = mentions != null && mentions.contains("," + memberId + ",");
                 boolean muted = memberRepository.findByConversationIdAndUserId(conversationId, memberId)
                         .map(m -> Boolean.TRUE.equals(m.getMuted())).orElse(false);
-                if (!wsHub.isOnline(memberId) && (!muted || mentioned)) {
+                if (!wsHub.isActive(memberId) && (!muted || mentioned)) {
                     pushService.notifyUser(memberId, senderName, mentioned ? "@你 " + preview : preview,
                             "/?chat=" + conversationId);
                 }
