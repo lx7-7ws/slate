@@ -6,7 +6,7 @@ const KEY = 'slate.recent'
 export const LIVE = {
   jitui: { name: '鸡腿跑酷', img: '/shelf/jitui.png' },
   room: { name: '一次会话', img: '/shelf/room.png' },
-  qr: { name: '二维码' }
+  qr: { name: '转码' }
 }
 
 export function getRecent() {

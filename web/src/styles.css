@@ -5089,6 +5089,11 @@ html[data-theme='dark'] .pull-tool-img {
   background: #15171b;
   color: #7b8691;
 }
+.pull-tool-img.is-qr,
+html[data-theme='dark'] .pull-tool-img.is-qr {
+  background: linear-gradient(158deg, #2f7169, #123331);
+  color: #eaf6f4;
+}
 .pull-tool-img img {
   width: 100%;
   height: 100%;

@@ -54,11 +54,17 @@ const ICONS = {
     </svg>
   ),
   qr: (
-    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
-      <rect x="3.6" y="3.6" width="6.4" height="6.4" rx="1" />
-      <rect x="14" y="3.6" width="6.4" height="6.4" rx="1" />
-      <rect x="3.6" y="14" width="6.4" height="6.4" rx="1" />
-      <path d="M14 14.6h2.6v2.6M20.4 14v2.6M14.6 20.4h5.8" />
+    <svg viewBox="0 0 24 24" width="22" height="22" {...S}>
+      <rect x="2.8" y="2.8" width="7.2" height="7.2" rx="1.8" />
+      <rect x="14" y="2.8" width="7.2" height="7.2" rx="1.8" />
+      <rect x="2.8" y="14" width="7.2" height="7.2" rx="1.8" />
+      <rect x="5.3" y="5.3" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
+      <rect x="16.5" y="5.3" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
+      <rect x="5.3" y="16.5" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
+      <rect x="14.2" y="14.2" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
+      <rect x="18.8" y="14.2" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
+      <rect x="14.2" y="18.8" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
+      <rect x="19" y="19.4" width="2" height="1.8" rx="0.7" fill="currentColor" stroke="none" />
     </svg>
   ),
   sheet: (
@@ -77,7 +83,7 @@ const TILES = [
   { key: 'knock', name: '敲门', desc: '对方点一下你的头像，你才知道', state: '未开' },
   { key: 'cut', name: '剪下', desc: '把一条消息剪下来，贴到墙上', state: '未开' },
   { key: 'echo', name: '回声', desc: '对方读到，气泡边上亮一下', state: '未开' },
-  { key: 'qr', name: '二维码', desc: '把一段话变成一张能被扫的图', state: '开', qr: true },
+  { key: 'qr', name: '转码', desc: '把一段话变成一张能被扫的图', state: '开', qr: true },
   { key: 'sheet', name: '我们的一页', desc: '一张只有两个人能看的纸', state: '未开' }
 ]
 

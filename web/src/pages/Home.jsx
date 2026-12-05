@@ -1506,26 +1506,29 @@ export default function Home({ user, setUser, onLogout }) {
                     animate(0, false)
                   }}
                 >
-                  <span className="pull-tool-img">
+                  <span className={'pull-tool-img' + (LIVE[k].img ? '' : ' is-qr')}>
                     {LIVE[k].img ? (
                       <img src={LIVE[k].img} alt="" />
                     ) : (
                       <svg
                         viewBox="0 0 24 24"
-                        width="27"
-                        height="27"
+                        width="26"
+                        height="26"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth="2"
+                        strokeWidth="1.8"
                         strokeLinecap="round"
                       >
-                        <rect x="3.6" y="3.6" width="6" height="6" rx="1.4" />
-                        <rect x="14.4" y="3.6" width="6" height="6" rx="1.4" />
-                        <rect x="3.6" y="14.4" width="6" height="6" rx="1.4" />
-                        <rect x="14.6" y="14.6" width="2.6" height="2.6" rx="0.5" fill="currentColor" stroke="none" />
-                        <rect x="18.4" y="14.6" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none" />
-                        <rect x="14.6" y="18.4" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none" />
-                        <rect x="18.4" y="19.4" width="2.4" height="1.4" rx="0.5" fill="currentColor" stroke="none" />
+                        <rect x="2.8" y="2.8" width="7.2" height="7.2" rx="1.8" />
+                        <rect x="14" y="2.8" width="7.2" height="7.2" rx="1.8" />
+                        <rect x="2.8" y="14" width="7.2" height="7.2" rx="1.8" />
+                        <rect x="5.3" y="5.3" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
+                        <rect x="16.5" y="5.3" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
+                        <rect x="5.3" y="16.5" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
+                        <rect x="14.2" y="14.2" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
+                        <rect x="18.8" y="14.2" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
+                        <rect x="14.2" y="18.8" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
+                        <rect x="19" y="19.4" width="2" height="1.8" rx="0.7" fill="currentColor" stroke="none" />
                       </svg>
                     )}
                   </span>

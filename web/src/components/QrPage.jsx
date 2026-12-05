@@ -93,7 +93,7 @@ export default function QrPage({ onClose, conversations = [], onSendImageTo, onN
             <path d="M15 4 L7 12 L15 20" strokeLinecap="round" />
           </svg>
         </button>
-        <span className="room-title">二维码</span>
+        <span className="room-title">转码</span>
       </div>
 
       <div className="qr-body">
