@@ -3907,7 +3907,7 @@ html[data-theme='dark'] .call-btn.red { background: rgba(255, 69, 58, 0.16); col
 /* 小窗化的胶囊 */
 .call-pill {
   position: fixed;
-  top: 8px;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 70;
