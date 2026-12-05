@@ -50,15 +50,17 @@ export default function PermGate({ onDone }) {
     <div className="perm-mask">
       <div className="perm-card">
         <div className="perm-icon">Slate</div>
-        <div className="perm-title">开始之前，两件小事</div>
+        <div className="perm-title">需要两个权限</div>
 
-        <div className="perm-item">
-          <div className="perm-item-name">麦克风</div>
-          <div className="perm-item-desc">按住说一句就发出去，不用打字。不按的时候不录音。</div>
-        </div>
-        <div className="perm-item">
-          <div className="perm-item-name">通知</div>
-          <div className="perm-item-desc">锁屏也能收到新消息。关掉也不影响聊天，只是不再提醒。</div>
+        <div className="perm-list">
+          <div className="perm-item">
+            <div className="perm-item-name">麦克风</div>
+            <div className="perm-item-desc">语音消息</div>
+          </div>
+          <div className="perm-item">
+            <div className="perm-item-name">通知</div>
+            <div className="perm-item-desc">新消息提醒</div>
+          </div>
         </div>
 
         <div className="perm-ops">
