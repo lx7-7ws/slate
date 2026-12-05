@@ -4771,10 +4771,26 @@ html[data-theme='dark'] .room-field {
   position: fixed;
   inset: 0;
   z-index: 60;
+  background: rgba(18, 22, 26, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: boardIn 0.18s ease;
+}
+.board-sheet {
+  width: 100%;
+  max-width: 460px;
+  height: 78%;
+  max-height: 640px;
   background: #fff;
+  border-radius: 22px;
   display: flex;
   flex-direction: column;
-  animation: boardIn 0.2s ease;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
 }
 @keyframes boardIn {
   from { opacity: 0; transform: translateY(8px); }
@@ -4785,7 +4801,7 @@ html[data-theme='dark'] .room-field {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--hair, #eceef1);
 }
 .board-x {
@@ -4865,7 +4881,7 @@ html[data-theme='dark'] .room-field {
 }
 .board-foot {
   flex: 0 0 auto;
-  padding: 8px 14px calc(env(safe-area-inset-bottom) + 10px);
+  padding: 8px 14px 10px;
   color: var(--text-3, #9aa2ab);
   font-size: 12px;
   text-align: center;

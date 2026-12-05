@@ -9,6 +9,7 @@ export default function Board({ onClose, onSend }) {
   const canvasRef = useRef(null)
   const ctxRef = useRef(null)
   const drawing = useRef(false)
+  const inked = useRef(false)
   const last = useRef({ x: 0, y: 0 })
   const [size, setSize] = useState(4)
   const [erase, setErase] = useState(false)
@@ -23,7 +24,7 @@ export default function Board({ onClose, onSend }) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const w = wrap.clientWidth
       const h = wrap.clientHeight
-      const snap = empty ? null : canvas.toDataURL()
+      const snap = inked.current ? canvas.toDataURL() : null
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
       canvas.style.width = w + 'px'
@@ -72,7 +73,10 @@ export default function Board({ onClose, onSend }) {
     ctx.lineTo(p.x, p.y)
     ctx.stroke()
     last.current = p
-    if (empty) setEmpty(false)
+    if (!inked.current) {
+      inked.current = true
+      setEmpty(false)
+    }
   }
 
   function end() {
@@ -85,6 +89,7 @@ export default function Board({ onClose, onSend }) {
     if (!ctx) return
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight)
+    inked.current = false
     setEmpty(true)
   }
 
@@ -140,7 +145,8 @@ export default function Board({ onClose, onSend }) {
   }
 
   return (
-    <div className="board-page">
+    <div className="board-page" onClick={onClose}>
+      <div className="board-sheet" onClick={(e) => e.stopPropagation()}>
       <div className="board-bar">
         <button className="board-x" onClick={onClose} aria-label="关掉">
           ✕
@@ -193,6 +199,7 @@ export default function Board({ onClose, onSend }) {
         />
       </div>
       <div className="board-foot">{empty ? '长按进来，随便画两笔。' : '画完点发送，会作为一张图片发进聊天。'}</div>
+      </div>
     </div>
   )
 }
