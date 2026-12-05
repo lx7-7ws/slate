@@ -41,13 +41,6 @@ const ICONS = {
       <path d="M9.4 8.2a5.6 5.6 0 0 1 0 7.6M13.4 5.4a10 10 0 0 1 0 13.2M17.4 3.4a14 14 0 0 1 0 17.2" />
     </svg>
   ),
-  jitui: (
-    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
-      <path d="M13.6 15.4a5.2 4.6 0 1 0-6.4-6.4" />
-      <path d="M9.6 13.4 17 20.8" />
-      <path d="M17 20.8l1.9-1.9-5.4-5.4" />
-    </svg>
-  ),
   sheet: (
     <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
       <path d="M5.4 4.6h9.6l4 4v10.8H5.4z" />
@@ -57,7 +50,6 @@ const ICONS = {
 }
 
 const TILES = [
-  { key: 'jitui', name: '鸡腿跑酷', img: '', link: 'https://lx7-7ws.github.io/slate/jitui.html', state: '玩' },
   { key: 'plate', state: '未开', name: '门牌号', img: '' },
   { key: 'quiet', state: '未开', name: '静默', img: '' },
   { key: 'room', state: '未开', name: '两小时的厅', img: '' },
@@ -85,18 +77,15 @@ export default function Playground({ onClose, onNotice }) {
         {TILES.map((p) => (
           <button
             key={p.key}
-            className={'drawer' + (p.link ? ' live' : '')}
-            onClick={() => {
-              if (p.link) return window.open(p.link, '_blank')
-              onNotice && onNotice('「' + p.name + '」还没开')
-            }}
+            className="drawer"
+            onClick={() => onNotice && onNotice('「' + p.name + '」还没开')}
           >
             <div className="drawer-img">
               {p.img ? <img src={p.img} alt="" /> : ICONS[p.key]}
             </div>
             <div className="drawer-foot">
               <span className="drawer-name">{p.name}</span>
-              <span className={'drawer-state' + (p.link ? ' on' : '')}>{p.state}</span>
+              <span className="drawer-state">{p.state}</span>
             </div>
           </button>
         ))}
