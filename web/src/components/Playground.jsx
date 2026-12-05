@@ -1,8 +1,6 @@
 // 后院：钥匙孔进来。这里是 Slate 不对外的一块地方，功能和小玩法都装在这排柜子里。
 // 每个东西一张独立横卡：左边一张图（用户自己传），右边是名字和状态。
 
-import { useState } from 'react'
-
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
 const ICONS = {
@@ -59,7 +57,7 @@ const ICONS = {
 }
 
 const TILES = [
-  { key: 'jitui', name: '鸡腿跑酷', img: '', play: true, state: '玩' },
+  { key: 'jitui', name: '鸡腿跑酷', img: '', link: 'https://lx7-7ws.github.io/slate/jitui.html', state: '玩' },
   { key: 'plate', state: '未开', name: '门牌号', img: '' },
   { key: 'quiet', state: '未开', name: '静默', img: '' },
   { key: 'room', state: '未开', name: '两小时的厅', img: '' },
@@ -70,7 +68,6 @@ const TILES = [
 ]
 
 export default function Playground({ onClose, onNotice }) {
-  const [playing, setPlaying] = useState(false)
   return (
     <div className="play-page">
       <div className="play-head">
@@ -88,15 +85,18 @@ export default function Playground({ onClose, onNotice }) {
         {TILES.map((p) => (
           <button
             key={p.key}
-            className={'drawer' + (p.play ? ' live' : '')}
-            onClick={() => (p.play ? setPlaying(true) : onNotice && onNotice('「' + p.name + '」还没开'))}
+            className={'drawer' + (p.link ? ' live' : '')}
+            onClick={() => {
+              if (p.link) return window.open(p.link, '_blank')
+              onNotice && onNotice('「' + p.name + '」还没开')
+            }}
           >
             <div className="drawer-img">
               {p.img ? <img src={p.img} alt="" /> : ICONS[p.key]}
             </div>
             <div className="drawer-foot">
               <span className="drawer-name">{p.name}</span>
-              <span className={'drawer-state' + (p.play ? ' on' : '')}>{p.state}</span>
+              <span className={'drawer-state' + (p.link ? ' on' : '')}>{p.state}</span>
             </div>
           </button>
         ))}
@@ -114,17 +114,6 @@ export default function Playground({ onClose, onNotice }) {
           </div>
         </button>
       </div>
-
-      {playing && (
-        <div className="play-game">
-          <button className="game-close" onClick={() => setPlaying(false)} aria-label="关闭">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" strokeLinecap="round" />
-            </svg>
-          </button>
-          <iframe src="/game/jitui.html" title="鸡腿跑酷" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope" />
-        </div>
-      )}
     </div>
   )
 }
