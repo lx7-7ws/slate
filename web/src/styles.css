@@ -3434,3 +3434,19 @@ html[data-theme='light'][data-page='list'] body {
 html[data-theme='dark'] body {
   background: #000000;
 }
+
+/* 输入条：去掉那圈多余的边框，直接贴底（只留顶上一条细线） */
+.shell.mobile .chat-input {
+  border: 0;
+  border-top: 0.5px solid var(--line);
+  border-radius: 0;
+  margin: 0;
+  margin-bottom: var(--kb-h, 0px);
+  padding: 8px 10px 12px 12px;
+  background: #ffffff;
+  box-shadow: none;
+}
+html[data-theme='dark'] .shell.mobile .chat-input {
+  border-top: 0.5px solid #2c2c2e;
+  background: #000000;
+}
