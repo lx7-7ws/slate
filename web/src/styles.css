@@ -4379,6 +4379,8 @@ html[data-theme='dark'] .shelf-img {
   display: block;
 }
 
+
+
 .shelf-item.live .shelf-img {
   background: transparent;
 }
