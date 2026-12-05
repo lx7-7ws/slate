@@ -107,6 +107,9 @@ export default function Home({ user, setUser, onLogout }) {
   const [quietOpen, setQuietOpen] = useState(false)
   const [pwdOpen, setPwdOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [backupOpen, setBackupOpen] = useState(false)
+  const [backupInfo, setBackupInfo] = useState(null)
+  const [backingUp, setBackingUp] = useState(false)
   const [pwdForm, setPwdForm] = useState({ old: '', next: '' })
   const [pwdErr, setPwdErr] = useState('')
   const [pwdBusy, setPwdBusy] = useState(false)
@@ -1125,7 +1128,10 @@ export default function Home({ user, setUser, onLogout }) {
                       <button className="pcard-gear" aria-label="我的码" onClick={() => setCodeOpen(true)}>
                         <CodeIcon />
                       </button>
-                      <button className="pcard-gear" aria-label="设置" onClick={() => setSettingsOpen(true)}>
+                      <button className="pcard-gear" aria-label="设置" onClick={() => {
+                        setSettingsOpen(true)
+                        api.backupStatus().then(setBackupInfo).catch(() => {})
+                      }}>
                         <GearIcon />
                       </button>
                     </div>
@@ -1262,6 +1268,20 @@ export default function Home({ user, setUser, onLogout }) {
               <span>密保问题</span>
               <span className="set-val">›</span>
             </button>
+            <button
+              className="set-row"
+              onClick={() => {
+                setSettingsOpen(false)
+                setBackupOpen(true)
+                setBackupInfo(null)
+                api.backupStatus().then(setBackupInfo).catch(() => setBackupInfo({}))
+              }}
+            >
+              <span>自动备份</span>
+              <span className="set-val">
+                {backupInfo?.lastAt ? backupInfo.lastAt.slice(5) : '›'}
+              </span>
+            </button>
             <button className="set-row" onClick={doExport} disabled={exporting}>
               <span>导出我的数据</span>
               <span className="set-val">{exporting ? '打包中…' : '›'}</span>
@@ -1281,6 +1301,56 @@ export default function Home({ user, setUser, onLogout }) {
             <button className="set-row danger" onClick={doLogout}>
               <span>退出登录</span>
             </button>
+          </div>
+        </div>
+      )}
+
+      {backupOpen && (
+        <div className="modal-mask" onClick={() => setBackupOpen(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="title">自动备份</div>
+            <div className="modal-note">
+              每天凌晨 3:00 自动把整库导出一份，存服务器本地并推到 GitHub 私有仓库。
+              本地留 7 份、仓库留 14 份。
+            </div>
+            <div className="modal-note">
+              最近一次：{backupInfo?.lastAt || '还没有备过'}
+              {backupInfo?.sizeBytes ? ` · ${Math.round(backupInfo.sizeBytes / 1024)} KB` : ''}
+              {backupInfo?.ok === false ? ' · 失败' : ''}
+            </div>
+            {backupInfo?.error ? <div className="modal-note">{backupInfo.error}</div> : null}
+            {backupInfo?.remote && backupInfo.remote !== 'ok' ? (
+              <div className="modal-note">远端：{backupInfo.remote}</div>
+            ) : null}
+            <div className="ops">
+              <button
+                className="btn ghost"
+                onClick={() => {
+                  if (backupInfo?.repoUrl) window.open(backupInfo.repoUrl, '_blank')
+                }}
+                disabled={!backupInfo?.repoUrl}
+              >
+                去仓库查看
+              </button>
+              <button
+                className="btn"
+                disabled={backingUp}
+                onClick={async () => {
+                  setBackingUp(true)
+                  try {
+                    const r = await api.backupRun()
+                    setBackupInfo(r)
+                    toast(r.ok ? '备份完成' : '备份写到服务器，推送失败')
+                  } catch (e) {
+                    toast(e.message || '备份失败')
+                  } finally {
+                    setBackingUp(false)
+                  }
+                }}
+              >
+                {backingUp ? '备份中…' : '立即备份一次'}
+              </button>
+            </div>
           </div>
         </div>
       )}

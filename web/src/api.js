@@ -214,6 +214,9 @@ export const api = {
     if (payload.code !== 0) throw new Error(payload.message || '上传失败')
     return payload.data
   },
+  backupStatus: () => request('/api/backup/status'),
+  backupRun: () => request('/api/backup/run', { method: 'POST' }),
+
   markRead: (id, seq) =>
     request(`/api/chat/conversations/${id}/read`, { method: 'POST', body: { seq } }),
 

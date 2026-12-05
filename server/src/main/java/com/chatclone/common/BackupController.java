@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,15 +25,11 @@ import java.util.Map;
 public class BackupController {
 
     private final JdbcTemplate jdbc;
+    private final DbDump dbDump;
 
     @Value("${app.backup.users:slate_tester,demo_lily}")
     private String adminUsers;
 
-    private static final List<String> TABLES = Arrays.asList(
-            "users", "friends", "friend_requests", "conversations",
-            "conversation_members", "messages", "message_flags",
-            "moments", "moment_likes", "moment_comments", "push_subscriptions"
-    );
 
     // ---------- 1. 导出我的数据 ----------
     @GetMapping("/api/export/mine")
@@ -94,30 +89,8 @@ public class BackupController {
                 .map(String::trim).anyMatch(u -> u.equalsIgnoreCase(username));
         if (!allowed) throw new BizException(ErrorCode.FORBIDDEN, "这个账号没有备份权限");
 
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("app", "Slate");
-        out.put("scope", "整库备份");
+        Map<String, Object> out = dbDump.dump();
         out.put("exportedAt", LocalDateTime.now().toString());
-        out.put("format", "tagged-rows（每行含 __table 字段，恢复时逐表 INSERT）");
-
-        List<Map<String, Object>> rows = new ArrayList<>();
-        for (String t : TABLES) {
-            try {
-                for (Map<String, Object> r : jdbc.queryForList("SELECT * FROM " + t)) {
-                    Map<String, Object> tagged = new LinkedHashMap<>();
-                    tagged.put("__table", t);
-                    r.forEach((k, v) -> tagged.put(k, v instanceof Timestamp ? v.toString() : v));
-                    rows.add(tagged);
-                }
-            } catch (Exception e) {
-                Map<String, Object> war = new LinkedHashMap<>();
-                war.put("__table", t);
-                war.put("__error", e.getClass().getSimpleName());
-                rows.add(war);
-            }
-        }
-        out.put("rowCount", rows.size());
-        out.put("rows", rows);
         return ApiResponse.ok(out);
     }
 }
