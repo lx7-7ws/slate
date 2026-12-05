@@ -1617,6 +1617,19 @@ html[data-theme='light'] {
 }
 
 /* 深色主题：自己的气泡与对方同色，仅靠右对齐区分（X 私信的做法） */
+/* 输入框里的字统一跟着主题走，不然深色下写的东西是黑的看不见 */
+input,
+textarea,
+select {
+  color: var(--text);
+  caret-color: var(--text);
+  background: transparent;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-3);
+}
+
 html[data-theme='dark'] {
   --bubble-mine-bg: #16181c;
   --bubble-mine-fg: #e7e9ea;
