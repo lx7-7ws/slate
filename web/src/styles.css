@@ -5113,6 +5113,30 @@ html[data-theme='dark'] .pull-tool-img.is-qr {
   object-fit: contain;
   display: block;
 }
+.pull-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px 12px;
+  color: var(--text-3);
+}
+.pull-search input {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--surface);
+}
+.pull-search button {
+  flex: none;
+  font-size: 13px;
+  color: var(--text-2);
+  padding: 6px 2px;
+}
+html[data-theme='dark'] .pull-search input {
+  background: #15171b;
+}
 .pull-tool-name {
   font-size: 11px;
   color: var(--text-3, #9aa2ab);

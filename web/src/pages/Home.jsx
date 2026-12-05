@@ -1056,6 +1056,8 @@ export default function Home({ user, setUser, onLogout }) {
   const animRef = useRef(0)
   const [pullOpen, setPullOpen] = useState(false)
   const [recent, setRecent] = useState([])
+  const [contactQ, setContactQ] = useState('')
+  const openH = useRef(96)
   const [shelfInitial, setShelfInitial] = useState('')
 
   // 直接写 DOM，不经过 React 重渲染：每一帧手指动多少，栏就跟多少
@@ -1094,15 +1096,26 @@ export default function Home({ user, setUser, onLogout }) {
 
   // 一开始就有分量：手指走 1，栏只走 0.5；越往下越沉，最多到 104（松手后落回 96）
   const DRAG = (d) => {
+    const H = openH.current
     if (d <= 0) return 0
     if (d <= 24) return d * 0.5
-    return Math.min(104, 12 + 92 * (1 - Math.exp(-(d - 24) / 95)))
+    return Math.min(H + 8, 12 + (H - 4) * (1 - Math.exp(-(d - 24) / 95)))
   }
 
   useEffect(() => {
     setRecent(getRecent())
     apply(0)
   }, [])
+
+  // 人页那条是搜索框，矮一点；消息页是工具，高一档
+  useEffect(() => {
+    openH.current = tab === 'contacts' ? 62 : 96
+    pullRef.current.open = false
+    pullRef.current.on = false
+    setPullOpen(false)
+    setContactQ('')
+    apply(0)
+  }, [tab])
 
   useEffect(() => {
     const wrap = wrapRef.current
@@ -1144,16 +1157,16 @@ export default function Home({ user, setUser, onLogout }) {
           pullRef.current.open = false
           setPullOpen(false)
           animate(0, false)
-        } else if (Math.abs(v - 96) > 1) {
-          animate(96, true)
+        } else if (Math.abs(v - openH.current) > 1) {
+          animate(openH.current, true)
         }
         return
       }
-      if (v >= 70) {
+      if (v >= openH.current * 0.72) {
         // 拉够了：弹到位，末尾轻轻过冲一下再坐实
         pullRef.current.open = true
         setPullOpen(true)
-        animate(96, true)
+        animate(openH.current, true)
       } else if (v > 1) {
         animate(0, false)
       }
@@ -1363,6 +1376,16 @@ export default function Home({ user, setUser, onLogout }) {
     setView({ name: 'friends' })
   }
 
+  // 人页下拉里的搜索：按名字或 @用户名 过滤
+  const cq = contactQ.trim().toLowerCase()
+  const shownFriends = cq
+    ? friends.filter((f) => {
+        const name = (f.displayName || f.nickname || '').toLowerCase()
+        const uname = (f.username || '').toLowerCase()
+        return name.includes(cq) || uname.includes(cq)
+      })
+    : friends
+
   return (
     <div className={`shell ${isMobile ? 'mobile' : ''}`}>
       <audio ref={remoteAudioRef} autoPlay playsInline style={{ display: 'none' }} />
@@ -1492,50 +1515,67 @@ export default function Home({ user, setUser, onLogout }) {
 
         <div className="list-wrap" ref={wrapRef}>
           <div ref={stripRef} className={'pull-tools' + (pullOpen ? ' open' : '')}>
-            <div className="pull-tools-head">{recent.length ? '最近用过' : '最近用过的东西会长在这里'}</div>
-            <div className="pull-tools-row">
-              {recent.map((k) => (
-                <button
-                  key={k}
-                  className="pull-tool"
-                  onClick={() => {
-                    pushRecent(k)
-                    setShelfInitial(k)
-                    setPlayOpen(true)
-                    setPullOpen(false)
-                    animate(0, false)
-                  }}
-                >
-                  <span className={'pull-tool-img' + (LIVE[k].img ? '' : ' is-qr')}>
-                    {LIVE[k].img ? (
-                      <img src={LIVE[k].img} alt="" />
-                    ) : (
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="26"
-                        height="26"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                      >
-                        <rect x="2.8" y="2.8" width="7.2" height="7.2" rx="1.8" />
-                        <rect x="14" y="2.8" width="7.2" height="7.2" rx="1.8" />
-                        <rect x="2.8" y="14" width="7.2" height="7.2" rx="1.8" />
-                        <rect x="5.3" y="5.3" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
-                        <rect x="16.5" y="5.3" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
-                        <rect x="5.3" y="16.5" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
-                        <rect x="14.2" y="14.2" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
-                        <rect x="18.8" y="14.2" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
-                        <rect x="14.2" y="18.8" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
-                        <rect x="19" y="19.4" width="2" height="1.8" rx="0.7" fill="currentColor" stroke="none" />
-                      </svg>
-                    )}
-                  </span>
-                  <span className="pull-tool-name">{LIVE[k].name}</span>
-                </button>
-              ))}
-            </div>
+            {tab === 'contacts' ? (
+              <div className="pull-search">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="10.5" cy="10.5" r="5.6" />
+                  <path d="M15 15 19.4 19.4" strokeLinecap="round" />
+                </svg>
+                <input
+                  value={contactQ}
+                  onChange={(e) => setContactQ(e.target.value)}
+                  placeholder="搜名字，或 @用户名"
+                />
+                {contactQ && <button onClick={() => setContactQ('')}>清除</button>}
+              </div>
+            ) : (
+              <>
+                <div className="pull-tools-head">{recent.length ? '最近用过' : '最近用过的东西会长在这里'}</div>
+                <div className="pull-tools-row">
+                  {recent.map((k) => (
+                    <button
+                      key={k}
+                      className="pull-tool"
+                      onClick={() => {
+                        pushRecent(k)
+                        setShelfInitial(k)
+                        setPlayOpen(true)
+                        setPullOpen(false)
+                        animate(0, false)
+                      }}
+                    >
+                      <span className={'pull-tool-img' + (LIVE[k].img ? '' : ' is-qr')}>
+                        {LIVE[k].img ? (
+                          <img src={LIVE[k].img} alt="" />
+                        ) : (
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="26"
+                            height="26"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                          >
+                            <rect x="2.8" y="2.8" width="7.2" height="7.2" rx="1.8" />
+                            <rect x="14" y="2.8" width="7.2" height="7.2" rx="1.8" />
+                            <rect x="2.8" y="14" width="7.2" height="7.2" rx="1.8" />
+                            <rect x="5.3" y="5.3" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
+                            <rect x="16.5" y="5.3" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
+                            <rect x="5.3" y="16.5" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none" />
+                            <rect x="14.2" y="14.2" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
+                            <rect x="18.8" y="14.2" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
+                            <rect x="14.2" y="18.8" width="2.4" height="2.4" rx="0.7" fill="currentColor" stroke="none" />
+                            <rect x="19" y="19.4" width="2" height="1.8" rx="0.7" fill="currentColor" stroke="none" />
+                          </svg>
+                        )}
+                      </span>
+                      <span className="pull-tool-name">{LIVE[k].name}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
           <div className="list" ref={listRef}>
           {loading && <div className="empty">加载中…</div>}
@@ -1594,9 +1634,12 @@ export default function Home({ user, setUser, onLogout }) {
                 </div>
               </div>
 
-              <div className="section-title">好友 · {friends.length}</div>
+              <div className="section-title">好友 · {shownFriends.length}</div>
               {friends.length === 0 && <div className="empty">还没有好友，去添加一个吧</div>}
-              {friends.map((friend) => (
+              {friends.length > 0 && shownFriends.length === 0 && (
+                <div className="empty">没找到叫这个名字的人</div>
+              )}
+              {shownFriends.map((friend) => (
                 <div
                   key={friend.friendId}
                   className={`row ${view.name === 'friend' && view.friend.friendId === friend.friendId ? 'active' : ''}`}
