@@ -15,7 +15,7 @@ function timeText(value) {
   return `${date.getMonth() + 1}月${date.getDate()}日`
 }
 
-export default function MomentsPage({ me }) {
+export default function MomentsPage({ me, composeTick = 0 }) {
   const [moments, setMoments] = useState([])
   const [loading, setLoading] = useState(true)
   const [text, setText] = useState('')
@@ -25,6 +25,16 @@ export default function MomentsPage({ me }) {
   const [replyTarget, setReplyTarget] = useState(null)
   const [commentText, setCommentText] = useState('')
   const [error, setError] = useState('')
+  const composerRef = useRef(null)
+
+  // 顶栏那支笔点一下，光标直接落到发布框
+  useEffect(() => {
+    if (!composeTick) return
+    const el = composerRef.current
+    if (!el) return
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    window.setTimeout(() => el.focus({ preventScroll: true }), 260)
+  }, [composeTick])
   const [preview, setPreview] = useState(null)
   const [images, setImages] = useState([])
   const [uploading, setUploading] = useState(false)
@@ -127,6 +137,7 @@ export default function MomentsPage({ me }) {
           <div className="publish-box">
             <textarea
               value={text}
+              ref={composerRef}
               onChange={(e) => setText(e.target.value)}
               rows={3}
               placeholder="这一刻的想法…"

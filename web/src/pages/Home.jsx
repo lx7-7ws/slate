@@ -56,6 +56,7 @@ function GearIcon() {
 
 export default function Home({ user, setUser, onLogout }) {
   const [tab, setTab] = useState('chats')
+  const [composeTick, setComposeTick] = useState(0)
   const [view, setView] = useState({ name: 'friends' })
   // 手机版判定：窗口宽度 ≤ 900；调试时可用 ?mobile=1 强制进入手机版
   const detectMobile = () =>
@@ -605,6 +606,7 @@ export default function Home({ user, setUser, onLogout }) {
           }}
           pendingCount={pendingCount}
           totalUnread={totalUnread}
+          onCompose={() => setComposeTick((n) => n + 1)}
           onLogout={doLogout}
           onSecurity={openSecurity}
           onPush={togglePush}
@@ -991,7 +993,7 @@ export default function Home({ user, setUser, onLogout }) {
           </>
         )}
 
-        {tab === 'discover' && <MomentsPage me={user} />}
+        {tab === 'discover' && <MomentsPage me={user} composeTick={composeTick} />}
       </main>
 
       {settingsOpen && (

@@ -3128,3 +3128,11 @@ body {
 .auth-forgot button:hover {
   color: var(--text);
 }
+
+
+/* ========== 顶栏右侧按钮：消息页留空占位 ========== */
+.shell.mobile .m-nav-spacer {
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+}
