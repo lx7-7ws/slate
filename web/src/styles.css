@@ -1807,9 +1807,9 @@ html[data-theme='dark'] {
   --line: #2c2c2e;
 }
 
-/* 分组列表的灰底 */
+/* 统一纯白：列表页和内容页一个底色，只靠细分隔线分层 */
 html[data-theme='light'] .shell.mobile {
-  background: #f2f2f7;
+  background: #ffffff;
 }
 
 html[data-theme='dark'] .shell.mobile {
