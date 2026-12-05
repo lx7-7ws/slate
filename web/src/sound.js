@@ -10,8 +10,9 @@ let unlocked = false
 let ringTimer = 0
 
 const PARTIALS = [
-  [1, 1], [2, 0.55], [3, 0.3], [4.2, 0.16], [5.7, 0.09],
+  [1, 1], [2, 0.45], [3, 0.18], [4.2, 0.08], [5.7, 0.03],
 ]
+const TONE_LP = 6500 // 整体再磨一道，去掉扎耳朵的那层
 
 function ensureCtx() {
   if (!ctx) {
@@ -41,7 +42,7 @@ export function unlockAudio() {
 }
 
 /** 敲一下的咔哒：30ms 高频噪声，带通过滤 */
-function click(startAt, level, band = [2200, 7000]) {
+function click(startAt, level, band = [1400, 4200], dest) {
   const c = ensureCtx()
   const len = Math.floor(c.sampleRate * 0.03)
   const buf = c.createBuffer(1, len, c.sampleRate)
@@ -58,15 +59,20 @@ function click(startAt, level, band = [2200, 7000]) {
   const g = c.createGain()
   g.gain.setValueAtTime(level, startAt)
   g.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.03)
-  src.connect(hp).connect(lp).connect(g).connect(c.destination)
+  src.connect(hp).connect(lp).connect(g).connect(dest || c.destination)
   src.start(startAt)
   src.stop(startAt + 0.035)
 }
 
 /** 一颗石子：基音 + 泛音（高泛音衰减更快）+ 敲击声 */
-function stone(freq, startAt, { dur = 0.26, decay = 26, level = 0.5, clickLevel = 0.5, band } = {}) {
+function stone(freq, startAt, { dur = 0.26, decay = 22, level = 0.5, clickLevel = 0.35, band = [1400, 4200] } = {}) {
   const c = ensureCtx()
   if (!c) return
+  const bus = c.createGain()
+  const lp = c.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = TONE_LP
+  bus.connect(lp).connect(c.destination)
   PARTIALS.forEach(([ratio, amp], k) => {
     const osc = c.createOscillator()
     const g = c.createGain()
@@ -77,18 +83,18 @@ function stone(freq, startAt, { dur = 0.26, decay = 26, level = 0.5, clickLevel 
     g.gain.setValueAtTime(0, startAt)
     g.gain.linearRampToValueAtTime(peak, startAt + 0.003) // 2~3ms 起音：像敲，不像琴
     g.gain.exponentialRampToValueAtTime(0.0001, startAt + d)
-    osc.connect(g).connect(c.destination)
+    osc.connect(g).connect(bus)
     osc.start(startAt)
     osc.stop(startAt + d + 0.02)
   })
-  click(startAt, level * clickLevel, band)
+  click(startAt, level * clickLevel, band, bus)
 }
 
 /** 来消息：石子敲一下 */
 export function playMessage() {
   const c = ensureCtx()
   if (!c || !unlocked) return
-  stone(700, c.currentTime + 0.01, { dur: 0.26, decay: 26, level: 0.55, clickLevel: 0.5 })
+  stone(660, c.currentTime + 0.01, { dur: 0.26, decay: 22, level: 0.55, clickLevel: 0.35 })
 }
 
 /** 来电：同一音色，音调降下来、节奏放慢，循环到接听或挂断 */
@@ -98,8 +104,8 @@ export function startRing() {
   stopRing()
   const cycle = () => {
     const t = ensureCtx().currentTime + 0.01
-    stone(560, t, { dur: 0.22, decay: 24, level: 0.5, clickLevel: 0.45 })          // 先低
-    stone(440, t + 0.26, { dur: 0.3, decay: 20, level: 0.5, clickLevel: 0.45 })    // 再更低，像回声
+    stone(520, t, { dur: 0.22, decay: 20, level: 0.5, clickLevel: 0.3 })          // 先低
+    stone(410, t + 0.26, { dur: 0.3, decay: 18, level: 0.5, clickLevel: 0.3 })    // 再更低，像回声
   }
   cycle()
   ringTimer = window.setInterval(cycle, 1900)
@@ -116,5 +122,5 @@ export function stopRing() {
 export function playHangup() {
   const c = ensureCtx()
   if (!c || !unlocked) return
-  stone(420, c.currentTime + 0.01, { dur: 0.16, decay: 30, level: 0.5, clickLevel: 0.25, band: [1600, 5000] })
+  stone(400, c.currentTime + 0.01, { dur: 0.16, decay: 26, level: 0.5, clickLevel: 0.2, band: [1200, 3400] })
 }
