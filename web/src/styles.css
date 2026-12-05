@@ -3387,7 +3387,12 @@ body {
 }
 
 
-/* 名片页底部留出安全区，别让“保存”被切掉一半 */
-.shell.mobile .pcard {
-  padding-bottom: calc(30px + env(safe-area-inset-bottom));
+/* 好友名片页底部的按钮（发消息 / 删除好友）：抬起来，别贴到屏幕边 */
+.shell.mobile .pcard-ops {
+  margin-bottom: calc(18px + env(safe-area-inset-bottom));
+}
+
+/* 名片页内容比屏幕高时要能滚，滚到底能看见按钮 */
+.shell.mobile .pcard-page {
+  min-height: 0;
 }
