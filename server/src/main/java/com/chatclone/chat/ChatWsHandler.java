@@ -5,6 +5,9 @@ import com.chatclone.user.UserEntity;
 import com.chatclone.user.UserRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +28,7 @@ public class ChatWsHandler extends TextWebSocketHandler {
     private static final String ATTR_USER = "userId";
 
     private final WsHub wsHub;
+    private final RoomHub roomHub;
     private final ObjectMapper objectMapper;
     private final ConversationMemberRepository memberRepository;
     private final PushService pushService;
@@ -45,6 +49,48 @@ public class ChatWsHandler extends TextWebSocketHandler {
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
         JsonNode node = objectMapper.readTree(message.getPayload());
         String type = node.path("type").asText("");
+        // 临时房间：只在内存里转发，谁走了就不留东西
+        if (type.startsWith("room_")) {
+            Long userId = (Long) session.getAttributes().get(ATTR_USER);
+            if (userId == null) return;
+            String name = userRepository.findById(userId)
+                    .map(u -> u.getNickname() == null || u.getNickname().isBlank()
+                            ? u.getUsername() : u.getNickname())
+                    .orElse("有人");
+            if ("room_create".equals(type)) {
+                String code = roomHub.create(userId, name);
+                roomHub.noticeMembers(code);
+                pushRoom(session, code, name);
+                return;
+            }
+            if ("room_join".equals(type)) {
+                String code = node.path("code").asText("");
+                String err = roomHub.join(code, userId, name);
+                if (err != null) {
+                    pushRoomError(session, err);
+                    return;
+                }
+                roomHub.noticeMembers(code);
+                pushRoom(session, code, name);
+                return;
+            }
+            if ("room_leave".equals(type)) {
+                String code = roomHub.roomOf(userId);
+                roomHub.leave(userId);
+                if (code != null) roomHub.noticeMembers(code);
+                pushRoomLeft(session);
+                return;
+            }
+            if ("room_say".equals(type)) {
+                String code = roomHub.roomOf(userId);
+                String text = node.path("text").asText("");
+                if (code == null || text.isBlank()) return;
+                String trimmed = text.length() > 500 ? text.substring(0, 500) : text;
+                roomHub.say(code, userId, trimmed);
+                return;
+            }
+            return;
+        }
         if ("typing".equals(type)) {
             Long userId = (Long) session.getAttributes().get(ATTR_USER);
             Long convId = node.path("conversationId").asLong(0);
@@ -108,10 +154,41 @@ public class ChatWsHandler extends TextWebSocketHandler {
         }
     }
 
+    private void pushRoom(WebSocketSession session, String code, String name) throws Exception {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("kind", "joined");
+        data.put("code", code);
+        data.put("me", name);
+        data.put("names", roomHub.members(code));
+        synchronized (session) {
+            session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of("event", "room", "data", data))));
+        }
+    }
+
+    private void pushRoomLeft(WebSocketSession session) throws Exception {
+        synchronized (session) {
+            session.sendMessage(new TextMessage("{\"event\":\"room\",\"data\":{\"kind\":\"left\"}}"));
+        }
+    }
+
+    private void pushRoomError(WebSocketSession session, String msg) throws Exception {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("kind", "error");
+        data.put("message", msg);
+        synchronized (session) {
+            session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of("event", "room", "data", data))));
+        }
+    }
+
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         Long userId = (Long) session.getAttributes().get(ATTR_USER);
         if (userId != null) {
+            String code = roomHub.roomOf(userId);
+            if (code != null) {
+                roomHub.leave(userId);
+                roomHub.noticeMembers(code);
+            }
             wsHub.unregister(userId, session);
         }
         log.info("ws closed, userId={}, status={}", userId, status);

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Room from './Room'
 
 // 后院：钥匙孔进来。这里是 Slate 不对外的一块地方，功能和小玩法都装在这排柜子里。
 // 每个东西一张独立横卡：左边一张图（用户自己传），右边是名字和状态。
@@ -62,7 +63,7 @@ const TILES = [
   { key: 'jitui', name: 'Chicken Leg Run', desc: '网页游戏，复制链接去浏览器玩', state: '玩', img: '/shelf/jitui.png', url: 'https://4mfpmww0dnasz.doubao.link/app/app_17hsuycmdtn' },
   { key: 'plate', name: '门牌号', desc: '给这个厅一个固定的号码', state: '未开' },
   { key: 'quiet', name: '静默', desc: '两小时内，消息不响不弹', state: '未开' },
-  { key: 'room', name: '两小时的厅', desc: '到点自己消失的厅', state: '未开' },
+  { key: 'room', name: '小房间', desc: '进来就走，说过的话不留', state: '开', room: true },
   { key: 'knock', name: '敲门', desc: '对方点一下你的头像，你才知道', state: '未开' },
   { key: 'cut', name: '剪下', desc: '把一条消息剪下来，贴到墙上', state: '未开' },
   { key: 'echo', name: '回声', desc: '对方读到，气泡边上亮一下', state: '未开' },
@@ -72,6 +73,7 @@ const TILES = [
 export default function Playground({ onClose, onNotice }) {
   const [link, setLink] = useState(null)
   const [copied, setCopied] = useState(false)
+  const [roomOpen, setRoomOpen] = useState(false)
 
   const copy = async (u) => {
     try {
@@ -104,8 +106,9 @@ export default function Playground({ onClose, onNotice }) {
         {TILES.map((p) => (
           <button
             key={p.key}
-            className={'shelf-item' + (p.url ? ' live' : '')}
+            className={'shelf-item' + (p.url || p.room ? ' live' : '')}
             onClick={() => {
+              if (p.room) { setRoomOpen(true); return }
               if (p.url) { setLink(p); setCopied(false); return }
               onNotice && onNotice('「' + p.name + '」还没开')
             }}
@@ -117,7 +120,7 @@ export default function Playground({ onClose, onNotice }) {
               <div className="shelf-name">{p.name}</div>
               <div className="shelf-desc">{p.desc}</div>
             </div>
-            <span className={'shelf-state' + (p.url ? ' on' : '')}>{p.state}</span>
+            <span className={'shelf-state' + (p.url || p.room ? ' on' : '')}>{p.state}</span>
           </button>
         ))}
         <button
@@ -135,6 +138,8 @@ export default function Playground({ onClose, onNotice }) {
           </div>
         </button>
       </div>
+
+      {roomOpen && <Room onClose={() => setRoomOpen(false)} />}
 
       {link && (
         <div className="link-mask" onClick={() => setLink(null)}>
