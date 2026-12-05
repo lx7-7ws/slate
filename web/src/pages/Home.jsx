@@ -8,6 +8,7 @@ import MobileNav from '../components/MobileNav'
 import MomentsPage from './MomentsPage'
 import MyCode from '../components/MyCode'
 import Playground from '../components/Playground'
+import { getRecent, LIVE, pushRecent } from '../recent'
 import { api, getToken, enablePush, disablePush, exportMine, saveJson } from '../api'
 
 const REQ_STATUS = { 0: '待处理', 1: '已通过', 2: '已拒绝' }
@@ -1046,6 +1047,78 @@ export default function Home({ user, setUser, onLogout }) {
     }
   }
 
+  // 下拉露一栏「最近用过」：只在滚到顶、手指还往下时亮起来；拉够了就停住。
+  const listRef = useRef(null)
+  const pullRef = useRef({ y: 0, on: false, open: false })
+  const pullVal = useRef(0)
+  const [pull, setPull] = useState(0)
+  const [pullOpen, setPullOpen] = useState(false)
+  const [recent, setRecent] = useState([])
+  const [shelfInitial, setShelfInitial] = useState('')
+
+  useEffect(() => {
+    setRecent(getRecent())
+  }, [])
+
+  useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    const start = (e) => {
+      const t = e.touches && e.touches[0]
+      if (!t) return
+      pullRef.current = { y: t.clientY, on: el.scrollTop <= 0, open: pullRef.current.open }
+    }
+    const move = (e) => {
+      const t = e.touches && e.touches[0]
+      if (!t || !pullRef.current.on) return
+      if (el.scrollTop > 0) {
+        pullRef.current.on = false
+        pullVal.current = 0
+        setPull(0)
+        return
+      }
+      const dy = t.clientY - pullRef.current.y
+      // 已经停住了，手指往回滑就收起来
+      if (pullRef.current.open && dy < -20) {
+        pullRef.current.open = false
+        setPullOpen(false)
+        pullVal.current = 0
+        setPull(0)
+        return
+      }
+      const v = dy > 0 ? Math.min(dy, 96) : 0
+      pullVal.current = v
+      setPull(v)
+    }
+    const end = () => {
+      if (!pullRef.current.on) return
+      pullRef.current.on = false
+      const v = pullVal.current
+      if (v >= 72) {
+        // 拉够了：停住，让手去点那一栏
+        pullRef.current.open = true
+        pullVal.current = 96
+        setPullOpen(true)
+        setPull(96)
+      } else {
+        pullRef.current.open = false
+        pullVal.current = 0
+        setPullOpen(false)
+        setPull(0)
+      }
+    }
+    el.addEventListener('touchstart', start, { passive: true })
+    el.addEventListener('touchmove', move, { passive: true })
+    el.addEventListener('touchend', end, { passive: true })
+    el.addEventListener('touchcancel', end, { passive: true })
+    return () => {
+      el.removeEventListener('touchstart', start)
+      el.removeEventListener('touchmove', move)
+      el.removeEventListener('touchend', end)
+      el.removeEventListener('touchcancel', end)
+    }
+  }, [])
+
   async function sendImage(file) {
     if (!active) return
     try {
@@ -1354,7 +1427,31 @@ export default function Home({ user, setUser, onLogout }) {
           ))}
         </div>
 
-        <div className="list">
+        <div className="list-wrap">
+          <div className={'pull-tools' + (pullOpen ? ' open' : '')} style={{ height: pull, opacity: Math.min(1, pull / 56) }}>
+            <div className="pull-tools-head">{recent.length ? '最近用过' : '最近用过的东西会长在这里'}</div>
+            <div className="pull-tools-row">
+              {recent.map((k) => (
+                <button
+                  key={k}
+                  className="pull-tool"
+                  onClick={() => {
+                    pushRecent(k)
+                    setShelfInitial(k)
+                    setPlayOpen(true)
+                    setPullOpen(false)
+                    setPull(0)
+                  }}
+                >
+                  <span className="pull-tool-img">
+                    {LIVE[k].img ? <img src={LIVE[k].img} alt="" /> : <b>码</b>}
+                  </span>
+                  <span className="pull-tool-name">{LIVE[k].name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="list" ref={listRef}>
           {loading && <div className="empty">加载中…</div>}
 
           {!loading && tab === 'chats' && (
@@ -1441,6 +1538,7 @@ export default function Home({ user, setUser, onLogout }) {
               </div>
             </div>
           )}
+        </div>
         </div>
       </aside>
 
@@ -1769,7 +1867,12 @@ export default function Home({ user, setUser, onLogout }) {
 
       {playOpen && (
         <Playground
-          onClose={() => setPlayOpen(false)}
+          initial={shelfInitial}
+          onClose={() => {
+            setPlayOpen(false)
+            setShelfInitial('')
+            setRecent(getRecent())
+          }}
           conversations={conversations}
           onSendImageTo={sendImageTo}
           onNotice={(msg) => {

@@ -5022,3 +5022,81 @@ html[data-theme='dark'] .qr-pick-row + .qr-pick-row {
   color: var(--text-3, #9aa2ab);
   justify-content: center;
 }
+
+/* ── 消息页下拉：露出「最近用过」的一栏，拉够了就停住 ── */
+.list-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pull-tools {
+  flex: 0 0 auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 14px;
+  background: var(--bg, #f3f4f6);
+}
+html[data-theme='dark'] .pull-tools {
+  background: #000;
+}
+.pull-tools-head {
+  padding: 0 2px 5px;
+  font-size: 11px;
+  color: var(--text-3, #9aa2ab);
+  display: none;
+}
+.pull-tools.open .pull-tools-head {
+  display: block;
+}
+.pull-tools-row {
+  display: flex;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+.pull-tool {
+  width: 62px;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.pull-tool-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #e9ecef;
+  color: #6b7681;
+  font-size: 15px;
+  font-weight: 600;
+}
+html[data-theme='dark'] .pull-tool-img {
+  background: #15171b;
+  color: #7b8691;
+}
+.pull-tool-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.pull-tool-name {
+  font-size: 11px;
+  color: var(--text-3, #9aa2ab);
+  text-align: center;
+  line-height: 1.3;
+  max-width: 62px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

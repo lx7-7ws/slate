@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Room from './Room'
 import QrPage from './QrPage'
+import { pushRecent } from '../recent'
 
 // 后院：钥匙孔进来。这里是 Slate 不对外的一块地方，功能和小玩法都装在这排柜子里。
 // 每个东西一张独立横卡：左边一张图（用户自己传），右边是名字和状态。
@@ -80,11 +81,23 @@ const TILES = [
   { key: 'sheet', name: '我们的一页', desc: '一张只有两个人能看的纸', state: '未开' }
 ]
 
-export default function Playground({ onClose, onNotice, conversations = [], onSendImageTo }) {
+export default function Playground({ onClose, onNotice, conversations = [], onSendImageTo, initial }) {
   const [link, setLink] = useState(null)
   const [copied, setCopied] = useState(false)
   const [roomOpen, setRoomOpen] = useState(false)
   const [qrOpen, setQrOpen] = useState(false)
+
+  // 从消息页下拉那一栏点进来时，直接开到那一格
+  useEffect(() => {
+    if (!initial) return
+    if (initial === 'room') setRoomOpen(true)
+    else if (initial === 'qr') setQrOpen(true)
+    else if (initial === 'jitui') {
+      const t = TILES.find((x) => x.key === 'jitui')
+      if (t && t.url) setLink(t)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const copy = async (u) => {
     try {
@@ -131,9 +144,9 @@ export default function Playground({ onClose, onNotice, conversations = [], onSe
             key={p.key}
             className={'shelf-item' + (p.url || p.room || p.qr ? ' live' : '')}
             onClick={() => {
-              if (p.room) { setRoomOpen(true); return }
-              if (p.qr) { setQrOpen(true); return }
-              if (p.url) { setLink(p); setCopied(false); return }
+              if (p.room) { pushRecent('room'); setRoomOpen(true); return }
+              if (p.qr) { pushRecent('qr'); setQrOpen(true); return }
+              if (p.url) { pushRecent(p.key); setLink(p); setCopied(false); return }
               onNotice && onNotice('「' + p.name + '」还没开')
             }}
           >
