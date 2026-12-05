@@ -2917,7 +2917,49 @@ html[data-theme='light'] .rec-tip {
 /* ========== 设置页 ========== */
 .settings-sheet {
   max-width: 400px;
-  padding: 22px 18px 14px;
+  max-height: 84vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 14px 16px;
+}
+
+/* 分组：像 iOS 设置那样，一块一块白卡片，组名在卡片上方 */
+.set-group {
+  margin-top: 18px;
+}
+
+.set-group-title {
+  padding: 0 6px 7px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+}
+
+.set-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0f1013;
+}
+
+.set-card .set-row {
+  padding: 15px 14px;
+}
+
+.set-card .set-row + .set-row {
+  border-top: 1px solid var(--line);
+}
+
+.set-card .set-row:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme='light'] .set-card {
+  background: #ffffff;
+}
+
+html[data-theme='light'] .set-card .set-row:active {
+  background: #f3f5f6;
 }
 
 .set-row {

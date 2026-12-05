@@ -1730,97 +1730,125 @@ export default function Home({ user, setUser, onLogout }) {
         <div className="modal-mask" onClick={() => setSettingsOpen(false)}>
           <div className="modal settings-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="title">设置</div>
-            <button
-              className="set-row"
-              onClick={() => {
-                setTheme(theme === 'light' ? 'dark' : 'light')
-              }}
-            >
-              <span>外观</span>
-              <span className="set-val">{theme === 'light' ? '浅色' : '深色'}</span>
-            </button>
-            <button className="set-row" onClick={askMic}>
-              <span>麦克风</span>
-              <span className="set-val">{micOn ? '已允许' : '未开启 · 点击允许'}</span>
-            </button>
-            <button
-              className="set-row"
-              onClick={() => {
-                setSettingsOpen(false)
-                togglePush()
-              }}
-            >
-              <span>消息通知</span>
-              <span className="set-val">{pushOn ? '已开启' : '未开启 · 点击开启'}</span>
-            </button>
-            <button
-              className="set-row"
-              onClick={cycleRead}
-            >
-              <span>已读回执</span>
-              <span className="set-val">{prefs.readReceipt ? '对方能看到' : '对方看不到'}</span>
-            </button>
-            <button className="set-row" onClick={cycleSearchable}>
-              <span>谁能搜到我</span>
-              <span className="set-val">
-                {prefs.searchable === 1 ? '所有人' : prefs.searchable === 2 ? '仅好友' : '谁都不能'}
-              </span>
-            </button>
-            <button className="set-row" onClick={() => setQuietOpen(true)}>
-              <span>免打扰时段</span>
-              <span className="set-val">
-                {prefs.quietEnabled ? `${prefs.quietStart}–${prefs.quietEnd}` : '关'}
-              </span>
-            </button>
-            <button className="set-row" onClick={cycleFont}>
-              <span>字号</span>
-              <span className="set-val">
-                {fs === 'small' ? '小' : fs === 'large' ? '大' : '标准'}
-              </span>
-            </button>
-            <button
-              className="set-row"
-              onClick={() => {
-                setSettingsOpen(false)
-                openSecurity()
-              }}
-            >
-              <span>密保问题</span>
-              <span className="set-val">›</span>
-            </button>
-            <button
-              className="set-row"
-              onClick={() => {
-                setSettingsOpen(false)
-                setBackupOpen(true)
-                setBackupInfo(null)
-                api.backupStatus().then(setBackupInfo).catch(() => setBackupInfo({}))
-              }}
-            >
-              <span>自动备份</span>
-              <span className="set-val">
-                {backupInfo?.lastAt ? backupInfo.lastAt.slice(5) : '›'}
-              </span>
-            </button>
-            <button className="set-row" onClick={doExport} disabled={exporting}>
-              <span>导出我的数据</span>
-              <span className="set-val">{exporting ? '打包中…' : '›'}</span>
-            </button>
-            <button className="set-row" onClick={() => setPwdOpen(true)}>
-              <span>修改密码</span>
-              <span className="set-val">›</span>
-            </button>
-            <button className="set-row" onClick={clearCache}>
-              <span>清除本地缓存</span>
-              <span className="set-val">›</span>
-            </button>
-            <button className="set-row" onClick={() => setAboutOpen(true)}>
-              <span>关于 Slate</span>
-              <span className="set-val">›</span>
-            </button>
-            <button className="set-row danger" onClick={doLogout}>
-              <span>退出登录</span>
-            </button>
+
+            <div className="set-group">
+              <div className="set-group-title">通用</div>
+              <div className="set-card">
+                <button className="set-row" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+                  <span>外观</span>
+                  <span className="set-val">{theme === 'light' ? '浅色' : '深色'}</span>
+                </button>
+                <button className="set-row" onClick={cycleFont}>
+                  <span>字号</span>
+                  <span className="set-val">{fs === 'small' ? '小' : fs === 'large' ? '大' : '标准'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="set-group">
+              <div className="set-group-title">提醒</div>
+              <div className="set-card">
+                <button
+                  className="set-row"
+                  onClick={() => {
+                    setSettingsOpen(false)
+                    togglePush()
+                  }}
+                >
+                  <span>消息通知</span>
+                  <span className="set-val">{pushOn ? '已开启' : '未开启 · 点击开启'}</span>
+                </button>
+                <button className="set-row" onClick={askMic}>
+                  <span>麦克风</span>
+                  <span className="set-val">{micOn ? '已允许' : '未开启 · 点击允许'}</span>
+                </button>
+                <button className="set-row" onClick={() => setQuietOpen(true)}>
+                  <span>免打扰时段</span>
+                  <span className="set-val">
+                    {prefs.quietEnabled ? `${prefs.quietStart}–${prefs.quietEnd}` : '关'}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="set-group">
+              <div className="set-group-title">隐私</div>
+              <div className="set-card">
+                <button className="set-row" onClick={cycleRead}>
+                  <span>已读回执</span>
+                  <span className="set-val">{prefs.readReceipt ? '对方能看到' : '对方看不到'}</span>
+                </button>
+                <button className="set-row" onClick={cycleSearchable}>
+                  <span>谁能搜到我</span>
+                  <span className="set-val">
+                    {prefs.searchable === 1 ? '所有人' : prefs.searchable === 2 ? '仅好友' : '谁都不能'}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="set-group">
+              <div className="set-group-title">账户</div>
+              <div className="set-card">
+                <button
+                  className="set-row"
+                  onClick={() => {
+                    setSettingsOpen(false)
+                    openSecurity()
+                  }}
+                >
+                  <span>密保问题</span>
+                  <span className="set-val">›</span>
+                </button>
+                <button className="set-row" onClick={() => setPwdOpen(true)}>
+                  <span>修改密码</span>
+                  <span className="set-val">›</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="set-group">
+              <div className="set-group-title">数据</div>
+              <div className="set-card">
+                <button
+                  className="set-row"
+                  onClick={() => {
+                    setSettingsOpen(false)
+                    setBackupOpen(true)
+                    setBackupInfo(null)
+                    api.backupStatus().then(setBackupInfo).catch(() => setBackupInfo({}))
+                  }}
+                >
+                  <span>自动备份</span>
+                  <span className="set-val">{backupInfo?.lastAt ? backupInfo.lastAt.slice(5) : '›'}</span>
+                </button>
+                <button className="set-row" onClick={doExport} disabled={exporting}>
+                  <span>导出我的数据</span>
+                  <span className="set-val">{exporting ? '打包中…' : '›'}</span>
+                </button>
+                <button className="set-row" onClick={clearCache}>
+                  <span>清除本地缓存</span>
+                  <span className="set-val">›</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="set-group">
+              <div className="set-card">
+                <button className="set-row" onClick={() => setAboutOpen(true)}>
+                  <span>关于 Slate</span>
+                  <span className="set-val">›</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="set-group">
+              <div className="set-card">
+                <button className="set-row danger" onClick={doLogout}>
+                  <span>退出登录</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
