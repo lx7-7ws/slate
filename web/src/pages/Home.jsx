@@ -1507,7 +1507,27 @@ export default function Home({ user, setUser, onLogout }) {
                   }}
                 >
                   <span className="pull-tool-img">
-                    {LIVE[k].img ? <img src={LIVE[k].img} alt="" /> : <b>码</b>}
+                    {LIVE[k].img ? (
+                      <img src={LIVE[k].img} alt="" />
+                    ) : (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="27"
+                        height="27"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      >
+                        <rect x="3.6" y="3.6" width="6" height="6" rx="1.4" />
+                        <rect x="14.4" y="3.6" width="6" height="6" rx="1.4" />
+                        <rect x="3.6" y="14.4" width="6" height="6" rx="1.4" />
+                        <rect x="14.6" y="14.6" width="2.6" height="2.6" rx="0.5" fill="currentColor" stroke="none" />
+                        <rect x="18.4" y="14.6" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none" />
+                        <rect x="14.6" y="18.4" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none" />
+                        <rect x="18.4" y="19.4" width="2.4" height="1.4" rx="0.5" fill="currentColor" stroke="none" />
+                      </svg>
+                    )}
                   </span>
                   <span className="pull-tool-name">{LIVE[k].name}</span>
                 </button>
