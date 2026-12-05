@@ -1049,6 +1049,7 @@ export default function Home({ user, setUser, onLogout }) {
 
   // 下拉露一栏「最近用过」：滚到顶、手指往下时才拉开；松手要么弹到位，要么自己溜回去。
   const listRef = useRef(null)
+  const wrapRef = useRef(null)
   const stripRef = useRef(null)
   const pullRef = useRef({ y: 0, on: false, open: false })
   const pullVal = useRef(0)
@@ -1104,13 +1105,14 @@ export default function Home({ user, setUser, onLogout }) {
   }, [])
 
   useEffect(() => {
-    const el = listRef.current
-    if (!el) return
+    const wrap = wrapRef.current
+    const list = listRef.current
+    if (!wrap || !list) return
     const start = (e) => {
       const t = e.touches && e.touches[0]
       if (!t) return
       cancelAnimationFrame(animRef.current)
-      pullRef.current = { y: t.clientY, on: el.scrollTop <= 0, open: pullRef.current.open }
+      pullRef.current = { y: t.clientY, on: list.scrollTop <= 0, open: pullRef.current.open }
     }
     const move = (e) => {
       const t = e.touches && e.touches[0]
@@ -1124,7 +1126,7 @@ export default function Home({ user, setUser, onLogout }) {
         apply(Math.max(0, Math.min(104, v)))
         return
       }
-      if (el.scrollTop > 0) {
+      if (list.scrollTop > 0) {
         pullRef.current.on = false
         apply(0)
         return
@@ -1139,7 +1141,7 @@ export default function Home({ user, setUser, onLogout }) {
       const v = pullVal.current
       // 开着的时候：滑得不够就弹回去，滑得够就收掉
       if (pullRef.current.open) {
-        if (v <= 40) {
+        if (v <= 48) {
           pullRef.current.open = false
           setPullOpen(false)
           animate(0, false)
@@ -1157,15 +1159,15 @@ export default function Home({ user, setUser, onLogout }) {
         animate(0, false)
       }
     }
-    el.addEventListener('touchstart', start, { passive: true })
-    el.addEventListener('touchmove', move, { passive: false })
-    el.addEventListener('touchend', end, { passive: true })
-    el.addEventListener('touchcancel', end, { passive: true })
+    wrap.addEventListener('touchstart', start, { passive: true })
+    wrap.addEventListener('touchmove', move, { passive: false })
+    wrap.addEventListener('touchend', end, { passive: true })
+    wrap.addEventListener('touchcancel', end, { passive: true })
     return () => {
-      el.removeEventListener('touchstart', start)
-      el.removeEventListener('touchmove', move)
-      el.removeEventListener('touchend', end)
-      el.removeEventListener('touchcancel', end)
+      wrap.removeEventListener('touchstart', start)
+      wrap.removeEventListener('touchmove', move)
+      wrap.removeEventListener('touchend', end)
+      wrap.removeEventListener('touchcancel', end)
       cancelAnimationFrame(animRef.current)
     }
   }, [])
@@ -1478,7 +1480,7 @@ export default function Home({ user, setUser, onLogout }) {
           ))}
         </div>
 
-        <div className="list-wrap">
+        <div className="list-wrap" ref={wrapRef}>
           <div ref={stripRef} className={'pull-tools' + (pullOpen ? ' open' : '')}>
             <div className="pull-tools-head">{recent.length ? '最近用过' : '最近用过的东西会长在这里'}</div>
             <div className="pull-tools-row">
