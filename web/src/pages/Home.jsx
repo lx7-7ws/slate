@@ -1047,45 +1047,60 @@ export default function Home({ user, setUser, onLogout }) {
     }
   }
 
-  // 下拉露一栏「最近用过」：只在滚到顶、手指还往下时亮起来；拉够了就停住。
+  // 下拉露一栏「最近用过」：滚到顶、手指往下时才拉开；松手要么弹到位，要么自己溜回去。
   const listRef = useRef(null)
+  const stripRef = useRef(null)
   const pullRef = useRef({ y: 0, on: false, open: false })
   const pullVal = useRef(0)
   const animRef = useRef(0)
-  const [pull, setPullState] = useState(0)
   const [pullOpen, setPullOpen] = useState(false)
   const [recent, setRecent] = useState([])
   const [shelfInitial, setShelfInitial] = useState('')
 
-  const setPull = (v) => {
+  // 直接写 DOM，不经过 React 重渲染：每一帧手指动多少，栏就跟多少
+  const apply = (v) => {
     pullVal.current = v
-    setPullState(v)
+    const el = stripRef.current
+    if (!el) return
+    el.style.height = Math.max(0, v) + 'px'
+    el.style.opacity = String(Math.min(1, Math.max(0, v) / 52))
   }
 
-  // 收 / 放带一点速度曲线：放开时末尾轻轻过冲一下再坐实
-  const animatePull = (to, over) => {
+  const animate = (to, over) => {
     cancelAnimationFrame(animRef.current)
     const from = pullVal.current
-    if (Math.abs(to - from) < 0.5) {
-      setPull(to)
+    if (Math.abs(to - from) < 1) {
+      apply(to)
       return
     }
     const t0 = performance.now()
-    const dur = 320
-    const c1 = over ? 1.05 : 1
+    const dur = over ? 340 : 300
+    const c1 = over ? 1.08 : 1
     const step = (now) => {
       const p = Math.min(1, (now - t0) / dur)
       const e = over
         ? 1 + (c1 + 1) * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2)
         : 1 - Math.pow(1 - p, 3)
-      setPull(from + (to - from) * e)
-      if (p < 1) animRef.current = requestAnimationFrame(step)
+      apply(from + (to - from) * e)
+      if (p < 1) {
+        animRef.current = requestAnimationFrame(step)
+      } else {
+        apply(to)
+      }
     }
     animRef.current = requestAnimationFrame(step)
   }
 
+  // 前 70px 几乎 1:1 跟手，再往下越来越沉，最多到 104（松手后落回 96）
+  const DRAG = (d) => {
+    if (d <= 0) return 0
+    if (d <= 70) return d
+    return Math.min(104, 70 + 34 * (1 - Math.exp(-(d - 70) / 40)))
+  }
+
   useEffect(() => {
     setRecent(getRecent())
+    apply(0)
   }, [])
 
   useEffect(() => {
@@ -1103,40 +1118,39 @@ export default function Home({ user, setUser, onLogout }) {
       const dy = t.clientY - pullRef.current.y
       // 已经停住了：手指往上带就收起来
       if (pullRef.current.open) {
-        if (dy < -14) {
-          cancelAnimationFrame(animRef.current)
+        if (dy < -12) {
           pullRef.current.open = false
           setPullOpen(false)
-          animatePull(0, false)
+          animate(0, false)
         }
+        if (dy < 0 && e.cancelable) e.preventDefault()
         return
       }
       if (el.scrollTop > 0) {
         pullRef.current.on = false
-        setPull(0)
+        apply(0)
         return
       }
-      // 有阻力：手指走 100，这栏只走 55；过了头再拉还能耗一点，不是硬卡住
-      const raw = dy * 0.55
-      const v = dy > 0 ? (raw <= 96 ? raw : 96 + Math.min(20, (raw - 96) * 0.2)) : 0
-      setPull(v)
+      // 自己接管这一下，别让系统再弹一遍（那样会和这栏打架，手感发黏）
+      if (dy > 0 && e.cancelable) e.preventDefault()
+      apply(DRAG(dy))
     }
     const end = () => {
       if (!pullRef.current.on) return
       pullRef.current.on = false
       if (pullRef.current.open) return
       const v = pullVal.current
-      if (v >= 60) {
-        // 拉够了：弹到位，轻轻过冲，然后停住等手来点
+      if (v >= 70) {
+        // 拉够了：弹到位，末尾轻轻过冲一下再坐实
         pullRef.current.open = true
         setPullOpen(true)
-        animatePull(96, true)
-      } else if (v > 0) {
-        animatePull(0, false)
+        animate(96, true)
+      } else if (v > 1) {
+        animate(0, false)
       }
     }
     el.addEventListener('touchstart', start, { passive: true })
-    el.addEventListener('touchmove', move, { passive: true })
+    el.addEventListener('touchmove', move, { passive: false })
     el.addEventListener('touchend', end, { passive: true })
     el.addEventListener('touchcancel', end, { passive: true })
     return () => {
@@ -1457,10 +1471,7 @@ export default function Home({ user, setUser, onLogout }) {
         </div>
 
         <div className="list-wrap">
-          <div
-            className={'pull-tools' + (pullOpen ? ' open' : '')}
-            style={{ height: Math.max(0, pull), opacity: Math.min(1, Math.max(0, pull) / 52) }}
-          >
+          <div ref={stripRef} className={'pull-tools' + (pullOpen ? ' open' : '')}>
             <div className="pull-tools-head">{recent.length ? '最近用过' : '最近用过的东西会长在这里'}</div>
             <div className="pull-tools-row">
               {recent.map((k) => (
@@ -1472,7 +1483,7 @@ export default function Home({ user, setUser, onLogout }) {
                     setShelfInitial(k)
                     setPlayOpen(true)
                     setPullOpen(false)
-                    animatePull(0, false)
+                    animate(0, false)
                   }}
                 >
                   <span className="pull-tool-img">
