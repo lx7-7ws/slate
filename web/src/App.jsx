@@ -18,7 +18,7 @@ function useAppHeight() {
         const top = Math.round(vv.offsetTop || 0)
         document.documentElement.style.setProperty('--app-h', `${h}px`)
         document.documentElement.style.setProperty('--app-top', `${top}px`)
-        if (h < window.innerHeight - 60 && top) window.scrollTo(0, top)
+        // 不再用 scrollTo 硬跳：根容器是 fixed，靠 --app-top 跟随可视区即可，硬跳会闪一下
       })
     }
     apply()

@@ -482,7 +482,12 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
           placeholder={placeholder || '输入消息，Enter 发送'}
           onFocus={() => {
             const el = bodyRef.current
-            if (el) window.setTimeout(() => { el.scrollTop = el.scrollHeight }, 120)
+            if (el) {
+              window.setTimeout(
+                () => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }),
+                260
+              )
+            }
           }}
         />
         <button
