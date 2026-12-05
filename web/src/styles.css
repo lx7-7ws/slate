@@ -3988,7 +3988,7 @@ html[data-theme='dark'] .call-btn.red { background: rgba(255, 69, 58, 0.16); col
 }
 
 .play-btn {
-  color: var(--text-2);
+  color: #5c6672;
   display: inline-flex;
   align-items: center;
   justify-content: center;
