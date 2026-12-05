@@ -5,33 +5,31 @@ import Home from './pages/Home'
 
 
 // 键盘：整页不动，只把底部输入栏往上顶（微信的手感）
+// 基准取"这个页面上见过的最大视口高度"，键盘收起时一定能归零，
+// 不会再出现输入栏卡在半空
 function useKeyboardHeight() {
   useEffect(() => {
-    const vv = window.visualViewport
-    if (!vv) return undefined
+    let base = window.innerHeight
     let raf = 0
     const apply = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
-        // 没在打字就一律当作没有键盘，避免输入栏卡在半空
+        const h = window.innerHeight
+        if (h > base) base = h
         const el = document.activeElement
         const typing = el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')
-        let kb = typing ? Math.max(0, Math.round(window.innerHeight - vv.height)) : 0
+        let kb = typing ? Math.max(0, Math.round(base - h)) : 0
         kb = kb > 40 ? kb : 0
         document.documentElement.style.setProperty('--kb-h', kb + 'px')
         window.dispatchEvent(new CustomEvent('slate:kb', { detail: kb }))
       })
     }
     apply()
-    vv.addEventListener('resize', apply)
-    vv.addEventListener('scroll', apply)
     window.addEventListener('resize', apply)
     window.addEventListener('focusin', apply)
     window.addEventListener('focusout', apply)
     return () => {
       cancelAnimationFrame(raf)
-      vv.removeEventListener('resize', apply)
-      vv.removeEventListener('scroll', apply)
       window.removeEventListener('resize', apply)
       window.removeEventListener('focusin', apply)
       window.removeEventListener('focusout', apply)

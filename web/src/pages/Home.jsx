@@ -420,22 +420,6 @@ export default function Home({ user, setUser, onLogout }) {
     if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#000000')
   }, [theme])
 
-  // 手机上键盘弹出时，把可视高度同步给 CSS，避免输入框被挡住
-  useEffect(() => {
-    const vv = window.visualViewport
-    if (!vv) return
-    function sync() {
-      document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`)
-    }
-    sync()
-    vv.addEventListener('resize', sync)
-    vv.addEventListener('scroll', sync)
-    return () => {
-      vv.removeEventListener('resize', sync)
-      vv.removeEventListener('scroll', sync)
-    }
-  }, [])
-
   useEffect(() => {
     reload()
     loadConversations()
