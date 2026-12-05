@@ -4309,3 +4309,18 @@ html[data-theme='light'] .link-copy {
   from { opacity: 0 }
   to { opacity: 1 }
 }
+
+/* 消息页右上角的钥匙孔，与「人」「墙」的＋同一位置同一手感 */
+.m-key-btn {
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+
+html[data-theme='light'] .m-key-btn {
+  color: #5c6672;
+}
+
+.m-key-btn:active {
+  opacity: 0.6;
+}

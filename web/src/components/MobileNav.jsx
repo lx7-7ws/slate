@@ -6,7 +6,7 @@ const TAB_ITEMS = [
   ['discover', '墙']
 ]
 
-export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, onAddFriend, onCompose, composerOpen, pendingCount, totalUnread, onLogout, onSecurity, onProfile, onPush }) {
+export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, onAddFriend, onCompose, composerOpen, pendingCount, totalUnread, onLogout, onSecurity, onProfile, onPush, onShelf }) {
 
   return (
     <>
@@ -40,7 +40,12 @@ export default function MobileNav({ user, tab, theme, onToggleTheme, onSwitch, o
             {composerOpen ? '×' : '＋'}
           </button>
         ) : (
-          <span className="m-nav-spacer" />
+          <button className="m-search-btn m-key-btn" onClick={onShelf} aria-label="Shelf">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="9.4" r="5.2" />
+              <path d="M10.4 13.9 L10 18.4 L14 18.4 L13.6 13.9" strokeLinejoin="miter" />
+            </svg>
+          </button>
         )}
       </div>
 

@@ -1277,6 +1277,7 @@ export default function Home({ user, setUser, onLogout }) {
           onLogout={doLogout}
           onSecurity={openSecurity}
           onPush={togglePush}
+          onShelf={() => setPlayOpen(true)}
           onProfile={() => {
             setTab('contacts')
             setView({ name: 'me' })
@@ -1321,11 +1322,6 @@ export default function Home({ user, setUser, onLogout }) {
         {isMobile && (
           <div className="m-large">
             <span>{tab === 'chats' ? 'Slate' : tab === 'contacts' ? '人' : '墙'}</span>
-            {tab === 'chats' && (
-              <button className="play-btn" onClick={() => setPlayOpen(true)} aria-label="玩法">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="9.4" r="5.2" /><path d="M10.4 13.9 L10 18.4 L14 18.4 L13.6 13.9" strokeLinejoin="miter" /></svg>
-              </button>
-            )}
           </div>
         )}
 
