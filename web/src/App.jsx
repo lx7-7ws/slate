@@ -19,20 +19,31 @@ function useKeyboardHeight() {
         const el = document.activeElement
         const typing = el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')
         let kb = typing ? Math.max(0, Math.round(base - h)) : 0
-        kb = kb > 40 ? kb : 0
+        // 键盘至少 40pt 高；比这个小的一律当成误判，防止输入栏被顶在半空
+        kb = kb > 120 ? kb : 0
         document.documentElement.style.setProperty('--kb-h', kb + 'px')
         window.dispatchEvent(new CustomEvent('slate:kb', { detail: kb }))
       })
     }
     apply()
+    // 点在任何非输入框的地方，就认为键盘收起了
+    const onPointer = (e) => {
+      const t = e.target
+      if (!t || (t.tagName !== 'TEXTAREA' && t.tagName !== 'INPUT')) {
+        document.documentElement.style.setProperty('--kb-h', '0px')
+        window.dispatchEvent(new CustomEvent('slate:kb', { detail: 0 }))
+      }
+    }
     window.addEventListener('resize', apply)
     window.addEventListener('focusin', apply)
     window.addEventListener('focusout', apply)
+    window.addEventListener('pointerdown', onPointer, true)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', apply)
       window.removeEventListener('focusin', apply)
       window.removeEventListener('focusout', apply)
+      window.removeEventListener('pointerdown', onPointer, true)
     }
   }, [])
 }
