@@ -116,6 +116,30 @@ export async function disablePush() {
   await sub.unsubscribe()
 }
 
+// 导出数据：带 token 取回 JSON 后直接存成文件
+export async function exportMine() {
+  const token = getToken()
+  const res = await fetch('/api/export/mine', { headers: { Authorization: `Bearer ${token}` } })
+  if (!res.ok) throw new Error('导出失败（HTTP ' + res.status + '）')
+  const text = await res.text()
+  let json
+  try { json = JSON.parse(text) } catch (e) { throw new Error('返回内容不是 JSON') }
+  if (json.code !== 0) throw new Error(json.message || '导出失败')
+  return json.data
+}
+
+export function saveJson(name, data) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+
 export const api = {
   register: (data) => request('/api/auth/register', { method: 'POST', body: data }),
   login: (data) => request('/api/auth/login', { method: 'POST', body: data }),

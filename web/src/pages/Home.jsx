@@ -5,7 +5,7 @@ import ChatPanel from '../components/ChatPanel'
 import MobileNav from '../components/MobileNav'
 import MomentsPage from './MomentsPage'
 import MyCode from '../components/MyCode'
-import { api, getToken, enablePush, disablePush } from '../api'
+import { api, getToken, enablePush, disablePush, exportMine, saveJson } from '../api'
 
 const REQ_STATUS = { 0: '待处理', 1: '已通过', 2: '已拒绝' }
 const PAGE_SIZE = 30
@@ -84,6 +84,25 @@ export default function Home({ user, setUser, onLogout }) {
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(() => readConvCache().length === 0)
   const [toast, setToast] = useState('')
+
+  // 导出我的数据
+  const [exporting, setExporting] = useState(false)
+
+  async function doExport() {
+    if (exporting) return
+    setExporting(true)
+    try {
+      const data = await exportMine()
+      const stamp = new Date().toISOString().slice(0, 10)
+      saveJson(`slate-${(user && user.username) || 'me'}-${stamp}.json`, data)
+      notify('已导出，去「文件」里找这个 json')
+      setSettingsOpen(false)
+    } catch (err) {
+      notify('导出失败：' + err.message)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   // 密保问题设置
   const [securityOpen, setSecurityOpen] = useState(false)
@@ -1091,6 +1110,10 @@ export default function Home({ user, setUser, onLogout }) {
             >
               <span>密保问题</span>
               <span className="set-val">›</span>
+            </button>
+            <button className="set-row" onClick={doExport} disabled={exporting}>
+              <span>导出我的数据</span>
+              <span className="set-val">{exporting ? '打包中…' : '›'}</span>
             </button>
             <button className="set-row danger" onClick={doLogout}>
               <span>退出登录</span>
