@@ -3426,6 +3426,7 @@ html[data-theme='light'] body {
   background: #f2f2f7;
 }
 html[data-theme='light'][data-page='chat'] body,
-html[data-theme='light'][data-page='wall'] body {
+html[data-theme='light'][data-page='wall'] body,
+html[data-theme='light'][data-page='card'] body {
   background: #ffffff;
 }

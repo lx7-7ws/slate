@@ -418,7 +418,10 @@ export default function Home({ user, setUser, onLogout }) {
 
   // 记录当前是哪种页面（列表 / 聊天 / 墙），底部那条系统留白跟着页面底色走
   useEffect(() => {
-    const page = active ? 'chat' : view.name === 'wall' || tab === 'wall' ? 'wall' : 'list'
+    let page = 'list'
+    if (active) page = 'chat'
+    else if (tab === 'discover') page = 'wall'
+    else if (view.name === 'me' || view.name === 'friend') page = 'card'
     document.documentElement.dataset.page = page
   }, [active, view, tab])
 
