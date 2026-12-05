@@ -73,20 +73,22 @@ public class ChatWsHandler extends TextWebSocketHandler {
             if (node.has("payload")) {
                 data.put("payload", objectMapper.convertValue(node.get("payload"), java.util.Map.class));
             }
-            if (!wsHub.isActive(toUserId)) {
-                // 对方 App 没开着：发一条系统推送，锁屏也能看到、也会响铃
-                if ("offer".equals(action)) {
-                    String name = userRepository.findById(userId)
-                            .map(u -> u.getNickname() == null || u.getNickname().isBlank()
-                                    ? u.getUsername() : u.getNickname())
-                            .orElse("有人");
-                    pushService.notifyUser(toUserId, "来电 · " + name, "点开 Slate 接听",
-                            "/?chat=" + node.path("conversationId").asLong(0), true);
-                }
+            boolean active = wsHub.isActive(toUserId);
+            // 来电一律发系统推送：人不在屏幕前时，这是唯一能让手机响一声的办法
+            if ("offer".equals(action) && !active) {
+                String name = userRepository.findById(userId)
+                        .map(u -> u.getNickname() == null || u.getNickname().isBlank()
+                                ? u.getUsername() : u.getNickname())
+                        .orElse("有人");
+                pushService.notifyUser(toUserId, "来电 · " + name, "点开 Slate 接听",
+                        "/?chat=" + node.path("conversationId").asLong(0), true);
+            }
+            if (!wsHub.isOnline(toUserId)) {
                 data.put("action", "fail");
                 wsHub.push(userId, "call", data);
                 return;
             }
+            // 连接还在就把信令照送过去：可见性标记可能不准，但不能因此让电话打不通
             wsHub.push(toUserId, "call", data);
             return;
         }
