@@ -1,58 +1,62 @@
 // 后院：钥匙孔进来。这里是 Slate 不对外的一块地方，功能和小玩法都装在这排柜子里。
-// 每个东西一张独立横卡：左边一个小标记，右边显示状态。
+// 每个东西一张独立横卡：左边一张图（用户自己传），右边是名字和状态。
+
+const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
 const ICONS = {
   plate: (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
-      <path d="M7 10h4M7 14h4M14.5 10h2.5M14.5 14h2.5" strokeLinecap="round" />
+    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
+      <rect x="3.6" y="4.6" width="16.8" height="14.8" rx="3.4" />
+      <path d="M7.2 9.8h5.4M7.2 14h3.2M15.4 9.8h1.6M15.4 14h1.6" />
     </svg>
   ),
   quiet: (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <path d="M15 4.2A8.6 8.6 0 1 0 15 19.8 7.4 7.4 0 0 1 15 4.2Z" strokeLinecap="round" />
-    </svg>
-  ),
-  knock: (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <circle cx="9" cy="12" r="3.2" />
-      <path d="M15.5 8.5a5 5 0 0 1 0 7" strokeLinecap="round" />
-    </svg>
-  ),
-  cut: (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <path d="M6 4.5 15 17M18 4.5 9 17" strokeLinecap="round" />
-      <circle cx="6.2" cy="18.6" r="2.2" />
-      <circle cx="17.8" cy="18.6" r="2.2" />
-    </svg>
-  ),
-  echo: (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <path d="M5 9.5a5 5 0 0 1 0 5M9 7a9 9 0 0 1 0 10M13 4.5a13 13 0 0 1 0 15" strokeLinecap="round" />
+    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
+      <path d="M14.6 4.3a8.4 7.6 0 1 0 0 15.4 6.2 6.2 0 0 1 0-15.4Z" />
+      <path d="M18.6 9.2l2.6-2.6M18.6 14.8l2.6 2.6" />
     </svg>
   ),
   room: (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <circle cx="12" cy="12" r="7.5" />
-      <path d="M12 7.8V12l3 1.8" strokeLinecap="round" />
+    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
+      <circle cx="12" cy="12" r="7.6" />
+      <path d="M12 7.6V12l3.4 2" />
+    </svg>
+  ),
+  knock: (
+    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
+      <circle cx="8.4" cy="12" r="3" />
+      <path d="M14.2 8.4a4.9 4.9 0 0 1 0 7.2M17.4 6a8.6 8.6 0 0 1 0 12" />
+    </svg>
+  ),
+  cut: (
+    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
+      <path d="M6.4 4.6 14.6 17M17.6 4.6 9.4 17" />
+      <circle cx="6.6" cy="18.4" r="2.1" />
+      <circle cx="17.4" cy="18.4" r="2.1" />
+    </svg>
+  ),
+  echo: (
+    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
+      <circle cx="5.4" cy="12" r="1.8" />
+      <path d="M9.4 8.2a5.6 5.6 0 0 1 0 7.6M13.4 5.4a10 10 0 0 1 0 13.2M17.4 3.4a14 14 0 0 1 0 17.2" />
     </svg>
   ),
   sheet: (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <path d="M5 4.5h10l4 4v11h-14z" />
-      <path d="M15 4.5v4h4" />
+    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
+      <path d="M5.4 4.6h9.6l4 4v10.8H5.4z" />
+      <path d="M15 4.6v4h4M8 12h8M8 15.4h5.4" />
     </svg>
   )
 }
 
 const TILES = [
-  { key: 'plate', name: '门牌号' },
-  { key: 'quiet', name: '静默' },
-  { key: 'room', name: '两小时的厅' },
-  { key: 'knock', name: '敲门' },
-  { key: 'cut', name: '剪下' },
-  { key: 'echo', name: '回声' },
-  { key: 'sheet', name: '我们的一页' }
+  { key: 'plate', name: '门牌号', img: '' },
+  { key: 'quiet', name: '静默', img: '' },
+  { key: 'room', name: '两小时的厅', img: '' },
+  { key: 'knock', name: '敲门', img: '' },
+  { key: 'cut', name: '剪下', img: '' },
+  { key: 'echo', name: '回声', img: '' },
+  { key: 'sheet', name: '我们的一页', img: '' }
 ]
 
 export default function Playground({ onClose, onNotice }) {
@@ -60,7 +64,7 @@ export default function Playground({ onClose, onNotice }) {
     <div className="play-page">
       <div className="play-head">
         <button className="play-back" onClick={onClose} aria-label="返回">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6">
             <path d="M15 5 L8 12 L15 19" strokeLinecap="round" />
           </svg>
         </button>
@@ -76,7 +80,9 @@ export default function Playground({ onClose, onNotice }) {
             className="drawer"
             onClick={() => onNotice && onNotice('「' + p.name + '」还没开')}
           >
-            <div className="drawer-glyph">{ICONS[p.key]}</div>
+            <div className="drawer-img">
+              {p.img ? <img src={p.img} alt="" /> : ICONS[p.key]}
+            </div>
             <div className="drawer-foot">
               <span className="drawer-name">{p.name}</span>
               <span className="drawer-state">未开</span>
@@ -87,7 +93,7 @@ export default function Playground({ onClose, onNotice }) {
           className="drawer empty"
           onClick={() => onNotice && onNotice('这一格还空着，下次放新的')}
         >
-          <div className="drawer-glyph">
+          <div className="drawer-img">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M12 5.5v13M5.5 12h13" strokeLinecap="round" />
             </svg>
