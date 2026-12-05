@@ -25,6 +25,8 @@ public class WsHub {
     private final ConcurrentHashMap<Long, Set<WebSocketSession>> sessions = new ConcurrentHashMap<>();
     // 页面是否真的在屏幕上：App 被挂起时 WS 往往还连着，但人早就不看你了
     private final ConcurrentHashMap<Long, Long> visibleUntil = new ConcurrentHashMap<>();
+    // 只记「本次连接报过可见性」的用户：老版本客户端不报，就退回原本的在线判断
+    private final java.util.Set<Long> reportsVisible = ConcurrentHashMap.newKeySet();
     private static final long VISIBLE_WINDOW_MS = 25_000L;
     private final ObjectMapper objectMapper;
 
@@ -40,11 +42,14 @@ public class WsHub {
         set.remove(session);
         if (set.isEmpty()) {
             sessions.remove(userId);
+            reportsVisible.remove(userId);
+            visibleUntil.remove(userId);
         }
     }
 
     /** 客户端上报：页面切到后台/锁屏时 visible=false */
     public void setVisible(Long userId, boolean visible) {
+        reportsVisible.add(userId);
         if (visible) {
             visibleUntil.put(userId, System.currentTimeMillis() + VISIBLE_WINDOW_MS);
         } else {
@@ -54,6 +59,9 @@ public class WsHub {
 
     /** 前台心跳：页面可见时客户端每 10 秒续一次 */
     public void touchVisible(Long userId) {
+        if (!reportsVisible.contains(userId)) {
+            return; // 老客户端：没报过可见性，就按在线算，别乱发通知
+        }
         visibleUntil.put(userId, System.currentTimeMillis() + VISIBLE_WINDOW_MS);
     }
 
@@ -61,6 +69,9 @@ public class WsHub {
     public boolean isActive(Long userId) {
         if (!isOnline(userId)) {
             return false;
+        }
+        if (!reportsVisible.contains(userId)) {
+            return true; // 没报过可见性：维持原来的「连上就算在」
         }
         Long until = visibleUntil.get(userId);
         return until != null && until > System.currentTimeMillis();

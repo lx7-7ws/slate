@@ -185,10 +185,16 @@ public class PushService {
                 sender.send(new Notification(subscription, payload));
             } catch (Exception e) {
                 String msg = String.valueOf(e.getMessage());
-                // 订阅只要发不出去就是死的：键坏了、过期了、被系统回收了，一并删掉，
-                // 客户端下次打开会重新登记一条新的，否则会一直静默失败
-                repository.delete(sub);
-                log.warn("push failed, subscription removed userId={}: {}", userId, msg);
+                boolean dead = msg.contains("410") || msg.contains("404")
+                        || msg.contains("encoding") || msg.contains("Invalid") || msg.contains("key");
+                if (dead) {
+                    // 订阅真的死了：过期、被系统回收、密钥坏了。删掉，客户端下次打开会重新登记
+                    repository.delete(sub);
+                    log.warn("push subscription dead, removed userId={}: {}", userId, msg);
+                } else {
+                    // 网络抖动、推送服务临时 5xx：保留订阅，下次还能发
+                    log.warn("push failed (kept) userId={}: {}", userId, msg);
+                }
             }
         }
     }
