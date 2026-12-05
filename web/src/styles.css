@@ -3167,7 +3167,7 @@ body {
 
 /* ========== 键盘：整页不动，只顶输入栏（微信手感） ========== */
 .shell.mobile .chat-input {
-  margin-bottom: calc(12px + env(safe-area-inset-bottom) + var(--kb-h, 0px));
+  margin-bottom: calc(10px + var(--kb-h, 0px));
   /* 曲线的节奏对齐 iOS 键盘：先快后慢，看起来像被键盘一起托上去 */
   transition: margin-bottom 0.32s cubic-bezier(0.32, 0.72, 0, 1);
   will-change: margin-bottom;
