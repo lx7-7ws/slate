@@ -405,7 +405,7 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
           </button>
         )}
         <Avatar user={{ nickname: conv.name, avatar: conv.avatar }} size="sm" />
-        <div>
+        <div className="chat-title">
           <div className="chat-name">{conv.name}</div>
           <div className="chat-status">
             {peerTyping ? '正在输入…' : isGroup ? `${members ? members.memberCount : conv.memberCount || ''} 人` : '对话中'}
