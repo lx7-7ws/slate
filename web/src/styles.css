@@ -3346,3 +3346,9 @@ body {
 }
 
 /* 状态栏区域交给页面自己画：深色是黑底白字，浅色是白底黑字，跟着主题走 */
+
+/* 聊天页顶栏：也要避开状态栏，否则标题会被时间盖住 */
+.shell.mobile .chat-head {
+  height: calc(56px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}

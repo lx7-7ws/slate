@@ -13,16 +13,28 @@ function useKeyboardHeight() {
     const apply = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
-        const kb = Math.max(0, Math.round(window.innerHeight - vv.height))
-        document.documentElement.style.setProperty('--kb-h', (kb > 40 ? kb : 0) + 'px')
+        // 没在打字就一律当作没有键盘，避免输入栏卡在半空
+        const el = document.activeElement
+        const typing = el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')
+        let kb = typing ? Math.max(0, Math.round(window.innerHeight - vv.height)) : 0
+        kb = kb > 40 ? kb : 0
+        document.documentElement.style.setProperty('--kb-h', kb + 'px')
         window.dispatchEvent(new CustomEvent('slate:kb', { detail: kb }))
       })
     }
     apply()
     vv.addEventListener('resize', apply)
+    vv.addEventListener('scroll', apply)
+    window.addEventListener('resize', apply)
+    window.addEventListener('focusin', apply)
+    window.addEventListener('focusout', apply)
     return () => {
       cancelAnimationFrame(raf)
       vv.removeEventListener('resize', apply)
+      vv.removeEventListener('scroll', apply)
+      window.removeEventListener('resize', apply)
+      window.removeEventListener('focusin', apply)
+      window.removeEventListener('focusout', apply)
     }
   }, [])
 }
