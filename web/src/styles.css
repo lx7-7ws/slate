@@ -3345,14 +3345,4 @@ body {
   position: relative;
 }
 
-/* 状态栏固定成黑底（系统负责绘制），浅色主题也是黑的，时间电量用白字 */
-html[data-theme='light'] .shell.mobile .m-nav::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: env(safe-area-inset-top);
-  background: #000;
-  pointer-events: none;
-}
+/* 状态栏区域交给页面自己画：深色是黑底白字，浅色是白底黑字，跟着主题走 */
