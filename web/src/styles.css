@@ -4769,6 +4769,23 @@ html[data-theme='dark'] .room-field {
 }
 
 /* ── 画板：长按聊天页的＋进来，一张白纸 ── */
+/* 长按不该选字：整块画板、画布、以及那个＋，一律不许被选中、不许弹系统菜单 */
+.board-page,
+.board-sheet,
+.board-canvas,
+.board-canvas canvas,
+.chat-input .icon-btn {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.board-canvas canvas {
+  touch-action: none;
+}
+.chat-input .icon-btn {
+  touch-action: manipulation;
+}
 .board-page {
   position: fixed;
   inset: 0;

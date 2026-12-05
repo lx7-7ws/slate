@@ -62,6 +62,11 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
     boardTimer.current = window.setTimeout(() => {
       didLongPress.current = true
       if (navigator.vibrate) navigator.vibrate(12)
+      // iOS 会先把这半秒当成选字，把蓝选区连同手柄一起清掉，再浮画板
+      try {
+        const sel = document.getSelection()
+        if (sel) sel.removeAllRanges()
+      } catch (err) {}
       setBoardOpen(true)
     }, 420)
   }
