@@ -3345,7 +3345,7 @@ body {
   position: relative;
 }
 
-/* 浅色主题时状态栏文字是白的，给它一条黑底，时间电量才看得清 */
+/* 状态栏固定成黑底（系统负责绘制），浅色主题也是黑的，时间电量用白字 */
 html[data-theme='light'] .shell.mobile .m-nav::before {
   content: '';
   position: absolute;
