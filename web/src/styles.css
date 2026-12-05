@@ -3765,3 +3765,47 @@ html[data-theme='dark'] .name-input { background: #1c1c1e; color: #fff; }
   background: #0a84ff;
   color: #fff;
 }
+
+/* 免打扰开关 */
+.mute-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-top: 0.5px solid var(--line);
+}
+.mute-label { font-size: 14px; color: var(--text); }
+.switch {
+  width: 46px;
+  height: 27px;
+  border: 0;
+  border-radius: 14px;
+  background: #e5e5ea;
+  padding: 0;
+  position: relative;
+  transition: background 0.18s ease;
+}
+html[data-theme='dark'] .switch { background: #3a3a3c; }
+.switch.on { background: #34c759; }
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 23px;
+  height: 23px;
+  border-radius: 12px;
+  background: #fff;
+  transition: transform 0.18s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.switch.on .switch-knob { transform: translateX(19px); }
+
+/* 免打扰的会话：只留一个小点 */
+.unread-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c7c7cc;
+  flex: none;
+}
+html[data-theme='dark'] .unread-dot { background: #636366; }

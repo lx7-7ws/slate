@@ -185,6 +185,8 @@ export const api = {
   groupInfo: (id) => request(`/api/group/${id}`),
   groupRename: (id, name) =>
     request(`/api/group/${id}/name`, { method: 'POST', body: { name } }),
+  setMute: (id, muted) =>
+    request(`/api/chat/conversations/${id}/mute`, { method: 'POST', body: { muted } }),
   groupAvatar: (id, avatar) =>
     request(`/api/group/${id}/avatar`, { method: 'POST', body: { avatar } }),
   groupAddMembers: (id, userIds) =>

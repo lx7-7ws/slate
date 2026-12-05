@@ -958,7 +958,10 @@ export default function Home({ user, setUser, onLogout }) {
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
                     <span className="time">{shortTime(item.lastMessageAt)}</span>
                     {item.atMe && <span className="at-badge">@我</span>}
-                    {item.unread > 0 && <span className="unread-badge">{item.unread > 99 ? '99+' : item.unread}</span>}
+                    {item.unread > 0 && item.muted && !item.atMe && <span className="unread-dot" />}
+                    {item.unread > 0 && (!item.muted || item.atMe) && (
+                      <span className="unread-badge">{item.unread > 99 ? '99+' : item.unread}</span>
+                    )}
                   </div>
                 </div>
               ))}
@@ -1027,7 +1030,9 @@ export default function Home({ user, setUser, onLogout }) {
           (active ? (
             <>
               <ChatPanel
-                conv={active}
+                conv={
+                  conversations.find((c) => c.conversationId === active.conversationId) || active
+                }
                 highlightSeq={highlightSeq}
                 onOpenHit={openHit}
                 me={user}
@@ -1041,6 +1046,14 @@ export default function Home({ user, setUser, onLogout }) {
                 onRecall={recall}
                 onDelete={deleteMessage}
                 onToggleFlag={toggleFlag}
+                onMuteChange={(cid, muted) => {
+                  setTimeout(() => loadConversations().catch(() => {}), 200)
+                  setConversations((list) =>
+                    (list || []).map((c) =>
+                      c.conversationId === cid ? { ...c, muted } : c
+                    )
+                  )
+                }}
                 onBack={() => {
                   setActive(null)
                   loadConversations().catch(() => {})

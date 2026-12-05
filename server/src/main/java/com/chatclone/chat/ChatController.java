@@ -109,6 +109,17 @@ public class ChatController {
         return ApiResponse.ok(chatService.send(UserContext.require(), id, req));
     }
 
+    @lombok.Data
+    public static class MuteReq {
+        private Boolean muted;
+    }
+
+    @PostMapping("/conversations/{id}/mute")
+    public ApiResponse<Boolean> mute(@PathVariable("id") Long id, @RequestBody MuteReq req) {
+        return ApiResponse.ok(chatService.setMuted(UserContext.require(), id,
+                req != null && Boolean.TRUE.equals(req.getMuted())));
+    }
+
     @PostMapping("/conversations/{id}/read")
     public ApiResponse<Void> read(@PathVariable("id") Long id, @RequestBody(required = false) ReadReq req) {
         chatService.markRead(UserContext.require(), id, req == null ? null : req.getSeq());

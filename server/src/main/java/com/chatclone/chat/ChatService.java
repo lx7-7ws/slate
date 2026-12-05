@@ -281,8 +281,10 @@ public class ChatService {
         for (Long memberId : memberIdsOf(conversationId)) {
             if (!memberId.equals(userId)) {
                 wsHub.push(memberId, "message", vo);
-                if (!wsHub.isOnline(memberId)) {
-                    boolean mentioned = mentions != null && mentions.contains("," + memberId + ",");
+                boolean mentioned = mentions != null && mentions.contains("," + memberId + ",");
+                boolean muted = memberRepository.findByConversationIdAndUserId(conversationId, memberId)
+                        .map(m -> Boolean.TRUE.equals(m.getMuted())).orElse(false);
+                if (!wsHub.isOnline(memberId) && (!muted || mentioned)) {
                     pushService.notifyUser(memberId, senderName, mentioned ? "@你 " + preview : preview,
                             "/?chat=" + conversationId);
                 }
@@ -403,6 +405,15 @@ public class ChatService {
                 .toList();
     }
 
+    /** 开关免打扰 */
+    @Transactional
+    public boolean setMuted(Long userId, Long conversationId, boolean muted) {
+        ConversationMemberEntity m = requireMember(conversationId, userId);
+        m.setMuted(muted);
+        memberRepository.save(m);
+        return muted;
+    }
+
     private Long peerOf(Long conversationId, Long userId) {
         return memberRepository.findByConversationId(conversationId).stream()
                 .map(ConversationMemberEntity::getUserId)
@@ -452,6 +463,7 @@ public class ChatService {
                 last == null ? null : last.getCreatedAt(),
                 unread,
                 memberCount,
+                Boolean.TRUE.equals(member.getMuted()),
                 atMe);
     }
 

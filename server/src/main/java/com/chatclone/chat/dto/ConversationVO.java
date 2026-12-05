@@ -24,6 +24,8 @@ public class ConversationVO {
     private Long unread;
     /** 群里的人数；单聊为空 */
     private Integer memberCount;
+    /** 免打扰 */
+    private Boolean muted;
     /** 未读消息里有人 @ 我 */
     private Boolean atMe;
 }

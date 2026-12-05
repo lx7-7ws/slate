@@ -46,7 +46,7 @@ function hitLabel(value) {
   return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`
 }
 
-export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
+export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMuteChange, conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
@@ -729,6 +729,23 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
                   ))}
               </div>
             )}
+            <div className="mute-row">
+              <span className="mute-label">消息免打扰</span>
+              <button
+                className={`switch ${conv.muted ? 'on' : ''}`}
+                onClick={async () => {
+                  try {
+                    await api.setMute(conv.conversationId, !conv.muted)
+                    onMuteChange && onMuteChange(conv.conversationId, !conv.muted)
+                  } catch (err) {
+                    alert(err.message)
+                  }
+                }}
+              >
+                <span className="switch-knob" />
+              </button>
+            </div>
+
             <div className="member-ops">
               <button className="member-btn" onClick={() => setAddOpen((v) => !v)}>
                 {addOpen ? '收起' : '拉人进厅'}
