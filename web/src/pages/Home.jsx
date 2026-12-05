@@ -418,10 +418,10 @@ export default function Home({ user, setUser, onLogout }) {
 
   // 记录当前是哪种页面（列表 / 聊天 / 墙），底部那条系统留白跟着页面底色走
   useEffect(() => {
-    let page = 'list'
-    if (active) page = 'chat'
-    else if (tab === 'discover') page = 'wall'
-    else if (view.name === 'me' || view.name === 'friend') page = 'card'
+    // 只有「消息」和「人」的首页是灰底，其余一律纯白
+    const isList =
+      (!active && tab === 'chats') || (tab === 'contacts' && view.name === 'friends')
+    const page = isList ? 'list' : 'white'
     document.documentElement.dataset.page = page
   }, [active, view, tab])
 

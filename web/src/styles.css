@@ -1807,8 +1807,11 @@ html[data-theme='dark'] {
   --line: #2c2c2e;
 }
 
-/* 分组列表的灰底 */
+/* 只有「消息」「人」首页是分组灰底，其余页面纯白 */
 html[data-theme='light'] .shell.mobile {
+  background: #ffffff;
+}
+html[data-theme='light'][data-page='list'] .shell.mobile {
   background: #f2f2f7;
 }
 
@@ -3423,10 +3426,11 @@ body {
 
 /* 底部那条 iOS 不给画的留白：让页面自身的底色尽量延伸过去 */
 html[data-theme='light'] body {
+  background: #ffffff;
+}
+html[data-theme='light'][data-page='list'] body {
   background: #f2f2f7;
 }
-html[data-theme='light'][data-page='chat'] body,
-html[data-theme='light'][data-page='wall'] body,
-html[data-theme='light'][data-page='card'] body {
-  background: #ffffff;
+html[data-theme='dark'] body {
+  background: #000000;
 }
