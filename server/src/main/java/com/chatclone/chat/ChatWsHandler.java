@@ -54,6 +54,28 @@ public class ChatWsHandler extends TextWebSocketHandler {
             }
             return;
         }
+        // 语音通话信令：原样中转到对端，不落库
+        if ("call".equals(type)) {
+            Long userId = (Long) session.getAttributes().get(ATTR_USER);
+            long toUserId = node.path("toUserId").asLong(0);
+            String action = node.path("action").asText("");
+            if (userId == null || toUserId == 0 || toUserId == userId || action.isEmpty()) return;
+            java.util.Map<String, Object> data = new java.util.HashMap<>();
+            data.put("action", action);
+            data.put("fromUserId", userId);
+            data.put("conversationId", node.path("conversationId").asLong(0));
+            data.put("callId", node.path("callId").asText(""));
+            if (node.has("payload")) {
+                data.put("payload", objectMapper.convertValue(node.get("payload"), java.util.Map.class));
+            }
+            if (!wsHub.isOnline(toUserId)) {
+                data.put("action", "fail");
+                wsHub.push(userId, "call", data);
+                return;
+            }
+            wsHub.push(toUserId, "call", data);
+            return;
+        }
         if ("ping".equals(type)) {
             synchronized (session) {
                 session.sendMessage(new TextMessage("{\"event\":\"pong\"}"));

@@ -120,6 +120,13 @@ public class ChatController {
                 req != null && Boolean.TRUE.equals(req.getMuted())));
     }
 
+    @PostMapping("/conversations/{id}/call-log")
+    public ApiResponse<Void> callLog(@PathVariable("id") Long id, @RequestBody(required = false) java.util.Map<String, Object> body) {
+        int sec = body == null ? 0 : ((Number) body.getOrDefault("seconds", 0)).intValue();
+        chatService.logCall(UserContext.require(), id, sec);
+        return ApiResponse.ok();
+    }
+
     @DeleteMapping("/conversations/{id}/messages/all")
     public ApiResponse<Void> clear(@PathVariable("id") Long id) {
         chatService.clearMessages(UserContext.require(), id);

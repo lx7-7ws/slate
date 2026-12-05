@@ -3836,3 +3836,103 @@ html[data-theme='dark'] .unread-dot { background: #636366; }
 .menu-row.danger { color: #c94b42; }
 .chat-menu-sheet .menu-row + .menu-row { border-top: 0.5px solid var(--line); }
 .chat-menu-sheet .menu-row { height: 44px; padding: 0 4px; }
+
+/* ============ 语音通话 ============ */
+.call-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 24px 34px;
+}
+html[data-theme='dark'] .call-screen { background: #000; }
+
+.call-top {
+  font-size: 12px;
+  color: var(--text-3);
+  letter-spacing: 0.5px;
+}
+.call-who { margin-top: 88px; }
+.call-name {
+  margin-top: 18px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+.call-status {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.call-status.muted { color: #1c4f4b; }
+html[data-theme='dark'] .call-status.muted { color: #57b4a9; }
+
+.call-ops {
+  margin-top: auto;
+  display: flex;
+  gap: 64px;
+  align-items: flex-end;
+  padding-bottom: 12px;
+}
+.call-ops.three { gap: 44px; }
+.call-op {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.call-op-label { font-size: 11px; color: var(--text-3); }
+
+.call-btn {
+  width: 58px;
+  height: 58px;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.call-btn.gray { background: #f2f2f7; color: #3a3a3c; }
+html[data-theme='dark'] .call-btn.gray { background: #2c2c2e; color: #d1d1d6; }
+.call-btn.accent { background: #1c4f4b; color: #fff; }
+html[data-theme='dark'] .call-btn.accent { background: #57b4a9; color: #06201d; }
+.call-btn.red { background: #fdeceb; color: #c94b42; }
+html[data-theme='dark'] .call-btn.red { background: rgba(255, 69, 58, 0.16); color: #ff6961; }
+.call-btn.on { background: #1c4f4b; color: #fff; }
+
+/* 小窗化的胶囊 */
+.call-pill {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  border-radius: 22px;
+  background: #1c1c1e;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  max-width: 92vw;
+}
+.call-pill-name { font-size: 13px; }
+.call-pill-time { font-size: 12px; color: #9fd6ce; font-variant-numeric: tabular-nums; }
+.call-pill-muted { font-size: 11px; color: #8e8e93; }
+.call-pill-end {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #fdeceb;
+  color: #c94b42;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.call-pill-end svg { width: 18px; height: 18px; }

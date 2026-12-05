@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
+import CallScreen from '../components/CallScreen'
 import ProfileCard from '../components/ProfileCard'
 import ChatPanel from '../components/ChatPanel'
 import MobileNav from '../components/MobileNav'
@@ -84,6 +85,13 @@ export default function Home({ user, setUser, onLogout }) {
   const [conversations, setConversations] = useState(readConvCache)
   const [active, setActive] = useState(null)
   const [messages, setMessages] = useState([])
+  const [call, setCall] = useState(null)
+  const callRef = useRef(null)
+  const pcRef = useRef(null)
+  const streamRef = useRef(null)
+  const offerRef = useRef(null)
+  const candRef = useRef([])
+  const callIdRef = useRef('')
   const [msgLoading, setMsgLoading] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(() => readConvCache().length === 0)
@@ -334,6 +342,200 @@ export default function Home({ user, setUser, onLogout }) {
     timerRef.current = window.setTimeout(() => setToast(''), 2200)
   }
 
+  const convsRef = useRef([])
+  useEffect(() => {
+    convsRef.current = conversations
+  }, [conversations])
+  useEffect(() => {
+    callRef.current = call
+  }, [call])
+
+  function wsSend(obj) {
+    try {
+      if (wsRef.current && wsRef.current.readyState === 1) wsRef.current.send(JSON.stringify(obj))
+    } catch (e) {
+      /* 断开就算了 */
+    }
+  }
+
+  function stopCallMedia() {
+    if (pcRef.current) {
+      try { pcRef.current.close() } catch (e) { /* ignore */ }
+      pcRef.current = null
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
+    }
+    offerRef.current = null
+    candRef.current = []
+  }
+
+  function newPeer() {
+    const pc = new RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    })
+    pc.onicecandidate = (e) => {
+      const c = callRef.current
+      if (!e.candidate || !c) return
+      wsSend({
+        type: 'call',
+        action: 'ice',
+        toUserId: c.peer.id,
+        conversationId: c.convId,
+        callId: callIdRef.current,
+        payload: { candidate: e.candidate.toJSON() }
+      })
+    }
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
+        setCall((c) => (c && c.status === 'talking' ? { ...c, status: 'ended' } : c))
+      }
+    }
+    pcRef.current = pc
+    return pc
+  }
+
+  async function getMic() {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false
+    })
+    streamRef.current = stream
+    return stream
+  }
+
+  function flushCandidates() {
+    const pc = pcRef.current
+    if (!pc || !pc.remoteDescription) return
+    candRef.current.forEach((c) => pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {}))
+    candRef.current = []
+  }
+
+  async function startCall(conversation) {
+    if (!conversation || !conversation.peerId) return
+    if (callRef.current) return
+    callIdRef.current = `${Date.now()}${Math.random().toString(36).slice(2, 6)}`
+    setCall({
+      dir: 'out',
+      status: 'calling',
+      peer: { id: conversation.peerId, name: conversation.name, avatar: conversation.avatar },
+      convId: conversation.conversationId,
+      muted: false,
+      minimized: false,
+      startedAt: 0
+    })
+    try {
+      const stream = await getMic()
+      const pc = newPeer()
+      stream.getTracks().forEach((t) => pc.addTrack(t, stream))
+      const offer = await pc.createOffer()
+      await pc.setLocalDescription(offer)
+      wsSend({
+        type: 'call',
+        action: 'offer',
+        toUserId: conversation.peerId,
+        conversationId: conversation.conversationId,
+        callId: callIdRef.current,
+        payload: { sdp: offer.sdp }
+      })
+    } catch (err) {
+      notify('拿不到麦克风权限，检查一下系统设置')
+      stopCallMedia()
+      setCall(null)
+    }
+  }
+
+  async function acceptCall() {
+    const c = callRef.current
+    if (!c || !offerRef.current) return
+    try {
+      const stream = await getMic()
+      const pc = newPeer()
+      stream.getTracks().forEach((t) => pc.addTrack(t, stream))
+      await pc.setRemoteDescription({ type: 'offer', sdp: offerRef.current })
+      flushCandidates()
+      const answer = await pc.createAnswer()
+      await pc.setLocalDescription(answer)
+      wsSend({
+        type: 'call',
+        action: 'answer',
+        toUserId: c.peer.id,
+        conversationId: c.convId,
+        callId: callIdRef.current,
+        payload: { sdp: answer.sdp }
+      })
+      setCall({ ...c, status: 'talking', startedAt: Date.now() })
+    } catch (err) {
+      notify('接听失败，检查一下麦克风权限')
+      declineCall()
+    }
+  }
+
+  function finishCall(reason) {
+    const c = callRef.current
+    const seconds = c && c.status === 'talking' && c.startedAt
+      ? Math.max(0, Math.round((Date.now() - c.startedAt) / 1000))
+      : 0
+    stopCallMedia()
+    setCall(null)
+    // 只由发起方记一条通话记录，避免双方各记一次
+    if (c && c.convId && c.dir === 'out') {
+      api.callLog(c.convId, seconds).catch(() => {})
+      setTimeout(() => {
+        loadConversations().catch(() => {})
+        const cur = activeRef.current
+        if (cur && cur.conversationId === c.convId) {
+          api.messages(c.convId).then(setMessages).catch(() => {})
+        }
+      }, 400)
+    }
+    if (reason) notify(reason)
+  }
+
+  function declineCall() {
+    const c = callRef.current
+    if (c) {
+      wsSend({
+        type: 'call',
+        action: 'decline',
+        toUserId: c.peer.id,
+        conversationId: c.convId,
+        callId: callIdRef.current
+      })
+    }
+    finishCall()
+  }
+
+  function hangupCall() {
+    const c = callRef.current
+    if (c) {
+      wsSend({
+        type: 'call',
+        action: 'hangup',
+        toUserId: c.peer.id,
+        conversationId: c.convId,
+        callId: callIdRef.current
+      })
+    }
+    finishCall()
+  }
+
+  function toggleMute() {
+    const on = !(callRef.current && callRef.current.muted)
+    if (streamRef.current) {
+      streamRef.current.getAudioTracks().forEach((t) => { t.enabled = !on })
+    }
+    setCall((c) => (c ? { ...c, muted: on } : c))
+  }
+
+  function toggleMin() {
+    setCall((c) => (c ? { ...c, minimized: !c.minimized } : c))
+  }
+
   async function loadConversations() {
     try {
       const list = await api.conversations()
@@ -541,6 +743,68 @@ export default function Home({ user, setUser, onLogout }) {
             setPeerTyping(true)
             window.clearTimeout(typingTimer.current)
             typingTimer.current = window.setTimeout(() => setPeerTyping(false), 3000)
+          }
+          return
+        }
+        if (payload.event === 'call' && payload.data) {
+          const d = payload.data
+          if (d.action === 'offer') {
+            if (callRef.current && callRef.current.status === 'talking') {
+              wsSend({
+                type: 'call',
+                action: 'decline',
+                toUserId: d.fromUserId,
+                conversationId: d.conversationId,
+                callId: d.callId
+              })
+              return
+            }
+            offerRef.current = d.payload && d.payload.sdp
+            callIdRef.current = d.callId || ''
+            const peerConv = convsRef.current.find((x) => x.conversationId === d.conversationId)
+            setCall({
+              dir: 'in',
+              status: 'incoming',
+              peer: {
+                id: d.fromUserId,
+                name: peerConv ? peerConv.name : '有人',
+                avatar: peerConv ? peerConv.avatar : null
+              },
+              convId: d.conversationId,
+              muted: false,
+              minimized: false,
+              startedAt: 0
+            })
+            return
+          }
+          if (d.action === 'answer') {
+            const pc = pcRef.current
+            if (pc && d.payload && d.payload.sdp) {
+              pc.setRemoteDescription({ type: 'answer', sdp: d.payload.sdp })
+                .then(flushCandidates)
+                .catch(() => {})
+              setCall((c) => (c ? { ...c, status: 'talking', startedAt: Date.now() } : c))
+            }
+            return
+          }
+          if (d.action === 'ice') {
+            if (d.payload && d.payload.candidate) {
+              const pc = pcRef.current
+              if (pc && pc.remoteDescription) {
+                pc.addIceCandidate(new RTCIceCandidate(d.payload.candidate)).catch(() => {})
+              } else {
+                candRef.current.push(d.payload.candidate)
+              }
+            }
+            return
+          }
+          if (d.action === 'decline' || d.action === 'hangup') {
+            finishCall(d.action === 'decline' ? '对方拒接了' : null)
+            return
+          }
+          if (d.action === 'fail') {
+            finishCall('对方不在线')
+            return
           }
           return
         }
@@ -822,6 +1086,16 @@ export default function Home({ user, setUser, onLogout }) {
 
   return (
     <div className={`shell ${isMobile ? 'mobile' : ''}`}>
+      {call && (
+        <CallScreen
+          call={call}
+          onAccept={acceptCall}
+          onDecline={declineCall}
+          onHangup={hangupCall}
+          onToggleMute={toggleMute}
+          onToggleMin={toggleMin}
+        />
+      )}
       {addMenu && (
         <div className="confirm-mask" onClick={() => setAddMenu(false)}>
           <div className="member-sheet menu-sheet" onClick={(e) => e.stopPropagation()}>
@@ -1046,6 +1320,7 @@ export default function Home({ user, setUser, onLogout }) {
                 onRecall={recall}
                 onDelete={deleteMessage}
                 onToggleFlag={toggleFlag}
+                onStartCall={() => startCall(conversations.find((c) => c.conversationId === active.conversationId) || active)}
                 onConvRefresh={() => loadConversations().catch(() => {})}
                 onClearHistory={async () => {
                   try {

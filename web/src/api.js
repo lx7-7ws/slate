@@ -185,6 +185,8 @@ export const api = {
   groupInfo: (id) => request(`/api/group/${id}`),
   groupRename: (id, name) =>
     request(`/api/group/${id}/name`, { method: 'POST', body: { name } }),
+  callLog: (id, seconds) =>
+    request(`/api/chat/conversations/${id}/call-log`, { method: 'POST', body: { seconds } }),
   setPin: (id, pinned) =>
     request(`/api/chat/conversations/${id}/pin`, { method: 'POST', body: { muted: pinned } }),
   clearHistory: (id) =>

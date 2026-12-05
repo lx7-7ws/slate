@@ -46,7 +46,7 @@ function hitLabel(value) {
   return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`
 }
 
-export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMuteChange, onClearHistory, onConvRefresh, conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
+export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMuteChange, onClearHistory, onConvRefresh, onStartCall, conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
@@ -475,6 +475,13 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
             message.msgType === 4
               ? Math.max(1, Math.min(60, Number(String(message.content || '').split('|')[1]) || 1))
               : 0
+          if (message.msgType === 5) {
+            return (
+              <div key={message.id ?? `${message.seq}`} className="msg-recall">
+                {mine ? '你' : conv.name} · {message.content}
+              </div>
+            )
+          }
           if (message.msgType === 3) {
             return (
               <div key={message.id ?? `${message.seq}`} className="msg-recall">
@@ -610,11 +617,15 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
               className="menu-row"
               onClick={() => {
                 setChatMenu(false)
-                alert('通话还在做，先把入口留好')
+                if (isGroup) {
+                  alert('群里的通话先不做')
+                  return
+                }
+                onStartCall && onStartCall()
               }}
             >
               语音通话
-              <span className="menu-note">开发中</span>
+              {isGroup && <span className="menu-note">仅单聊</span>}
             </button>
             <button
               className="menu-row"

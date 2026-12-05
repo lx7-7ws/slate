@@ -406,6 +406,37 @@ public class ChatService {
                 .toList();
     }
 
+    /** 一通电话结束后记一条通话记录（显示成灰字，只记在发起方这边一次） */
+    @Transactional
+    public void logCall(Long userId, Long conversationId, int seconds) {
+        requireMember(conversationId, userId);
+        ConversationEntity conv = conversationRepository.lockById(conversationId)
+                .orElseThrow(() -> new BizException(ErrorCode.NOT_FOUND, "会话不存在"));
+        long seq = conv.getLastSeq() + 1;
+        conv.setLastSeq(seq);
+        conv.setUpdatedAt(LocalDateTime.now());
+        conversationRepository.save(conv);
+        String text = seconds > 0
+                ? "通话时长 " + String.format("%02d:%02d", seconds / 60, seconds % 60)
+                : "已取消";
+        messageRepository.save(MessageEntity.builder()
+                .id(IdGen.next())
+                .conversationId(conversationId)
+                .senderId(userId)
+                .msgType(5)
+                .content(text)
+                .seq(seq)
+                .status(1)
+                .createdAt(LocalDateTime.now())
+                .build());
+        memberRepository.findByConversationIdAndUserId(conversationId, userId).ifPresent(m -> {
+            if (m.getLastReadSeq() < seq) {
+                m.setLastReadSeq(seq);
+                memberRepository.save(m);
+            }
+        });
+    }
+
     /** 开关置顶 */
     @Transactional
     public boolean setPinned(Long userId, Long conversationId, boolean pinned) {
