@@ -3501,3 +3501,45 @@ html[data-theme='dark'] .confirm-cancel { background: #2c2c2e; color: #fff; }
   overscroll-behavior-y: contain;
   touch-action: pan-y;
 }
+
+/* 删除确认：改成居中的小弹窗（左右两个按钮） */
+.confirm-mask {
+  align-items: center;
+  padding: 24px;
+}
+.confirm-sheet {
+  width: auto;
+  min-width: 240px;
+  max-width: 300px;
+  border-radius: 16px;
+  padding: 20px 18px 14px;
+}
+.confirm-sheet .confirm-ops {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.confirm-del,
+.confirm-cancel {
+  flex: 1;
+  margin-top: 0;
+  height: 42px;
+  border-radius: 10px;
+}
+
+/* 删除确认：再收小一点，更精巧 */
+.confirm-sheet {
+  min-width: 200px;
+  max-width: 248px;
+  border-radius: 14px;
+  padding: 16px 14px 12px;
+}
+.confirm-sheet .confirm-title { font-size: 13.5px; }
+.confirm-sheet .confirm-note { font-size: 11px; margin-top: 3px; }
+.confirm-sheet .confirm-ops { gap: 8px; margin-top: 12px; }
+.confirm-sheet .confirm-del,
+.confirm-sheet .confirm-cancel {
+  height: 34px;
+  border-radius: 9px;
+  font-size: 13px;
+}

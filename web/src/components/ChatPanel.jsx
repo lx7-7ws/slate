@@ -509,10 +509,12 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
           <div className="confirm-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="confirm-title">删除这条消息？</div>
             <div className="confirm-note">删掉就找不回来了</div>
-            <button className="confirm-del" onClick={() => { onDelete && onDelete(confirmMsg); setConfirmMsg(null) }}>
-              删除
-            </button>
-            <button className="confirm-cancel" onClick={() => setConfirmMsg(null)}>取消</button>
+            <div className="confirm-ops">
+              <button className="confirm-cancel" onClick={() => setConfirmMsg(null)}>取消</button>
+              <button className="confirm-del" onClick={() => { onDelete && onDelete(confirmMsg); setConfirmMsg(null) }}>
+                删除
+              </button>
+            </div>
           </div>
         </div>
       )}
