@@ -1,5 +1,8 @@
 package com.chatclone.chat;
 
+import com.chatclone.push.PushService;
+import com.chatclone.user.UserEntity;
+import com.chatclone.user.UserRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +27,8 @@ public class ChatWsHandler extends TextWebSocketHandler {
     private final WsHub wsHub;
     private final ObjectMapper objectMapper;
     private final ConversationMemberRepository memberRepository;
+    private final PushService pushService;
+    private final UserRepository userRepository;
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
@@ -69,6 +74,15 @@ public class ChatWsHandler extends TextWebSocketHandler {
                 data.put("payload", objectMapper.convertValue(node.get("payload"), java.util.Map.class));
             }
             if (!wsHub.isOnline(toUserId)) {
+                // 对方 App 没开着：发一条系统推送，锁屏也能看到、也会响铃
+                if ("offer".equals(action)) {
+                    String name = userRepository.findById(userId)
+                            .map(u -> u.getNickname() == null || u.getNickname().isBlank()
+                                    ? u.getUsername() : u.getNickname())
+                            .orElse("有人");
+                    pushService.notifyUser(toUserId, "来电 · " + name, "点开 Slate 接听",
+                            "/?chat=" + node.path("conversationId").asLong(0), true);
+                }
                 data.put("action", "fail");
                 wsHub.push(userId, "call", data);
                 return;

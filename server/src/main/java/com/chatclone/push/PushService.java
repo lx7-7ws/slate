@@ -153,19 +153,30 @@ public class PushService {
     }
 
     /** 某个用户所有设备上弹一条通知；失效的订阅顺手清掉 */
-    @Async
     public void notifyUser(Long userId, String title, String body, String url) {
+        notifyUser(userId, title, body, url, false);
+    }
+
+    /**
+     * urgent=true 用于来电：免打扰时段也照弹，否则对方以为自己手机坏了。
+     */
+    @Async
+    public void notifyUser(Long userId, String title, String body, String url, boolean urgent) {
         if (sender == null) {
             return;
         }
-        if (settingsService.inQuietHours(userId)) {
+        if (!urgent && settingsService.inQuietHours(userId)) {
             return; // 免打扰时段：消息照收，不弹
         }
         List<PushSubscriptionEntity> subs = repository.findByUserId(userId);
         for (PushSubscriptionEntity sub : subs) {
             try {
-                String payload = objectMapper.writeValueAsString(
-                        java.util.Map.of("title", title, "body", body, "url", url));
+                java.util.Map<String, Object> data = new java.util.LinkedHashMap<>();
+                data.put("title", title);
+                data.put("body", body);
+                data.put("url", url);
+                data.put("kind", urgent ? "call" : "message");
+                String payload = objectMapper.writeValueAsString(data);
                 Subscription subscription = new Subscription(sub.getEndpoint(), new Subscription.Keys(sub.getP256dh(), sub.getAuth()));
                 sender.send(new Notification(subscription, payload));
             } catch (Exception e) {

@@ -46,14 +46,17 @@ self.addEventListener('push', (event) => {
   }
   const title = data.title || 'Slate'
   const body = data.body || ''
+  const isCall = data.kind === 'call'
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
-      tag: data.url || 'slate-message',
+      // 来电单独一个 tag：不被消息通知顶掉，响完还留在屏幕上
+      tag: isCall ? 'slate-call' : data.url || 'slate-message',
       renotify: true,
-      data: { url: data.url || '/' },
+      requireInteraction: isCall,
+      data: { url: data.url || '/', kind: data.kind || 'message' },
     })
   )
 })

@@ -7,7 +7,6 @@ import ChatPanel from '../components/ChatPanel'
 import MobileNav from '../components/MobileNav'
 import MomentsPage from './MomentsPage'
 import MyCode from '../components/MyCode'
-import PermGate from '../components/PermGate'
 import { api, getToken, enablePush, disablePush, exportMine, saveJson } from '../api'
 
 const REQ_STATUS = { 0: '待处理', 1: '已通过', 2: '已拒绝' }
@@ -101,15 +100,9 @@ export default function Home({ user, setUser, onLogout }) {
   const [loading, setLoading] = useState(() => readConvCache().length === 0)
   const [toast, setToast] = useState('')
 
-  // 首次进入的一次性权限说明
-  const [showPerms, setShowPerms] = useState(false)
-
-  useEffect(() => {
-    if (!isMobile) return
-    if (localStorage.getItem('slate.perm.done') === '1') return
-    const t = window.setTimeout(() => setShowPerms(true), 600)
-    return () => window.clearTimeout(t)
-  }, [isMobile])
+  // 麦克风 / 通知都不在启动时打扰，全部放到设置里由用户自己开
+  const [micOn, setMicOn] = useState(() => localStorage.getItem('slate.mic') === '1')
+  const [pushOn, setPushOn] = useState(false)
 
   // 个人设置：已读回执 / 谁能搜到我 / 免打扰 / 字号
   const [prefs, setPrefs] = useState({
@@ -273,6 +266,44 @@ export default function Home({ user, setUser, onLogout }) {
     search(name)
   }, [user])
 
+  // 每次打开设置，按系统真实状态显示，不猜
+  useEffect(() => {
+    if (!settingsOpen) return
+    let alive = true
+    ;(async () => {
+      try {
+        if (!('Notification' in window) || !('serviceWorker' in navigator)) return
+        const reg = await navigator.serviceWorker.ready
+        const sub = await reg.pushManager.getSubscription()
+        if (alive) setPushOn(Notification.permission === 'granted' && !!sub)
+      } catch (e) {
+        if (alive) setPushOn(false)
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [settingsOpen])
+
+  /** 点一下才要麦克风，拿到后记住，之后不再问 */
+  async function askMic() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setToast('这个浏览器不支持录音')
+        setTimeout(() => setToast(''), 2200)
+        return
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      stream.getTracks().forEach((t) => t.stop())
+      localStorage.setItem('slate.mic', '1')
+      setMicOn(true)
+      setToast('麦克风已允许')
+    } catch (e) {
+      setToast('没拿到麦克风，去手机「设置」里给 Slate 打开')
+    }
+    setTimeout(() => setToast(''), 2400)
+  }
+
   async function togglePush() {
     try {
       const supported =
@@ -286,9 +317,11 @@ export default function Home({ user, setUser, onLogout }) {
       const sub = await reg.pushManager.getSubscription()
       if (sub && Notification.permission === 'granted') {
         await disablePush()
+        setPushOn(false)
         setToast('通知已关闭')
       } else {
         await enablePush()
+        setPushOn(true)
         setToast('通知已开启，锁屏也能收到')
       }
     } catch (err) {
@@ -1693,18 +1726,6 @@ export default function Home({ user, setUser, onLogout }) {
         {tab === 'discover' && <MomentsPage me={user} composerOpen={composerOpen} />}
       </main>
 
-      {showPerms && (
-        <PermGate
-          onDone={(failed) => {
-            localStorage.setItem('slate.perm.done', '1')
-            setShowPerms(false)
-            if (failed && failed.length) {
-              notify(failed.join('和') + '没给到，不影响用。想开的话去手机「设置」里给 Slate 打开就行')
-            }
-          }}
-        />
-      )}
-
       {settingsOpen && (
         <div className="modal-mask" onClick={() => setSettingsOpen(false)}>
           <div className="modal settings-sheet" onClick={(e) => e.stopPropagation()}>
@@ -1718,6 +1739,10 @@ export default function Home({ user, setUser, onLogout }) {
               <span>外观</span>
               <span className="set-val">{theme === 'light' ? '浅色' : '深色'}</span>
             </button>
+            <button className="set-row" onClick={askMic}>
+              <span>麦克风</span>
+              <span className="set-val">{micOn ? '已允许' : '未开启 · 点击允许'}</span>
+            </button>
             <button
               className="set-row"
               onClick={() => {
@@ -1726,7 +1751,7 @@ export default function Home({ user, setUser, onLogout }) {
               }}
             >
               <span>消息通知</span>
-              <span className="set-val">开 / 关</span>
+              <span className="set-val">{pushOn ? '已开启' : '未开启 · 点击开启'}</span>
             </button>
             <button
               className="set-row"
