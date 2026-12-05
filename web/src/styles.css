@@ -1799,11 +1799,11 @@ html[data-theme='dark'] .shell.mobile .moment-card {
 
 /* ================= 浓苹果味（iOS 系统级） ================= */
 html[data-theme='light'] {
-  --accent: #007aff;
+  --accent: #1c4f4b;
 }
 
 html[data-theme='dark'] {
-  --accent: #0a84ff;
+  --accent: #57b4a9;
   --line: #2c2c2e;
 }
 
@@ -3660,9 +3660,11 @@ html[data-theme='dark'] .member-btn.danger { background: rgba(255, 69, 58, 0.16)
 .member-row + .member-row { border-top: 0.5px solid var(--line); }
 
 /* ========== 群里 @ ========== */
-.at-name { color: #0a84ff; font-weight: 600; }
+.at-name { color: #1c4f4b; font-weight: 600; }
+/* 在我的黑色气泡里，墨青太深，换成同色系的浅青 */
+.bubble.mine .at-name { color: #9fd6ce; }
 @media (prefers-color-scheme: dark) { }
-html[data-theme='dark'] .at-name { color: #6cb2ff; }
+html[data-theme='dark'] .at-name { color: #6cc3b8; }
 
 .at-badge {
   font-size: 10px;
@@ -3720,13 +3722,13 @@ html[data-theme='dark'] .at-item { background: #1c1c1e; color: #fff; }
   width: 18px;
   height: 18px;
   border-radius: 9px;
-  background: #0a84ff;
+  background: #1c4f4b;
   color: #fff;
   font-size: 10px;
   line-height: 18px;
   text-align: center;
 }
-html[data-theme='dark'] .member-avatar-edit { background: #0a84ff; color: #fff; }
+html[data-theme='dark'] .member-avatar-edit { background: #57b4a9; color: #06201d; }
 
 .member-head-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .member-title {
@@ -3742,8 +3744,9 @@ html[data-theme='dark'] .member-avatar-edit { background: #0a84ff; color: #fff; 
   background: none;
   padding: 0 2px;
   font-size: 12px;
-  color: #0a84ff;
+  color: #1c4f4b;
 }
+html[data-theme='dark'] .name-pen { color: #6cc3b8; }
 .name-edit { display: flex; align-items: center; gap: 8px; }
 .name-input {
   flex: 1;
@@ -3762,9 +3765,10 @@ html[data-theme='dark'] .name-input { background: #1c1c1e; color: #fff; }
   border-radius: 8px;
   padding: 5px 10px;
   font-size: 13px;
-  background: #0a84ff;
+  background: #1c4f4b;
   color: #fff;
 }
+html[data-theme='dark'] .name-save { background: #57b4a9; color: #06201d; }
 
 /* 免打扰开关 */
 .mute-row {
