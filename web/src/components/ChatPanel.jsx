@@ -93,6 +93,11 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
   const [recTip, setRecTip] = useState('')
   const [playingId, setPlayingId] = useState(null)
   const [confirmMsg, setConfirmMsg] = useState(null)
+  const [quote, setQuote] = useState(null)
+  const [quoteSheet, setQuoteSheet] = useState(null)
+  const [newCount, setNewCount] = useState(0)
+  const prevLenRef = useRef(null)
+  const pressRef = useRef({ timer: 0, x: 0, y: 0 })
   const [members, setMembers] = useState(null)
   const [nameEditing, setNameEditing] = useState(false)
   const [nameDraft, setNameDraft] = useState('')
@@ -164,8 +169,17 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
 
   useEffect(() => {
     const el = bodyRef.current
+    const prev = prevLenRef.current
+    prevLenRef.current = messages.length
     if (loadingOlderRef.current) return
-    if (el && atBottomRef.current) el.scrollTop = el.scrollHeight
+    if (!el) return
+    // 往上翻着看历史的时候，新消息只记个数，不把人拽回底部
+    const added = prev === null ? 0 : messages.length - prev
+    if (!atBottomRef.current && added > 0) setNewCount((n) => n + added)
+    if (atBottomRef.current) {
+      setNewCount(0)
+      el.scrollTop = el.scrollHeight
+    }
   }, [messages.length])
 
   // 从搜索跳进来时，滚到那条消息，并短暂描个边
@@ -255,6 +269,7 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
     const el = bodyRef.current
     if (!el) return
     atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
+    if (atBottomRef.current) setNewCount(0)
     // 滑到最上面就自动加载更早的消息（不用点按钮）
     if (el.scrollTop < 70 && hasMore && !loadingMore && onLoadMore) {
       setLoadingMore(true)
@@ -417,13 +432,52 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
     return false
   }
 
+  // 长按一条消息：引用它 / 复制它。双击留给折角，两者不打架。
+  function msgDown(e, message, mine) {
+    if (!message || message.msgType === 3) return
+    pressRef.current.x = e.clientX
+    pressRef.current.y = e.clientY
+    if (pressRef.current.timer) window.clearTimeout(pressRef.current.timer)
+    pressRef.current.timer = window.setTimeout(() => {
+      pressRef.current.timer = 0
+      try {
+        const sel = document.getSelection()
+        if (sel) sel.removeAllRanges()
+      } catch (err) {}
+      if (navigator.vibrate) navigator.vibrate(12)
+      setQuoteSheet({ ...message, __mine: !!mine })
+    }, 460)
+  }
+  function msgMove(e) {
+    if (!pressRef.current.timer) return
+    if (Math.abs(e.clientX - pressRef.current.x) > 10 ||
+        Math.abs(e.clientY - pressRef.current.y) > 10) msgUp()
+  }
+  function msgUp() {
+    if (pressRef.current.timer) {
+      window.clearTimeout(pressRef.current.timer)
+      pressRef.current.timer = 0
+    }
+  }
+
+  function quoteTextOf(m) {
+    if (!m) return ''
+    if (m.msgType === 2) return '[图片]'
+    if (m.msgType === 4) return '[语音]'
+    const t = String(m.content || '').replace(/\s+/g, ' ').trim()
+    return t.length > 40 ? t.slice(0, 40) + '…' : t
+  }
+
   async function submit() {
     const text = input.trim()
     if (!text || sending) return
     setSending(true)
     try {
-      const ok = await onSend(text)
-      if (ok !== false) setInput('')
+      const ok = await onSend(text, quote && quote.id)
+      if (ok !== false) {
+        setInput('')
+        setQuote(null)
+      }
     } finally {
       setSending(false)
     }
@@ -527,6 +581,12 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
               key={message.id ?? `${message.seq}`}
               data-seq={message.seq}
               className={`msg-row ${mine ? 'mine' : ''} ${highlightSeq === message.seq ? 'highlight' : ''}`}
+              onPointerDown={(e) => msgDown(e, message, mine)}
+              onPointerMove={msgMove}
+              onPointerUp={msgUp}
+              onPointerCancel={msgUp}
+              onPointerLeave={msgUp}
+              onContextMenu={(e) => e.preventDefault()}
             >
               {!mine && (
                 <Avatar
@@ -550,6 +610,12 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
                       }
                     }}
                   >
+                    {message.quoteText ? (
+                      <div className="bubble-quote">
+                        <span className="bq-from">{message.quoteFrom || '有人'}</span>
+                        <span className="bq-text">{message.quoteText}</span>
+                      </div>
+                    ) : null}
                     {message.msgType === 4 ? (
                       <button className="voice-play" onClick={() => togglePlay(message)}>
                         <span className="voice-icon">{playingId === message.id ? '❚❚' : '▶'}</span>
@@ -584,6 +650,12 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
                       }
                     }}
                   >
+                    {message.quoteText ? (
+                      <div className="bubble-quote">
+                        <span className="bq-from">{message.quoteFrom || '有人'}</span>
+                        <span className="bq-text">{message.quoteText}</span>
+                      </div>
+                    ) : null}
                     {message.msgType === 4 ? (
                       <button className="voice-play" onClick={() => togglePlay(message)}>
                         <span className="voice-icon">{playingId === message.id ? '❚❚' : '▶'}</span>
@@ -879,6 +951,50 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
         </div>
       )}
 
+      {quoteSheet && (
+        <div className="confirm-mask" onClick={() => setQuoteSheet(null)}>
+          <div className="member-sheet menu-sheet chat-menu-sheet" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="menu-row"
+              onClick={() => {
+                const m = quoteSheet
+                setQuote({
+                  id: m.id,
+                  from: m.__mine ? '你' : m.senderName || conv.name,
+                  content: m.content,
+                  msgType: m.msgType
+                })
+                setQuoteSheet(null)
+              }}
+            >
+              引用
+            </button>
+            {quoteSheet.msgType !== 2 && quoteSheet.msgType !== 4 && (
+              <button
+                className="menu-row"
+                onClick={async () => {
+                  const m = quoteSheet
+                  setQuoteSheet(null)
+                  try {
+                    await navigator.clipboard.writeText(String(m.content || ''))
+                    setRecTip('已复制')
+                    window.setTimeout(() => setRecTip(''), 1400)
+                  } catch (err) {
+                    setRecTip('复制不了，手动选一下吧')
+                    window.setTimeout(() => setRecTip(''), 1600)
+                  }
+                }}
+              >
+                复制
+              </button>
+            )}
+            <button className="menu-row" onClick={() => setQuoteSheet(null)}>
+              取消
+            </button>
+          </div>
+        </div>
+      )}
+
       {confirmMsg && (
         <div className="confirm-mask" onClick={() => setConfirmMsg(null)}>
           <div className="confirm-sheet" onClick={(e) => e.stopPropagation()}>
@@ -910,6 +1026,30 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete, onMute
           ))}
           <button className="at-item close" onClick={() => setAtPicker(false)}>
             取消
+          </button>
+        </div>
+      )}
+
+      {newCount > 0 && (
+        <button
+          className="new-msg-pill"
+          onClick={() => {
+            const el = bodyRef.current
+            if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+            atBottomRef.current = true
+            setNewCount(0)
+          }}
+        >
+          {newCount} 条新消息 ↓
+        </button>
+      )}
+
+      {quote && (
+        <div className="quote-bar">
+          <span className="quote-bar-from">{quote.from || '引用'}</span>
+          <span className="quote-bar-text">{quoteTextOf(quote)}</span>
+          <button className="quote-bar-x" onClick={() => setQuote(null)} aria-label="取消引用">
+            ×
           </button>
         </div>
       )}

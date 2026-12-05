@@ -23,4 +23,10 @@ public class MessageVO {
     /** 发送者昵称：群里要显示"谁说的" */
     private String senderName;
     private String senderAvatar;
+    /** 引用的哪条消息 */
+    private Long quoteId;
+    /** 被引用那条的文字快照 */
+    private String quoteText;
+    /** 被引用那条是谁说的 */
+    private String quoteFrom;
 }

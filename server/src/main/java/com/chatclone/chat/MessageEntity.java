@@ -43,6 +43,18 @@ public class MessageEntity {
     @Column(name = "mentions", length = 500)
     private String mentions;
 
+    /** 引用了哪条消息 */
+    @Column(name = "quote_id")
+    private Long quoteId;
+
+    /** 被引用那条当时的文字快照，太长截断 */
+    @Column(name = "quote_text", length = 200)
+    private String quoteText;
+
+    /** 被引用那条是谁说的（昵称快照） */
+    @Column(name = "quote_from", length = 64)
+    private String quoteFrom;
+
     @Column(name = "seq", nullable = false)
     private Long seq;
 

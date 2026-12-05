@@ -263,6 +263,19 @@ public class ChatService {
                 .build();
         String mentions = resolveMentions(conversationId, message.getContent());
         message.setMentions(mentions);
+        // 引用回复：把被引用那条的文字和说的人记成快照，对方撤回后也还看得出引的是什么
+        if (req.getQuoteId() != null) {
+            MessageEntity quoted = messageRepository.findById(req.getQuoteId())
+                    .filter(m -> m.getConversationId().equals(conversationId))
+                    .orElse(null);
+            if (quoted != null) {
+                message.setQuoteId(quoted.getId());
+                message.setQuoteText(quoteSnapshot(quoted));
+                message.setQuoteFrom(userRepository.findById(quoted.getSenderId())
+                        .map(u -> u.getNickname() == null ? u.getUsername() : u.getNickname())
+                        .orElse("有人"));
+            }
+        }
         messageRepository.save(message);
 
         // 自己发的消息默认已读，避免给自己计未读
@@ -308,6 +321,19 @@ public class ChatService {
         StringBuilder sb = new StringBuilder(",");
         for (Long id : ids) sb.append(id).append(",");
         return sb.toString();
+    }
+
+    /** 引用时显示的一行：图片/语音用占位，文字截 40 字 */
+    private static String quoteSnapshot(MessageEntity m) {
+        int type = m.getMsgType() == null ? 1 : m.getMsgType();
+        if (type == 2) return "[图片]";
+        if (type == 4) return "[语音]";
+        if (type == 3) return "[已撤回]";
+        String text = m.getContent() == null ? "" : m.getContent().trim();
+        if (text.startsWith("/files/")) return "[图片]";
+        text = text.replaceAll("\\s+", " ");
+        if (text.length() > 40) text = text.substring(0, 40) + "…";
+        return text;
     }
 
     private static String previewOf(String content) {
@@ -610,6 +636,6 @@ public class ChatService {
     private MessageVO toMessageVO(MessageEntity m) {
         return new MessageVO(m.getId(), m.getConversationId(), m.getSenderId(), m.getMsgType(),
                 m.getStatus() != null && m.getStatus() == 2 ? null : m.getContent(), m.getSeq(), m.getCreatedAt(), false,
-                null, null);
+                null, null, m.getQuoteId(), m.getQuoteText(), m.getQuoteFrom());
     }
 }

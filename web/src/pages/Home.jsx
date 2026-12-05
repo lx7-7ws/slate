@@ -1034,10 +1034,14 @@ export default function Home({ user, setUser, onLogout }) {
     }
   }
 
-  async function send(text) {
+  async function send(text, quoteId) {
     if (!active) return
     try {
-      const message = await api.sendMessage(active.conversationId, { msgType: 1, content: text })
+      const message = await api.sendMessage(active.conversationId, {
+        msgType: 1,
+        content: text,
+        quoteId: quoteId || null
+      })
       setMessages((prev) => [...prev, message])
       loadConversations()
       return true

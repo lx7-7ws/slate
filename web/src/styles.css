@@ -5155,3 +5155,83 @@ html[data-theme='dark'] .pull-search input {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* 引用回复：气泡上方一小块灰角 */
+.msg-row { -webkit-touch-callout: none; }
+.bubble-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: -1px 0 6px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.05);
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: normal;
+  cursor: default;
+}
+.bubble-quote .bq-from { color: var(--text-3); font-size: 11.5px; }
+.bubble-quote .bq-text {
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bubble.mine .bubble-quote { background: rgba(255, 255, 255, 0.14); }
+.bubble.mine .bubble-quote .bq-from { color: rgba(255, 255, 255, 0.62); }
+.bubble.mine .bubble-quote .bq-text { color: rgba(255, 255, 255, 0.9); }
+
+/* 输入框上方的"正在引用"条 */
+.quote-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.quote-bar-from { flex: none; color: var(--text-2); }
+.quote-bar-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quote-bar-x {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* 往上翻着看历史时的"新消息"提示 */
+.new-msg-pill {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 88px;
+  z-index: 30;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12.5px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+/* 引用的是图片/语音：气泡本身没有底色，引用块自己站成一小条 */
+.bubble.media .bubble-quote {
+  margin: 0 0 6px;
+  background: rgba(0, 0, 0, 0.06);
+}
+.bubble.media .bubble-quote .bq-from { color: var(--text-3); }
+.bubble.media .bubble-quote .bq-text { color: var(--text-2); }

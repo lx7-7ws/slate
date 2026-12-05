@@ -16,6 +16,9 @@ public class SendMessageReq {
     @NotBlank(message = "消息内容不能为空")
     private String content;
 
+    /** 引用回复：被引用那条消息的 id */
+    private Long quoteId;
+
     /** 客户端生成的幂等键，重复提交时返回同一条消息 */
     private String clientId;
 }
