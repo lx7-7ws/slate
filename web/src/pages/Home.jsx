@@ -1074,8 +1074,8 @@ export default function Home({ user, setUser, onLogout }) {
       return
     }
     const t0 = performance.now()
-    const dur = over ? 340 : 300
-    const c1 = over ? 1.08 : 1
+    const dur = over ? 420 : 340
+    const c1 = over ? 0.9 : 1
     const step = (now) => {
       const p = Math.min(1, (now - t0) / dur)
       const e = over
@@ -1091,11 +1091,11 @@ export default function Home({ user, setUser, onLogout }) {
     animRef.current = requestAnimationFrame(step)
   }
 
-  // 前 70px 几乎 1:1 跟手，再往下越来越沉，最多到 104（松手后落回 96）
+  // 一开始就有分量：手指走 1，栏只走 0.72；越往下越沉，最多到 104（松手后落回 96）
   const DRAG = (d) => {
     if (d <= 0) return 0
-    if (d <= 70) return d
-    return Math.min(104, 70 + 34 * (1 - Math.exp(-(d - 70) / 40)))
+    if (d <= 30) return d * 0.72
+    return Math.min(104, 21.6 + 82 * (1 - Math.exp(-(d - 30) / 72)))
   }
 
   useEffect(() => {
@@ -1120,7 +1120,7 @@ export default function Home({ user, setUser, onLogout }) {
       if (pullRef.current.open) {
         if (e.cancelable) e.preventDefault()
         const up = -dy
-        const v = 96 - up
+        const v = 96 - up * 0.8
         apply(Math.max(0, Math.min(104, v)))
         return
       }
