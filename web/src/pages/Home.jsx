@@ -7,6 +7,7 @@ import ChatPanel from '../components/ChatPanel'
 import MobileNav from '../components/MobileNav'
 import MomentsPage from './MomentsPage'
 import MyCode from '../components/MyCode'
+import Playground from '../components/Playground'
 import { api, getToken, enablePush, disablePush, exportMine, saveJson } from '../api'
 
 const REQ_STATUS = { 0: '待处理', 1: '已通过', 2: '已拒绝' }
@@ -101,6 +102,7 @@ export default function Home({ user, setUser, onLogout }) {
   const [toast, setToast] = useState('')
 
   // 麦克风 / 通知都不在启动时打扰，全部放到设置里由用户自己开
+  const [playOpen, setPlayOpen] = useState(false)
   const [micOn, setMicOn] = useState(() => localStorage.getItem('slate.mic') === '1')
   const [pushOn, setPushOn] = useState(false)
 
@@ -1318,7 +1320,15 @@ export default function Home({ user, setUser, onLogout }) {
 
         {isMobile && (
           <div className="m-large">
-            {tab === 'chats' ? 'Slate' : tab === 'contacts' ? '人' : '墙'}
+            <span>{tab === 'chats' ? 'Slate' : tab === 'contacts' ? '人' : '墙'}</span>
+            {tab === 'chats' && (
+              <button className="play-btn" onClick={() => setPlayOpen(true)} aria-label="玩法">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                  <circle cx="12" cy="8.6" r="4.4" />
+                  <path d="M9.8 11.9 L8.2 20.2 L15.8 20.2 L14.2 11.9 Z" />
+                </svg>
+              </button>
+            )}
           </div>
         )}
 
@@ -1755,6 +1765,16 @@ export default function Home({ user, setUser, onLogout }) {
 
         {tab === 'discover' && <MomentsPage me={user} composerOpen={composerOpen} />}
       </main>
+
+      {playOpen && (
+        <Playground
+          onClose={() => setPlayOpen(false)}
+          onNotice={(msg) => {
+            setToast(msg)
+            setTimeout(() => setToast(''), 2000)
+          }}
+        />
+      )}
 
       {settingsOpen && (
         <div className="modal-mask" onClick={() => setSettingsOpen(false)}>

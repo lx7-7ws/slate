@@ -3978,3 +3978,144 @@ html[data-theme='dark'] .call-btn.red { background: rgba(255, 69, 58, 0.16); col
   justify-content: center;
 }
 .call-pill-end svg { width: 18px; height: 18px; }
+
+
+/* ========== 玩法页（钥匙孔入口） ========== */
+.m-large {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.play-btn {
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+}
+
+.play-btn:active {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+html[data-theme='dark'] .play-btn:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.play-page {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--bg);
+  color: var(--text);
+  padding: calc(env(safe-area-inset-top, 20px) + 8px) 20px 24px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+html[data-theme='light'] .play-page {
+  background: #ffffff;
+}
+
+.play-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+}
+
+.play-back {
+  width: 34px;
+  height: 34px;
+  margin-left: -6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.play-note {
+  margin: 6px 0 22px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.play-list {
+  border-top: 1px solid var(--line);
+}
+
+.play-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+}
+
+.play-row:active {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme='dark'] .play-row:active {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.play-main {
+  min-width: 0;
+}
+
+.play-name {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.play-desc {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--text-3);
+  line-height: 1.45;
+}
+
+.play-row.idle .play-name {
+  color: var(--text-2);
+}
+
+.play-state {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+html[data-theme='light'] .play-row.idle .play-name {
+  color: #9aa2ab;
+}
+
+
+/* 手机窄壳里跑时，玩法页贴着壳，不要铺满整个浏览器窗口 */
+.shell.mobile {
+  position: relative;
+}
+
+.shell.mobile .play-page {
+  position: absolute;
+  inset: 0;
+}
