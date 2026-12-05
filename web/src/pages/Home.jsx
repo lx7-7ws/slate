@@ -686,6 +686,16 @@ export default function Home({ user, setUser, onLogout }) {
     }
   }
 
+  async function deleteMessage(message) {
+    if (!active) return
+    try {
+      await api.deleteMessage(active.conversationId, message.id)
+      setMessages((prev) => prev.filter((m) => m.id !== message.id))
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
   async function recall(message) {
     if (!active || !message.id) return
     try {
@@ -977,6 +987,7 @@ export default function Home({ user, setUser, onLogout }) {
                 onSendImage={sendImage}
                 onSendVoice={sendVoice}
                 onRecall={recall}
+                onDelete={deleteMessage}
                 onToggleFlag={toggleFlag}
                 onBack={() => setActive(null)}
                 placeholder={isMobile ? '输入消息…' : undefined}

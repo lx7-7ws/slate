@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -87,6 +88,14 @@ public class ChatController {
     public ApiResponse<Boolean> flag(@PathVariable("id") Long id,
                                      @PathVariable("messageId") Long messageId) {
         return ApiResponse.ok(chatService.toggleFlag(UserContext.require(), id, messageId));
+    }
+
+    /** 删除：只从自己这边拿掉 */
+    @DeleteMapping("/conversations/{id}/messages/{messageId}")
+    public ApiResponse<Void> deleteForMe(@PathVariable("id") Long id,
+                                         @PathVariable("messageId") Long messageId) {
+        chatService.deleteForMe(UserContext.require(), id, messageId);
+        return ApiResponse.ok(null);
     }
 
     @PostMapping("/conversations/{id}/messages/{messageId}/recall")

@@ -176,6 +176,8 @@ export const api = {
   },
   sendMessage: (id, data) =>
     request(`/api/chat/conversations/${id}/messages`, { method: 'POST', body: data }),
+  deleteMessage: (id, messageId) =>
+    request(`/api/chat/conversations/${id}/messages/${messageId}`, { method: 'DELETE' }),
   flagMessage: (id, messageId) =>
     request(`/api/chat/conversations/${id}/messages/${messageId}/flag`, { method: 'POST' }),
   recallMessage: (id, messageId) =>

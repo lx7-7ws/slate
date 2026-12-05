@@ -441,8 +441,34 @@ public class ChatService {
                 .findByUserIdAndMessageIdInAndKind(userId, ids, "dogear").stream()
                 .map(MessageFlagEntity::getMessageId)
                 .collect(Collectors.toSet());
+        java.util.Set<Long> deleted = messageFlagRepository
+                .findByUserIdAndMessageIdInAndKind(userId, ids, "deleted").stream()
+                .map(MessageFlagEntity::getMessageId)
+                .collect(Collectors.toSet());
         vos.forEach(vo -> vo.setFlagged(flagged.contains(vo.getId())));
-        return vos;
+        if (deleted.isEmpty()) return vos;
+        return vos.stream().filter(vo -> !deleted.contains(vo.getId())).toList();
+    }
+
+    /** 删除：只从自己这一侧拿掉，对方那边照旧保留 */
+    @Transactional
+    public void deleteForMe(Long userId, Long conversationId, Long messageId) {
+        requireMember(conversationId, userId);
+        MessageEntity message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new BizException(ErrorCode.NOT_FOUND, "消息不存在"));
+        if (!message.getConversationId().equals(conversationId)) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "这条消息不在当前会话里");
+        }
+        if (messageFlagRepository.findByMessageIdAndUserIdAndKind(messageId, userId, "deleted").isPresent()) {
+            return;
+        }
+        messageFlagRepository.save(MessageFlagEntity.builder()
+                .id(IdGen.next())
+                .messageId(messageId)
+                .userId(userId)
+                .kind("deleted")
+                .createdAt(LocalDateTime.now())
+                .build());
     }
 
     /** 折角 / 展平：只记在自己这一侧，对方看不见 */

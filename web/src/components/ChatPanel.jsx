@@ -46,13 +46,13 @@ function hitLabel(value) {
   return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`
 }
 
-export default function ChatPanel({ peerRead = 0,  conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
+export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const pressRef = useRef({ timer: null, fired: false })
+  const previewTimer = useRef(0)
   const [sq, setSq] = useState('')
   const [range, setRange] = useState('all')
   const [flagOnly, setFlagOnly] = useState(false)
@@ -316,20 +316,23 @@ export default function ChatPanel({ peerRead = 0,  conv, me, messages, loading, 
     audio.play().then(() => setPlayingId(message.id)).catch(() => setPlayingId(null))
   }
 
-  // 长按一条消息：折角 / 展平。没有按钮，只有这一下手势。
-  function beginPress(message) {
-    if (!message.id || !onToggleFlag) return
-    pressRef.current.fired = false
-    clearTimeout(pressRef.current.timer)
-    pressRef.current.timer = setTimeout(() => {
-      pressRef.current.fired = true
+  // 双击一条消息：折角 / 展平。比长按更好按，也不跟系统的长按菜单打架。
+  const tapRef = useRef({ id: null, t: 0 })
+  function handleTap(message) {
+    if (!message.id || !onToggleFlag) return false
+    const now = Date.now()
+    if (tapRef.current.id === message.id && now - tapRef.current.t < 320) {
+      tapRef.current = { id: null, t: 0 }
+      if (previewTimer.current) {
+        window.clearTimeout(previewTimer.current)
+        previewTimer.current = 0
+      }
       if (navigator.vibrate) navigator.vibrate(10)
       onToggleFlag(message)
-    }, 460)
-  }
-
-  function endPress() {
-    clearTimeout(pressRef.current.timer)
+      return true
+    }
+    tapRef.current = { id: message.id, t: now }
+    return false
   }
 
   async function submit() {
@@ -419,18 +422,10 @@ export default function ChatPanel({ peerRead = 0,  conv, me, messages, loading, 
               <div
                 className={`bubble ${mine ? 'mine' : 'theirs'} ${message.msgType === 2 ? 'media' : ''} ${message.msgType === 4 ? 'voice' : ''} ${message.flagged ? 'flagged' : ''}`}
                 style={voiceSec ? { minWidth: Math.min(220, 96 + voiceSec * 5) } : undefined}
-                onTouchStart={() => beginPress(message)}
-                onTouchEnd={endPress}
-                onTouchMove={endPress}
-                onMouseDown={() => beginPress(message)}
-                onMouseUp={endPress}
-                onMouseLeave={endPress}
-                onContextMenu={(e) => e.preventDefault()}
                 onClickCapture={(e) => {
-                  if (pressRef.current.fired) {
+                  if (handleTap(message)) {
                     e.preventDefault()
                     e.stopPropagation()
-                    pressRef.current.fired = false
                   }
                 }}
               >
@@ -446,7 +441,11 @@ export default function ChatPanel({ peerRead = 0,  conv, me, messages, loading, 
                     src={fileUrl(message.content)}
                     alt="图片"
                     className="bubble-image"
-                    onClick={() => setPreview(fileUrl(message.content))}
+                    onClick={() => {
+                      const url = fileUrl(message.content)
+                      if (previewTimer.current) window.clearTimeout(previewTimer.current)
+                      previewTimer.current = window.setTimeout(() => setPreview(url), 240)
+                    }}
                   />
                 ) : (
                   message.content
@@ -459,11 +458,18 @@ export default function ChatPanel({ peerRead = 0,  conv, me, messages, loading, 
                   message.seq === lastMine &&
                   peerRead >= message.seq &&
                   message.msgType !== 3 && <span className="msg-read">已读</span>}
-                {mine && (
-                  <button className="msg-recall-btn" onClick={() => onRecall(message)}>
-                    撤回
-                  </button>
-                )}
+                {mine &&
+                  message.msgType !== 3 &&
+                  (Date.parse(String(message.createdAt).replace(' ', 'T')) > 0 &&
+                  Date.now() - Date.parse(String(message.createdAt).replace(' ', 'T')) < 120000 ? (
+                    <button className="msg-recall-btn" onClick={() => onRecall(message)}>
+                      撤回
+                    </button>
+                  ) : (
+                    <button className="msg-recall-btn" onClick={() => onDelete && onDelete(message)}>
+                      删除
+                    </button>
+                  ))}
               </div>
             </div>
           )
