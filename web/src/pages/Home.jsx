@@ -240,6 +240,57 @@ export default function Home({ user, setUser, onLogout }) {
     }
   }
 
+  // 左边缘向右滑：回到上一级（聊天 → 列表，好友页/设置页 → 好友列表）
+  useEffect(() => {
+    if (!isMobile) return undefined
+    let startX = 0
+    let startY = 0
+    let tracking = false
+
+    function onStart(e) {
+      if (e.touches.length !== 1) return
+      const shellEl = document.querySelector('.shell.mobile')
+      const left = shellEl ? shellEl.getBoundingClientRect().left : 0
+      const t = e.touches[0]
+      if (t.clientX - left <= 26) {
+        tracking = true
+        startX = t.clientX
+        startY = t.clientY
+      }
+    }
+
+    function onMove(e) {
+      if (!tracking || e.touches.length !== 1) return
+      const t = e.touches[0]
+      const dx = t.clientX - startX
+      const dy = Math.abs(t.clientY - startY)
+      if (dy > 45) {
+        tracking = false
+        return
+      }
+      if (dx > 72) {
+        tracking = false
+        if (active) setActive(null)
+        else if (view.name !== 'friends') setView({ name: 'friends' })
+      }
+    }
+
+    function onEnd() {
+      tracking = false
+    }
+
+    window.addEventListener('touchstart', onStart, { passive: true })
+    window.addEventListener('touchmove', onMove, { passive: true })
+    window.addEventListener('touchend', onEnd)
+    window.addEventListener('touchcancel', onEnd)
+    return () => {
+      window.removeEventListener('touchstart', onStart)
+      window.removeEventListener('touchmove', onMove)
+      window.removeEventListener('touchend', onEnd)
+      window.removeEventListener('touchcancel', onEnd)
+    }
+  }, [isMobile, active, view])
+
   useEffect(() => {
     function onResize() {
       setIsMobile(detectMobile())
