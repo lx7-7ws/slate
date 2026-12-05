@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
 import Lightbox from '../components/Lightbox'
 import { api, fileUrl } from '../api'
@@ -71,6 +71,7 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
   const [members, setMembers] = useState(null)
   const [memberPanel, setMemberPanel] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
+  const [atPicker, setAtPicker] = useState(false)
   const bodyRef = useRef(null)
 
   // 键盘弹起/收起时，若本来就在底部就继续贴住底部（不打断正在看历史的）
@@ -102,6 +103,18 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
   const prevHeightRef = useRef(0)
 
   const isGroup = conv.convType === 2
+
+  // 群里把 @某人 标出来
+  function renderBody(text) {
+    if (!isGroup || !text || typeof text !== 'string') return text
+    return String(text).split(/(@[^\s@]+)/g).map((piece, i) =>
+      piece.startsWith('@') ? (
+        <span className="at-name" key={i}>{piece}</span>
+      ) : (
+        <Fragment key={i}>{piece}</Fragment>
+      )
+    )
+  }
 
   useEffect(() => {
     if (!isGroup) {
@@ -497,7 +510,7 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
                         }}
                       />
                     ) : (
-                      message.content
+                      renderBody(message.content)
                     )}
                   </div>
                 </div>
@@ -531,7 +544,7 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
                         }}
                       />
                     ) : (
-                      message.content
+                      renderBody(message.content)
                     )}
                   </div>
               )}
@@ -667,6 +680,26 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
         </div>
       )}
 
+      {atPicker && members && (
+        <div className="at-picker">
+          {members.members.map((m) => (
+            <button
+              key={m.userId}
+              className="at-item"
+              onClick={() => {
+                setInput((v) => v.replace(/@+$/, '') + '@' + m.nickname + ' ')
+                setAtPicker(false)
+              }}
+            >
+              {m.nickname}
+            </button>
+          ))}
+          <button className="at-item close" onClick={() => setAtPicker(false)}>
+            取消
+          </button>
+        </div>
+      )}
+
       <div className="chat-input">
         <button
           className="icon-btn"
@@ -687,8 +720,10 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
           value={input}
           rows={1}
           onChange={(e) => {
-            setInput(e.target.value)
-            if (e.target.value && onTyping) onTyping()
+            const v = e.target.value
+            setInput(v)
+            if (isGroup && v.endsWith('@')) setAtPicker(true)
+            if (v && onTyping) onTyping()
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {

@@ -957,6 +957,7 @@ export default function Home({ user, setUser, onLogout }) {
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
                     <span className="time">{shortTime(item.lastMessageAt)}</span>
+                    {item.atMe && <span className="at-badge">@我</span>}
                     {item.unread > 0 && <span className="unread-badge">{item.unread > 99 ? '99+' : item.unread}</span>}
                   </div>
                 </div>

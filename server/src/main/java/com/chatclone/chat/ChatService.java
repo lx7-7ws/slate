@@ -260,6 +260,8 @@ public class ChatService {
                 .status(1)
                 .createdAt(LocalDateTime.now())
                 .build();
+        String mentions = resolveMentions(conversationId, message.getContent());
+        message.setMentions(mentions);
         messageRepository.save(message);
 
         // 自己发的消息默认已读，避免给自己计未读
@@ -280,12 +282,29 @@ public class ChatService {
             if (!memberId.equals(userId)) {
                 wsHub.push(memberId, "message", vo);
                 if (!wsHub.isOnline(memberId)) {
-                    pushService.notifyUser(memberId, senderName, preview,
+                    boolean mentioned = mentions != null && mentions.contains("," + memberId + ",");
+                    pushService.notifyUser(memberId, senderName, mentioned ? "@你 " + preview : preview,
                             "/?chat=" + conversationId);
                 }
             }
         }
         return vo;
+    }
+
+    /** 把消息里 @ 到的成员找出来（按昵称匹配），存成 ",id,id," */
+    private String resolveMentions(Long conversationId, String content) {
+        if (content == null || !content.contains("@")) return null;
+        java.util.List<Long> ids = new java.util.ArrayList<>();
+        for (Long memberId : memberIdsOf(conversationId)) {
+            UserEntity u = userRepository.findById(memberId).orElse(null);
+            if (u == null) continue;
+            String nick = u.getNickname() == null ? u.getUsername() : u.getNickname();
+            if (!nick.isBlank() && content.contains("@" + nick)) ids.add(memberId);
+        }
+        if (ids.isEmpty()) return null;
+        StringBuilder sb = new StringBuilder(",");
+        for (Long id : ids) sb.append(id).append(",");
+        return sb.toString();
     }
 
     private static String previewOf(String content) {
@@ -414,6 +433,13 @@ public class ChatService {
             name = "厅";
         }
 
+        boolean atMe = false;
+        if (unread > 0) {
+            long hits = messageRepository.countMentionsAfter(conv.getId(), member.getLastReadSeq(),
+                    "%," + viewerId + ",%");
+            atMe = hits > 0;
+        }
+
         return new ConversationVO(
                 conv.getId(),
                 conv.getConvType(),
@@ -424,7 +450,8 @@ public class ChatService {
                 last == null ? null : last.getMsgType(),
                 last == null ? null : last.getCreatedAt(),
                 unread,
-                memberCount);
+                memberCount,
+                atMe);
     }
 
     private String brief(MessageEntity message) {

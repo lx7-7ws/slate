@@ -3658,3 +3658,38 @@ html[data-theme='dark'] .member-btn.danger { background: rgba(255, 69, 58, 0.16)
   line-height: 1.2;
 }
 .member-row + .member-row { border-top: 0.5px solid var(--line); }
+
+/* ========== 群里 @ ========== */
+.at-name { color: #0a84ff; font-weight: 600; }
+@media (prefers-color-scheme: dark) { }
+html[data-theme='dark'] .at-name { color: #6cb2ff; }
+
+.at-badge {
+  font-size: 10px;
+  line-height: 15px;
+  padding: 0 4px;
+  border-radius: 4px;
+  color: #fff;
+  background: #ff3b30;
+}
+
+/* 打 @ 后的成员选择条 */
+.at-picker {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 12px 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.at-picker::-webkit-scrollbar { display: none; }
+.at-item {
+  flex: none;
+  border: 0.5px solid var(--line);
+  background: #ffffff;
+  color: var(--text);
+  border-radius: 14px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.at-item.close { color: var(--text-3); }
+html[data-theme='dark'] .at-item { background: #1c1c1e; color: #fff; }

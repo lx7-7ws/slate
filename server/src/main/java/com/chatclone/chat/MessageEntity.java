@@ -39,6 +39,10 @@ public class MessageEntity {
     @Column(name = "content")
     private String content;
 
+    /** 群里被 @ 的人，存 ",id1,id2," */
+    @Column(name = "mentions", length = 500)
+    private String mentions;
+
     @Column(name = "seq", nullable = false)
     private Long seq;
 

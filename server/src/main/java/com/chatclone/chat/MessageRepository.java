@@ -15,6 +15,14 @@ public interface MessageRepository extends JpaRepository<MessageEntity, Long> {
     /** 断线补齐：拉取 afterSeq 之后的增量 */
     List<MessageEntity> findByConversationIdAndSeqGreaterThanOrderBySeqAsc(Long conversationId, Long afterSeq, Pageable pageable);
 
+    /** 未读里有几条 @ 了我 */
+    @org.springframework.data.jpa.repository.Query(
+            "select count(m) from MessageEntity m where m.conversationId = :cid and m.seq > :seq "
+                    + "and m.mentions like :pattern")
+    long countMentionsAfter(@org.springframework.data.repository.query.Param("cid") Long conversationId,
+                            @org.springframework.data.repository.query.Param("seq") Long seq,
+                            @org.springframework.data.repository.query.Param("pattern") String pattern);
+
     Optional<MessageEntity> findFirstByConversationIdOrderBySeqDesc(Long conversationId);
 
     List<MessageEntity> findByConversationIdOrderBySeqAsc(Long conversationId);
