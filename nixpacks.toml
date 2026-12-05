@@ -1,3 +1,4 @@
 # Railway 若走 Nixpacks（没指定 Dockerfile 时），靠这里把 JVM 堆收住
 [variables]
-JAVA_TOOL_OPTIONS = "-Xmx320m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Xss512k"
+JAVA_TOOL_OPTIONS = "-Xmx320m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Xss512k -Duser.timezone=Asia/Shanghai"
+TZ = "Asia/Shanghai"
