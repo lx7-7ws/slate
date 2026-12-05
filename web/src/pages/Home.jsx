@@ -92,6 +92,7 @@ export default function Home({ user, setUser, onLogout }) {
   const offerRef = useRef(null)
   const candRef = useRef([])
   const callIdRef = useRef('')
+  const remoteAudioRef = useRef(null)
   const [msgLoading, setMsgLoading] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(() => readConvCache().length === 0)
@@ -378,6 +379,13 @@ export default function Home({ user, setUser, onLogout }) {
         { urls: 'stun:stun1.l.google.com:19302' }
       ]
     })
+    pc.ontrack = (e) => {
+      const el = remoteAudioRef.current
+      if (el) {
+        el.srcObject = e.streams[0]
+        el.play().catch(() => {})
+      }
+    }
     pc.onicecandidate = (e) => {
       const c = callRef.current
       if (!e.candidate || !c) return
@@ -469,6 +477,7 @@ export default function Home({ user, setUser, onLogout }) {
         payload: { sdp: answer.sdp }
       })
       setCall({ ...c, status: 'talking', startedAt: Date.now() })
+      setTimeout(() => { remoteAudioRef.current?.play?.().catch?.(() => {}) }, 0)
     } catch (err) {
       notify('接听失败，检查一下麦克风权限')
       declineCall()
@@ -1086,6 +1095,7 @@ export default function Home({ user, setUser, onLogout }) {
 
   return (
     <div className={`shell ${isMobile ? 'mobile' : ''}`}>
+      <audio ref={remoteAudioRef} autoPlay playsInline style={{ display: 'none' }} />
       {call && (
         <CallScreen
           call={call}
