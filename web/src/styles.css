@@ -3669,8 +3669,13 @@ html[data-theme='dark'] .at-name { color: #6cb2ff; }
   line-height: 15px;
   padding: 0 4px;
   border-radius: 4px;
-  color: #fff;
-  background: #ff3b30;
+  color: #8a6a00;
+  background: #ffefc2;
+}
+
+html[data-theme='dark'] .at-badge {
+  color: #ffe08a;
+  background: rgba(255, 214, 10, 0.22);
 }
 
 /* 打 @ 后的成员选择条 */
