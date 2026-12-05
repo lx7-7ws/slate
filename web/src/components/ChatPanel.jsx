@@ -466,8 +466,12 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
                       撤回
                     </button>
                   ) : (
-                    <button className="msg-recall-btn" onClick={() => onDelete && onDelete(message)}>
-                      删除
+                    <button
+                      className="msg-more-btn"
+                      aria-label="更多"
+                      onClick={() => onDelete && onDelete(message)}
+                    >
+                      ▾
                     </button>
                   ))}
               </div>

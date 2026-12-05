@@ -3372,3 +3372,16 @@ body {
 .shell.mobile {
   min-height: 100vh;
 }
+
+
+/* 消息下面的小倒三角：代替“删除”两个字 */
+.msg-more-btn {
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  margin-left: 6px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-3);
+  cursor: pointer;
+}
