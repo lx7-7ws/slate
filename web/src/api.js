@@ -149,6 +149,8 @@ export const api = {
   },
   sendMessage: (id, data) =>
     request(`/api/chat/conversations/${id}/messages`, { method: 'POST', body: data }),
+  flagMessage: (id, messageId) =>
+    request(`/api/chat/conversations/${id}/messages/${messageId}/flag`, { method: 'POST' }),
   recallMessage: (id, messageId) =>
     request(`/api/chat/conversations/${id}/messages/${messageId}/recall`, { method: 'POST' }),
   uploadImage: async (file) => {

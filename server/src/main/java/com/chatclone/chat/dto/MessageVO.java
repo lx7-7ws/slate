@@ -18,4 +18,6 @@ public class MessageVO {
     private String content;
     private Long seq;
     private LocalDateTime createdAt;
+    /** 你是否给这条消息折了角（只有自己可见） */
+    private Boolean flagged;
 }

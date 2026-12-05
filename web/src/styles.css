@@ -3136,3 +3136,26 @@ body {
   width: 38px;
   height: 38px;
 }
+
+
+/* ========== 折角：长按消息留下一个只有自己看得见的纸角 ========== */
+.bubble.flagged {
+  position: relative;
+  border-top-right-radius: 0;
+}
+
+.bubble.flagged::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(
+    225deg,
+    var(--bg) 0 47%,
+    rgba(127, 127, 127, 0.45) 47% 49%,
+    rgba(0, 0, 0, 0) 49%
+  );
+  pointer-events: none;
+}

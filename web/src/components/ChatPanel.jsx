@@ -46,12 +46,13 @@ function hitLabel(value) {
   return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`
 }
 
-export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
+export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const pressRef = useRef({ timer: null, fired: false })
   const [sq, setSq] = useState('')
   const [range, setRange] = useState('all')
   const [hits, setHits] = useState([])
@@ -295,6 +296,22 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
     audio.play().then(() => setPlayingId(message.id)).catch(() => setPlayingId(null))
   }
 
+  // 长按一条消息：折角 / 展平。没有按钮，只有这一下手势。
+  function beginPress(message) {
+    if (!message.id || !onToggleFlag) return
+    pressRef.current.fired = false
+    clearTimeout(pressRef.current.timer)
+    pressRef.current.timer = setTimeout(() => {
+      pressRef.current.fired = true
+      if (navigator.vibrate) navigator.vibrate(10)
+      onToggleFlag(message)
+    }, 460)
+  }
+
+  function endPress() {
+    clearTimeout(pressRef.current.timer)
+  }
+
   async function submit() {
     const text = input.trim()
     if (!text || sending) return
@@ -374,8 +391,22 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
             >
               {!mine && <Avatar user={{ nickname: conv.name, avatar: conv.avatar }} size="sm" />}
               <div
-                className={`bubble ${mine ? 'mine' : 'theirs'} ${message.msgType === 2 ? 'media' : ''} ${message.msgType === 4 ? 'voice' : ''}`}
+                className={`bubble ${mine ? 'mine' : 'theirs'} ${message.msgType === 2 ? 'media' : ''} ${message.msgType === 4 ? 'voice' : ''} ${message.flagged ? 'flagged' : ''}`}
                 style={voiceSec ? { minWidth: Math.min(220, 96 + voiceSec * 5) } : undefined}
+                onTouchStart={() => beginPress(message)}
+                onTouchEnd={endPress}
+                onTouchMove={endPress}
+                onMouseDown={() => beginPress(message)}
+                onMouseUp={endPress}
+                onMouseLeave={endPress}
+                onContextMenu={(e) => e.preventDefault()}
+                onClickCapture={(e) => {
+                  if (pressRef.current.fired) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    pressRef.current.fired = false
+                  }
+                }}
               >
                 {message.msgType === 4 ? (
                   <button className="voice-play" onClick={() => togglePlay(message)}>

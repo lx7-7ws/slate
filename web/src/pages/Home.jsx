@@ -488,6 +488,16 @@ export default function Home({ user, setUser, onLogout }) {
     }
   }
 
+  async function toggleFlag(message) {
+    if (!active || !message.id) return
+    try {
+      const flagged = await api.flagMessage(active.conversationId, message.id)
+      setMessages((prev) => prev.map((m) => (m.id === message.id ? { ...m, flagged } : m)))
+    } catch (err) {
+      notify(err.message)
+    }
+  }
+
   async function recall(message) {
     if (!active || !message.id) return
     try {
@@ -779,6 +789,7 @@ export default function Home({ user, setUser, onLogout }) {
                 onSendImage={sendImage}
                 onSendVoice={sendVoice}
                 onRecall={recall}
+                onToggleFlag={toggleFlag}
                 onBack={() => setActive(null)}
                 placeholder={isMobile ? '输入消息…' : undefined}
                 peerTyping={peerTyping}

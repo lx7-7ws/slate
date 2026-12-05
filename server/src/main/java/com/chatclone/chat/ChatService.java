@@ -36,6 +36,7 @@ public class ChatService {
     private final ConversationRepository conversationRepository;
     private final ConversationMemberRepository memberRepository;
     private final MessageRepository messageRepository;
+    private final MessageFlagRepository messageFlagRepository;
     private final FriendRepository friendRepository;
     private final FriendService friendService;
     private final UserRepository userRepository;
@@ -162,15 +163,15 @@ public class ChatService {
             // 断线补齐：取 afterSeq 之后的增量，正序返回
             List<MessageEntity> rows = messageRepository
                     .findByConversationIdAndSeqGreaterThanOrderBySeqAsc(conversationId, afterSeq, PageRequest.of(0, size));
-            return rows.stream().map(this::toMessageVO).toList();
+            return markFlags(userId, rows.stream().map(this::toMessageVO).toList());
         }
         long before = beforeSeq == null || beforeSeq <= 0 ? Long.MAX_VALUE : beforeSeq;
         List<MessageEntity> rows = messageRepository
                 .findByConversationIdAndSeqLessThanOrderBySeqDesc(conversationId, before, PageRequest.of(0, size));
-        return rows.stream()
+        return markFlags(userId, rows.stream()
                 .sorted(Comparator.comparing(MessageEntity::getSeq))
                 .map(this::toMessageVO)
-                .toList();
+                .toList());
     }
 
     /**
@@ -374,8 +375,45 @@ public class ChatService {
         return content.length() > 40 ? content.substring(0, 40) + "…" : content;
     }
 
+    /** 批量标注当前用户折过角的那些消息 */
+    private List<MessageVO> markFlags(Long userId, List<MessageVO> vos) {
+        if (vos.isEmpty()) return vos;
+        List<Long> ids = vos.stream().map(MessageVO::getId).filter(java.util.Objects::nonNull).toList();
+        if (ids.isEmpty()) return vos;
+        java.util.Set<Long> flagged = messageFlagRepository
+                .findByUserIdAndMessageIdInAndKind(userId, ids, "dogear").stream()
+                .map(MessageFlagEntity::getMessageId)
+                .collect(Collectors.toSet());
+        vos.forEach(vo -> vo.setFlagged(flagged.contains(vo.getId())));
+        return vos;
+    }
+
+    /** 折角 / 展平：只记在自己这一侧，对方看不见 */
+    @Transactional
+    public boolean toggleFlag(Long userId, Long conversationId, Long messageId) {
+        requireMember(conversationId, userId);
+        MessageEntity message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new BizException(ErrorCode.NOT_FOUND, "消息不存在"));
+        if (!message.getConversationId().equals(conversationId)) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "这条消息不在当前会话里");
+        }
+        var existing = messageFlagRepository.findByMessageIdAndUserIdAndKind(messageId, userId, "dogear");
+        if (existing.isPresent()) {
+            messageFlagRepository.delete(existing.get());
+            return false;
+        }
+        messageFlagRepository.save(MessageFlagEntity.builder()
+                .id(IdGen.next())
+                .messageId(messageId)
+                .userId(userId)
+                .kind("dogear")
+                .createdAt(LocalDateTime.now())
+                .build());
+        return true;
+    }
+
     private MessageVO toMessageVO(MessageEntity m) {
         return new MessageVO(m.getId(), m.getConversationId(), m.getSenderId(), m.getMsgType(),
-                m.getStatus() != null && m.getStatus() == 2 ? null : m.getContent(), m.getSeq(), m.getCreatedAt());
+                m.getStatus() != null && m.getStatus() == 2 ? null : m.getContent(), m.getSeq(), m.getCreatedAt(), false);
     }
 }

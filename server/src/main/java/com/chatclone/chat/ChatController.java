@@ -81,6 +81,13 @@ public class ChatController {
         }
     }
 
+    /** 折角 / 展平（私人标记，对方不可见） */
+    @PostMapping("/conversations/{id}/messages/{messageId}/flag")
+    public ApiResponse<Boolean> flag(@PathVariable("id") Long id,
+                                     @PathVariable("messageId") Long messageId) {
+        return ApiResponse.ok(chatService.toggleFlag(UserContext.require(), id, messageId));
+    }
+
     @PostMapping("/conversations/{id}/messages/{messageId}/recall")
     public ApiResponse<MessageVO> recall(@PathVariable("id") Long id, @PathVariable("messageId") Long messageId) {
         return ApiResponse.ok(chatService.recall(UserContext.require(), id, messageId));
