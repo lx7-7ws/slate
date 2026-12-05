@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from '../components/Avatar'
 import CallScreen from '../components/CallScreen'
+import { playMessage, startRing, stopRing, playHangup } from '../sound.js'
 import ProfileCard from '../components/ProfileCard'
 import ChatPanel from '../components/ChatPanel'
 import MobileNav from '../components/MobileNav'
@@ -455,6 +456,7 @@ export default function Home({ user, setUser, onLogout }) {
     if (!conversation || !conversation.peerId) return
     if (callRef.current) return
     callIdRef.current = `${Date.now()}${Math.random().toString(36).slice(2, 6)}`
+    stopRing()
     setCall({
       dir: 'out',
       status: 'calling',
@@ -517,6 +519,7 @@ export default function Home({ user, setUser, onLogout }) {
         callId: callIdRef.current,
         payload: { sdp: answer.sdp }
       })
+      stopRing()
       setCall({ ...c, status: 'talking', startedAt: Date.now() })
       setTimeout(() => { remoteAudioRef.current?.play?.().catch?.(() => {}) }, 0)
     } catch (err) {
@@ -526,6 +529,8 @@ export default function Home({ user, setUser, onLogout }) {
   }
 
   function finishCall(reason) {
+    stopRing()
+    if (reason) playHangup()
     const c = callRef.current
     const seconds = c && c.status === 'talking' && c.startedAt
       ? Math.max(0, Math.round((Date.now() - c.startedAt) / 1000))
@@ -547,6 +552,7 @@ export default function Home({ user, setUser, onLogout }) {
   }
 
   function declineCall() {
+    stopRing()
     const c = callRef.current
     if (c) {
       wsSend({
@@ -561,6 +567,7 @@ export default function Home({ user, setUser, onLogout }) {
   }
 
   function hangupCall() {
+    stopRing()
     const c = callRef.current
     if (c) {
       wsSend({
@@ -809,6 +816,7 @@ export default function Home({ user, setUser, onLogout }) {
               })
               return
             }
+            startRing()
             offerRef.current = d.payload && d.payload.sdp
             callIdRef.current = d.callId || ''
             const peerConv = convsRef.current.find((x) => x.conversationId === d.conversationId)
@@ -862,6 +870,12 @@ export default function Home({ user, setUser, onLogout }) {
         }
         if (payload.event !== 'message' || !payload.data) return
         const incoming = payload.data
+        {
+          const current0 = activeRef.current
+          const conv0 = convsRef.current.find((c) => c.conversationId === incoming.conversationId)
+          const isCurrent = current0 && current0.conversationId === incoming.conversationId
+          if ((!isCurrent || document.hidden) && !(conv0 && conv0.muted)) playMessage()
+        }
         const current = activeRef.current
         if (current && incoming.conversationId === current.conversationId) {
           setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]))

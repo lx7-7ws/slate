@@ -2,8 +2,13 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './styles.css'
+import { unlockAudio } from './sound.js'
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />)
+
+// 第一次触摸时把音频解锁：iOS 只允许在用户手势里允许出声
+document.addEventListener('pointerdown', unlockAudio, { once: true, passive: true })
+document.addEventListener('touchstart', unlockAudio, { once: true, passive: true })
 
 // 禁止页面缩放：iOS 会忽略 user-scalable，所以要拦手势与多指拖动
 document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false })
