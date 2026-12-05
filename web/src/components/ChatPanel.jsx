@@ -46,7 +46,7 @@ function hitLabel(value) {
   return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`
 }
 
-export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
+export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
@@ -68,6 +68,9 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
   const [recTip, setRecTip] = useState('')
   const [playingId, setPlayingId] = useState(null)
   const [confirmMsg, setConfirmMsg] = useState(null)
+  const [members, setMembers] = useState(null)
+  const [memberPanel, setMemberPanel] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
   const bodyRef = useRef(null)
 
   // 键盘弹起/收起时，若本来就在底部就继续贴住底部（不打断正在看历史的）
@@ -97,6 +100,17 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
   const fileRef = useRef(null)
   const atBottomRef = useRef(true)
   const prevHeightRef = useRef(0)
+
+  const isGroup = conv.convType === 2
+
+  useEffect(() => {
+    if (!isGroup) {
+      setMembers(null)
+      setMemberPanel(false)
+      return
+    }
+    api.groupInfo(conv.conversationId).then(setMembers).catch(() => {})
+  }, [conv.conversationId, isGroup])
 
   useEffect(() => {
     atBottomRef.current = true
@@ -393,11 +407,18 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
         <Avatar user={{ nickname: conv.name, avatar: conv.avatar }} size="sm" />
         <div>
           <div className="chat-name">{conv.name}</div>
-          <div className="chat-status">{peerTyping ? '正在输入…' : '对话中'}</div>
+          <div className="chat-status">
+            {peerTyping ? '正在输入…' : isGroup ? `${members ? members.memberCount : conv.memberCount || ''} 人` : '对话中'}
+          </div>
         </div>
         {hasMore && (
           <button className="chat-more" onClick={onLoadMore}>
             更早消息
+          </button>
+        )}
+        {isGroup && (
+          <button className="chat-people-btn" onClick={() => setMemberPanel(true)} aria-label="成员">
+            成员
           </button>
         )}
         <button
@@ -425,7 +446,7 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
           if (message.msgType === 3) {
             return (
               <div key={message.id ?? `${message.seq}`} className="msg-recall">
-                {mine ? '你' : conv.name} 撤回了一条消息
+                {mine ? '你' : isGroup ? message.senderName || conv.name : conv.name} 撤回了一条消息
               </div>
             )
           }
@@ -435,39 +456,85 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
               data-seq={message.seq}
               className={`msg-row ${mine ? 'mine' : ''} ${highlightSeq === message.seq ? 'highlight' : ''}`}
             >
-              {!mine && <Avatar user={{ nickname: conv.name, avatar: conv.avatar }} size="sm" />}
-              <div
-                className={`bubble ${mine ? 'mine' : 'theirs'} ${message.msgType === 2 ? 'media' : ''} ${message.msgType === 4 ? 'voice' : ''} ${message.flagged ? 'flagged' : ''}`}
-                style={voiceSec ? { minWidth: Math.min(220, 96 + voiceSec * 5) } : undefined}
-                onClickCapture={(e) => {
-                  if (handleTap(message)) {
-                    e.preventDefault()
-                    e.stopPropagation()
-                  }
-                }}
-              >
-                {message.msgType === 4 ? (
-                  <button className="voice-play" onClick={() => togglePlay(message)}>
-                    <span className="voice-icon">{playingId === message.id ? '❚❚' : '▶'}</span>
-                    <span className="voice-dur">
-                      {voiceSec}″
-                    </span>
-                  </button>
-                ) : message.msgType === 2 ? (
-                  <img
-                    src={fileUrl(message.content)}
-                    alt="图片"
-                    className="bubble-image"
-                    onClick={() => {
-                      const url = fileUrl(message.content)
-                      if (previewTimer.current) window.clearTimeout(previewTimer.current)
-                      previewTimer.current = window.setTimeout(() => setPreview(url), 240)
+              {!mine && (
+                <Avatar
+                  user={{
+                    nickname: isGroup ? message.senderName || conv.name : conv.name,
+                    avatar: isGroup ? message.senderAvatar || conv.avatar : conv.avatar
+                  }}
+                  size="sm"
+                />
+              )}
+              {!mine ? (
+                <div className="bubble-col">
+                  {isGroup && <div className="msg-sender">{message.senderName || conv.name}</div>}
+                  <div
+                    className={`bubble ${mine ? 'mine' : 'theirs'} ${message.msgType === 2 ? 'media' : ''} ${message.msgType === 4 ? 'voice' : ''} ${message.flagged ? 'flagged' : ''}`}
+                    style={voiceSec ? { minWidth: Math.min(220, 96 + voiceSec * 5) } : undefined}
+                    onClickCapture={(e) => {
+                      if (handleTap(message)) {
+                        e.preventDefault()
+                        e.stopPropagation()
+                      }
                     }}
-                  />
-                ) : (
-                  message.content
-                )}
-              </div>
+                  >
+                    {message.msgType === 4 ? (
+                      <button className="voice-play" onClick={() => togglePlay(message)}>
+                        <span className="voice-icon">{playingId === message.id ? '❚❚' : '▶'}</span>
+                        <span className="voice-dur">
+                          {voiceSec}″
+                        </span>
+                      </button>
+                    ) : message.msgType === 2 ? (
+                      <img
+                        src={fileUrl(message.content)}
+                        alt="图片"
+                        className="bubble-image"
+                        onClick={() => {
+                          const url = fileUrl(message.content)
+                          if (previewTimer.current) window.clearTimeout(previewTimer.current)
+                          previewTimer.current = window.setTimeout(() => setPreview(url), 240)
+                        }}
+                      />
+                    ) : (
+                      message.content
+                    )}
+                  </div>
+                </div>
+              ) : (
+                  <div
+                    className={`bubble ${mine ? 'mine' : 'theirs'} ${message.msgType === 2 ? 'media' : ''} ${message.msgType === 4 ? 'voice' : ''} ${message.flagged ? 'flagged' : ''}`}
+                    style={voiceSec ? { minWidth: Math.min(220, 96 + voiceSec * 5) } : undefined}
+                    onClickCapture={(e) => {
+                      if (handleTap(message)) {
+                        e.preventDefault()
+                        e.stopPropagation()
+                      }
+                    }}
+                  >
+                    {message.msgType === 4 ? (
+                      <button className="voice-play" onClick={() => togglePlay(message)}>
+                        <span className="voice-icon">{playingId === message.id ? '❚❚' : '▶'}</span>
+                        <span className="voice-dur">
+                          {voiceSec}″
+                        </span>
+                      </button>
+                    ) : message.msgType === 2 ? (
+                      <img
+                        src={fileUrl(message.content)}
+                        alt="图片"
+                        className="bubble-image"
+                        onClick={() => {
+                          const url = fileUrl(message.content)
+                          if (previewTimer.current) window.clearTimeout(previewTimer.current)
+                          previewTimer.current = window.setTimeout(() => setPreview(url), 240)
+                        }}
+                      />
+                    ) : (
+                      message.content
+                    )}
+                  </div>
+              )}
               <div className="msg-meta">
                 <span className="msg-time">{timeLabel(message.createdAt)}</span>
                 {mine &&
@@ -501,6 +568,87 @@ export default function ChatPanel({ peerRead = 0, onDelete,  conv, me, messages,
         <div className={`rec-mask ${recCancel ? 'cancel' : ''}`}>
           <div className="rec-time">{recSec}″</div>
           <div className="rec-hint">{recCancel ? '松手取消' : '松开发送，上滑取消'}</div>
+        </div>
+      )}
+
+      {memberPanel && members && (
+        <div className="confirm-mask" onClick={() => { setMemberPanel(false); setAddOpen(false) }}>
+          <div className="member-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="member-head">
+              <div className="member-title">{conv.name}</div>
+              <div className="member-sub">{members.memberCount} 人</div>
+            </div>
+            <div className="member-list">
+              {members.members.map((m) => (
+                <div className="member-row" key={m.userId}>
+                  <Avatar user={{ nickname: m.nickname, avatar: m.avatar }} size="sm" />
+                  <div className="member-main">
+                    <div className="member-name">{m.nickname}</div>
+                    {m.owner && <div className="member-tag">厅主</div>}
+                  </div>
+                  {members.ownerId === me.id && !m.owner && (
+                    <button
+                      className="member-act"
+                      onClick={async () => {
+                        try {
+                          const next = await api.groupRemoveMember(conv.conversationId, m.userId)
+                          setMembers(next)
+                        } catch (err) {
+                          alert(err.message)
+                        }
+                      }}
+                    >
+                      移出
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            {addOpen && (
+              <div className="member-list add-list">
+                {friends
+                  .filter((f) => !members.members.some((m) => m.userId === f.friendId))
+                  .map((f) => (
+                    <div className="member-row" key={f.friendId}>
+                      <Avatar user={f} size="sm" />
+                      <div className="member-main">
+                        <div className="member-name">{f.displayName}</div>
+                      </div>
+                      <button
+                        className="member-act"
+                        onClick={async () => {
+                          try {
+                            const next = await api.groupAddMembers(conv.conversationId, [f.friendId])
+                            setMembers(next)
+                          } catch (err) {
+                            alert(err.message)
+                          }
+                        }}
+                      >
+                        拉进来
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            )}
+            <div className="member-ops">
+              <button className="member-btn" onClick={() => setAddOpen((v) => !v)}>
+                {addOpen ? '收起' : '拉人进厅'}
+              </button>
+              <button className="member-btn danger" onClick={async () => {
+                if (!window.confirm('退出这个厅？')) return
+                try {
+                  await api.groupLeave(conv.conversationId)
+                  setMemberPanel(false)
+                  onBack && onBack()
+                } catch (err) {
+                  alert(err.message)
+                }
+              }}>
+                退出这个厅
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

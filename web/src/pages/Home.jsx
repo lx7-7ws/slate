@@ -67,6 +67,9 @@ export default function Home({ user, setUser, onLogout }) {
     () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
   )
   const [friends, setFriends] = useState([])
+  const [addMenu, setAddMenu] = useState(false)
+  const [groupPick, setGroupPick] = useState({ ids: [], name: '' })
+  const [groupCreating, setGroupCreating] = useState(false)
   const [requests, setRequests] = useState({ received: [], sent: [] })
   // 会话列表本地缓存：刷新时先用上次的，接口回来再覆盖，避免闪一下「加载中」
   const convCacheKey = `slate.convs.${user?.username || user?.id || 'me'}`
@@ -791,12 +794,61 @@ export default function Home({ user, setUser, onLogout }) {
     if (isMobile && key === 'chats') setActive(null)
   }
 
+  async function createGroup() {
+    if (groupCreating) return
+    if (groupPick.ids.length === 0) {
+      notify('至少选一个人')
+      return
+    }
+    setGroupCreating(true)
+    try {
+      const info = await api.groupCreate(groupPick.name, groupPick.ids)
+      setAddMenu(false)
+      setGroupPick({ ids: [], name: '' })
+      const list = await api.conversations()
+      setConversations(list)
+      const conv = list.find((c) => c.conversationId === info.conversationId)
+      if (conv) openChat(conv)
+    } catch (err) {
+      notify(err.message)
+    } finally {
+      setGroupCreating(false)
+    }
+  }
+
   function backToFriends() {
     setView({ name: 'friends' })
   }
 
   return (
     <div className={`shell ${isMobile ? 'mobile' : ''}`}>
+      {addMenu && (
+        <div className="confirm-mask" onClick={() => setAddMenu(false)}>
+          <div className="member-sheet menu-sheet" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="menu-row"
+              onClick={() => {
+                setAddMenu(false)
+                setView({ name: 'add' })
+              }}
+            >
+              加好友
+            </button>
+            <button
+              className="menu-row"
+              onClick={() => {
+                setAddMenu(false)
+                setView({ name: 'newgroup' })
+              }}
+            >
+              新建厅
+            </button>
+            <button className="menu-row cancel" onClick={() => setAddMenu(false)}>
+              取消
+            </button>
+          </div>
+        </div>
+      )}
       {showMobileNav && (
         <MobileNav
           user={user}
@@ -806,7 +858,7 @@ export default function Home({ user, setUser, onLogout }) {
           onSwitch={switchTab}
           onAddFriend={() => {
             setTab('contacts')
-            setView({ name: 'add' })
+            setAddMenu(true)
           }}
           pendingCount={pendingCount}
           totalUnread={totalUnread}
@@ -897,7 +949,10 @@ export default function Home({ user, setUser, onLogout }) {
                 >
                   <Avatar user={{ nickname: item.name, avatar: item.avatar }} />
                   <div className="main">
-                    <div className="title">{item.name}</div>
+                    <div className="title">
+                      {item.name}
+                      {item.convType === 2 && <span className="conv-tag">厅</span>}
+                    </div>
                     <div className="desc">{convPreview(item)}</div>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
@@ -990,6 +1045,7 @@ export default function Home({ user, setUser, onLogout }) {
                 peerTyping={peerTyping}
                 onTyping={sendTyping}
                 peerRead={peerRead}
+                friends={friends}
               />
             </>
           ) : (
@@ -1063,6 +1119,63 @@ export default function Home({ user, setUser, onLogout }) {
                     <div className="tiny">{REQ_STATUS[request.status] || ''}</div>
                   </div>
                 ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === 'contacts' && view.name === 'newgroup' && (
+          <>
+            <div className="content-head">
+              {isMobile && (
+                <button className="m-back" onClick={backToFriends}>
+                  ←
+                </button>
+              )}
+              <div className="title">新建厅</div>
+              <div className="sub">选人、起个名字</div>
+            </div>
+            <div className="content-body">
+              <div className="scroll">
+                <div className="search-box">
+                  <input
+                    value={groupPick.name}
+                    onChange={(e) => setGroupPick((v) => ({ ...v, name: e.target.value }))}
+                    placeholder="厅名（不填就用名字拼）"
+                    maxLength={32}
+                  />
+                </div>
+                <div className="section-title">选人 · 已选 {groupPick.ids.length}</div>
+                {friends.length === 0 && <div className="empty">还没有好友，先加人</div>}
+                {friends.map((friend) => {
+                  const on = groupPick.ids.includes(friend.friendId)
+                  return (
+                    <div
+                      className={`card-row ${on ? 'on' : ''}`}
+                      key={friend.friendId}
+                      onClick={() =>
+                        setGroupPick((v) => ({
+                          ...v,
+                          ids: on
+                            ? v.ids.filter((x) => x !== friend.friendId)
+                            : v.ids.concat(friend.friendId)
+                        }))
+                      }
+                    >
+                      <Avatar user={friend} />
+                      <div className="main">
+                        <div className="title">{friend.displayName}</div>
+                        <div className="desc">@{friend.username}</div>
+                      </div>
+                      <div className="ops">{on ? '✓' : ''}</div>
+                    </div>
+                  )
+                })}
+                <div className="group-create-bar">
+                  <button className="btn" onClick={createGroup} disabled={groupCreating}>
+                    {groupCreating ? '创建中…' : `创建厅（${groupPick.ids.length} 人）`}
+                  </button>
+                </div>
               </div>
             </div>
           </>

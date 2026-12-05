@@ -22,4 +22,6 @@ public class ConversationVO {
     private Integer lastMessageType;
     private LocalDateTime lastMessageAt;
     private Long unread;
+    /** 群里的人数；单聊为空 */
+    private Integer memberCount;
 }

@@ -218,15 +218,15 @@ public class ChatService {
             // 断线补齐：取 afterSeq 之后的增量，正序返回
             List<MessageEntity> rows = messageRepository
                     .findByConversationIdAndSeqGreaterThanOrderBySeqAsc(conversationId, afterSeq, PageRequest.of(0, size));
-            return markFlags(userId, rows.stream().map(this::toMessageVO).toList());
+            return markFlags(userId, fillSenders(rows.stream().map(this::toMessageVO).toList()));
         }
         long before = beforeSeq == null || beforeSeq <= 0 ? Long.MAX_VALUE : beforeSeq;
         List<MessageEntity> rows = messageRepository
                 .findByConversationIdAndSeqLessThanOrderBySeqDesc(conversationId, before, PageRequest.of(0, size));
-        return markFlags(userId, rows.stream()
+        return markFlags(userId, fillSenders(rows.stream()
                 .sorted(Comparator.comparing(MessageEntity::getSeq))
                 .map(this::toMessageVO)
-                .toList());
+                .toList()));
     }
 
     /**
@@ -270,7 +270,7 @@ public class ChatService {
             }
         });
 
-        MessageVO vo = toMessageVO(message);
+        MessageVO vo = fillSenders(new java.util.ArrayList<>(java.util.List.of(toMessageVO(message)))).get(0);
         String senderName = userRepository.findById(userId)
                 .map(u -> u.getNickname() == null ? u.getUsername() : u.getNickname())
                 .orElse("有人");
@@ -408,6 +408,11 @@ public class ChatService {
         MessageEntity last = messageRepository
                 .findFirstByConversationIdOrderBySeqDesc(conv.getId()).orElse(null);
         long unread = Math.max(0L, conv.getLastSeq() - member.getLastReadSeq());
+        Integer memberCount = conv.getConvType() != null && conv.getConvType() == 2
+                ? memberRepository.findByConversationId(conv.getId()).size() : null;
+        if (conv.getConvType() != null && conv.getConvType() == 2 && (name == null || name.isBlank())) {
+            name = "厅";
+        }
 
         return new ConversationVO(
                 conv.getId(),
@@ -418,7 +423,8 @@ public class ChatService {
                 last == null ? null : brief(last),
                 last == null ? null : last.getMsgType(),
                 last == null ? null : last.getCreatedAt(),
-                unread);
+                unread,
+                memberCount);
     }
 
     private String brief(MessageEntity message) {
@@ -495,8 +501,26 @@ public class ChatService {
         return true;
     }
 
+    /** 批量补上发送者昵称/头像（群里气泡旁边要显示是谁） */
+    private List<MessageVO> fillSenders(List<MessageVO> vos) {
+        java.util.Set<Long> ids = vos.stream().map(MessageVO::getSenderId)
+                .filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+        if (ids.isEmpty()) return vos;
+        java.util.Map<Long, UserEntity> map = new java.util.HashMap<>();
+        userRepository.findAllById(ids).forEach(u -> map.put(u.getId(), u));
+        for (MessageVO v : vos) {
+            UserEntity u = map.get(v.getSenderId());
+            if (u != null) {
+                v.setSenderName(u.getNickname() == null ? u.getUsername() : u.getNickname());
+                v.setSenderAvatar(u.getAvatar());
+            }
+        }
+        return vos;
+    }
+
     private MessageVO toMessageVO(MessageEntity m) {
         return new MessageVO(m.getId(), m.getConversationId(), m.getSenderId(), m.getMsgType(),
-                m.getStatus() != null && m.getStatus() == 2 ? null : m.getContent(), m.getSeq(), m.getCreatedAt(), false);
+                m.getStatus() != null && m.getStatus() == 2 ? null : m.getContent(), m.getSeq(), m.getCreatedAt(), false,
+                null, null);
     }
 }

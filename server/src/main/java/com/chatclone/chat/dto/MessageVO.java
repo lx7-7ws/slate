@@ -20,4 +20,7 @@ public class MessageVO {
     private LocalDateTime createdAt;
     /** 你是否给这条消息折了角（只有自己可见） */
     private Boolean flagged;
+    /** 发送者昵称：群里要显示"谁说的" */
+    private String senderName;
+    private String senderAvatar;
 }

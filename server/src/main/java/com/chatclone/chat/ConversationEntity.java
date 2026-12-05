@@ -35,6 +35,10 @@ public class ConversationEntity {
     @Column(name = "last_seq", nullable = false)
     private Long lastSeq;
 
+    /** 群主（厅主）；单聊为空 */
+    @Column(name = "owner_id")
+    private Long ownerId;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 

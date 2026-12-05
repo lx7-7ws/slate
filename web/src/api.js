@@ -180,6 +180,16 @@ export const api = {
     request(`/api/chat/conversations/${id}/messages/${messageId}`, { method: 'DELETE' }),
   flagMessage: (id, messageId) =>
     request(`/api/chat/conversations/${id}/messages/${messageId}/flag`, { method: 'POST' }),
+  groupCreate: (name, memberIds) =>
+    request('/api/group/create', { method: 'POST', body: { name, memberIds } }),
+  groupInfo: (id) => request(`/api/group/${id}`),
+  groupRename: (id, name) =>
+    request(`/api/group/${id}/name`, { method: 'POST', body: { name } }),
+  groupAddMembers: (id, userIds) =>
+    request(`/api/group/${id}/members`, { method: 'POST', body: { userIds } }),
+  groupRemoveMember: (id, userId) =>
+    request(`/api/group/${id}/members/${userId}`, { method: 'DELETE' }),
+  groupLeave: (id) => request(`/api/group/${id}/leave`, { method: 'POST' }),
   recallMessage: (id, messageId) =>
     request(`/api/chat/conversations/${id}/messages/${messageId}/recall`, { method: 'POST' }),
   uploadImage: async (file) => {
