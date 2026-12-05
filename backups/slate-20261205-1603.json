@@ -1,0 +1,584 @@
+{
+  "app" : "Slate",
+  "scope" : "整库备份",
+  "format" : "tagged-rows（每行含 __table 字段，恢复时逐表 INSERT）",
+  "rowCount" : 66,
+  "rows" : [ {
+    "__table" : "users",
+    "id" : "404199475419025408",
+    "username" : "probe_1796368661",
+    "password_hash" : "$2a$10$8P72a0x2y2dSVo.Oj3SfiuA.l2Ezk2ZqClfoFzYfkegMpr6oTEbBm",
+    "nickname" : "探测",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:17:44.603383",
+    "updated_at" : "2026-12-04 15:17:44.603383"
+  }, {
+    "__table" : "users",
+    "id" : "404200544496783360",
+    "username" : "kkk01",
+    "password_hash" : "$2a$10$4R7NdW7rZP9LiyIqQnsF8ufhuhtXOcS21cnlmWiTdBIH1aC7bS0wq",
+    "nickname" : "活鱼煮水",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:21:59.491027",
+    "updated_at" : "2026-12-04 15:21:59.491027"
+  }, {
+    "__table" : "users",
+    "id" : "404200782053773312",
+    "username" : "Kkos",
+    "password_hash" : "$2a$10$bucJdhpF23DgSj.7pPW.e.8NOjfYCeWICDQRDRncVZWLXBYNKB9kK",
+    "nickname" : "活鱼",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:22:56.12992",
+    "updated_at" : "2026-12-04 15:22:56.12992"
+  }, {
+    "__table" : "users",
+    "id" : "404201309189705728",
+    "username" : "pb1796369100",
+    "password_hash" : "$2a$10$l4Z7senkCE5Oz4lHJ76Shu.9wjjzkF5Gr//JFDYQEygVVx5/aD5S2",
+    "nickname" : "乙",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:25:01.808677",
+    "updated_at" : "2026-12-04 15:25:01.808677"
+  }, {
+    "__table" : "users",
+    "id" : "404201401502142464",
+    "username" : "pbx1796369121",
+    "password_hash" : "$2a$10$/TYp3ZPW5.RbAqb5LtHl8.sZG/33wf72U61RIrqe2WO2jmbelI7F6",
+    "nickname" : "乙",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:25:23.817928",
+    "updated_at" : "2026-12-04 15:25:23.817928"
+  }, {
+    "__table" : "users",
+    "id" : "404202068551667712",
+    "username" : "probeZ",
+    "password_hash" : "$2a$10$pDfHYRxFscm6kiBAp5DAseIitTXpyPu8hbOMKYiyzVzK7Arux5Pla",
+    "nickname" : "丙",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:28:02.854103",
+    "updated_at" : "2026-12-04 15:28:02.854103"
+  }, {
+    "__table" : "users",
+    "id" : "404202101518897152",
+    "username" : "pA1796369289",
+    "password_hash" : "$2a$10$WMySH3jOd68.PO1/LzPmzuJI.63z2Na29RUTXwYri3XbXgZH8iO2C",
+    "nickname" : "甲",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:28:10.714764",
+    "updated_at" : "2026-12-04 15:28:10.714764"
+  }, {
+    "__table" : "users",
+    "id" : "404202106086494208",
+    "username" : "pB1796369289",
+    "password_hash" : "$2a$10$PBR0FhwKpatkh57N3CBBe.fL7voneAa86yHymJAXpbyZYfMTMb/am",
+    "nickname" : "乙",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:28:11.803893",
+    "updated_at" : "2026-12-04 15:28:11.803893"
+  }, {
+    "__table" : "users",
+    "id" : "404268997006069760",
+    "username" : "kkkk012",
+    "password_hash" : "$2a$10$NSBU7vZqsk5gel.q2Desd.qLt12ztLwz4wTw27q7/oez/nof/7vs.",
+    "nickname" : "活鱼煮水",
+    "status" : 1,
+    "created_at" : "2026-12-04 19:53:59.841536",
+    "updated_at" : "2026-12-04 19:53:59.841536"
+  }, {
+    "__table" : "users",
+    "id" : "404300276837650432",
+    "username" : "kkk013",
+    "password_hash" : "$2a$10$BlG9TM2kVxpOoCMa/xzV8exc6.aGISYtYP/LcaRdI9Fn0GsOutPku",
+    "nickname" : "活鱼煮水",
+    "avatar" : "/files/d3067d17acbc4335bc37188058b2e80d.jpg",
+    "bio" : "你好世界",
+    "status" : 1,
+    "created_at" : "2026-12-04 21:58:17.533682",
+    "updated_at" : "2026-12-05 11:58:45.915409",
+    "security_question" : "我哪年出生",
+    "security_answer_hash" : "c97550ce8213ef5cf6ed4ba48790c137df3ef6a5da20b48961001a634b6cead2"
+  }, {
+    "__table" : "users",
+    "id" : "404325966442139648",
+    "username" : "slate_tester",
+    "password_hash" : "$2a$10$dnbjHpwthyvHDklINY5y6eCqX7RfJTEno5TcpuNWm8evcxlm.S.1W",
+    "nickname" : "测试号",
+    "status" : 1,
+    "created_at" : "2026-12-04 23:40:22.413793",
+    "updated_at" : "2026-12-04 23:40:22.413793"
+  }, {
+    "__table" : "friends",
+    "id" : "404201048928948227",
+    "user_id" : "404200544496783360",
+    "friend_id" : "404200782053773312",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:29:03.906476"
+  }, {
+    "__table" : "friends",
+    "id" : "404201048979279872",
+    "user_id" : "404200782053773312",
+    "friend_id" : "404200544496783360",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:23:59.769203"
+  }, {
+    "__table" : "friends",
+    "id" : "404202124705009664",
+    "user_id" : "404202106086494208",
+    "friend_id" : "404202101518897152",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:28:16.242342"
+  }, {
+    "__table" : "friends",
+    "id" : "404202124721786880",
+    "user_id" : "404202101518897152",
+    "friend_id" : "404202106086494208",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:28:16.246655"
+  }, {
+    "__table" : "friends",
+    "id" : "404326111611195392",
+    "user_id" : "404300276837650432",
+    "friend_id" : "404325966442139648",
+    "remark" : "",
+    "status" : 1,
+    "created_at" : "2026-12-04 23:40:57.024989"
+  }, {
+    "__table" : "friends",
+    "id" : "404326111636361216",
+    "user_id" : "404325966442139648",
+    "friend_id" : "404300276837650432",
+    "status" : 1,
+    "created_at" : "2026-12-04 23:40:57.030088"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404200839159222272",
+    "from_user_id" : "404200782053773312",
+    "to_user_id" : "404200544496783360",
+    "message" : "你好，我想加你为好友",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:23:09.744246",
+    "handled_at" : "2026-12-04 15:23:59.753876"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404201115521912832",
+    "from_user_id" : "404200544496783360",
+    "to_user_id" : "404200782053773312",
+    "message" : "你好，我想加你为好友",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:24:15.634549",
+    "handled_at" : "2026-12-04 15:29:03.902745"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404201415225905152",
+    "from_user_id" : "404199475419025408",
+    "to_user_id" : "404201401502142464",
+    "status" : 0,
+    "created_at" : "2026-12-04 15:25:27.089547"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404202110494707712",
+    "from_user_id" : "404202101518897152",
+    "to_user_id" : "404202106086494208",
+    "status" : 1,
+    "created_at" : "2026-12-04 15:28:12.854952",
+    "handled_at" : "2026-12-04 15:28:16.240361"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404326000416002048",
+    "from_user_id" : "404325966442139648",
+    "to_user_id" : "404300276837650432",
+    "message" : "你好，我是测试号，验证推送用",
+    "status" : 1,
+    "created_at" : "2026-12-04 23:40:30.513417",
+    "handled_at" : "2026-12-04 23:40:57.021729"
+  }, {
+    "__table" : "conversations",
+    "id" : "404202385188065280",
+    "conv_type" : 1,
+    "last_seq" : "6",
+    "created_at" : "2026-12-04 23:29:18.346027",
+    "updated_at" : "2026-12-04 23:32:15.631462"
+  }, {
+    "__table" : "conversations",
+    "id" : "404326142548381696",
+    "conv_type" : 1,
+    "last_seq" : "20",
+    "created_at" : "2026-12-05 07:41:04.399932",
+    "updated_at" : "2026-12-05 15:37:56.433697"
+  }, {
+    "__table" : "conversation_members",
+    "id" : "404202385196453888",
+    "conversation_id" : "404202385188065280",
+    "user_id" : "404200544496783360",
+    "last_read_seq" : "6",
+    "joined_at" : "2026-12-04 23:29:18.346027"
+  }, {
+    "__table" : "conversation_members",
+    "id" : "404202385204842496",
+    "conversation_id" : "404202385188065280",
+    "user_id" : "404200782053773312",
+    "last_read_seq" : "6",
+    "joined_at" : "2026-12-04 23:29:18.346027"
+  }, {
+    "__table" : "conversation_members",
+    "id" : "404326142556770304",
+    "conversation_id" : "404326142548381696",
+    "user_id" : "404300276837650432",
+    "last_read_seq" : "20",
+    "joined_at" : "2026-12-05 07:41:04.399932"
+  }, {
+    "__table" : "conversation_members",
+    "id" : "404326142565158912",
+    "conversation_id" : "404326142548381696",
+    "user_id" : "404325966442139648",
+    "last_read_seq" : "3",
+    "joined_at" : "2026-12-05 07:41:04.399932"
+  }, {
+    "__table" : "messages",
+    "id" : "404202444944314368",
+    "conversation_id" : "404202385188065280",
+    "sender_id" : "404200544496783360",
+    "msg_type" : 1,
+    "content" : "你好",
+    "seq" : "1",
+    "status" : 1,
+    "created_at" : "2026-12-04 23:29:32.593135"
+  }, {
+    "__table" : "messages",
+    "id" : "404202902198947840",
+    "conversation_id" : "404202385188065280",
+    "sender_id" : "404200782053773312",
+    "msg_type" : 1,
+    "content" : "嘻嘻",
+    "seq" : "2",
+    "status" : 1,
+    "created_at" : "2026-12-04 23:31:21.611988"
+  }, {
+    "__table" : "messages",
+    "id" : "404202922658762752",
+    "conversation_id" : "404202385188065280",
+    "sender_id" : "404200782053773312",
+    "msg_type" : 1,
+    "content" : "你好呀",
+    "seq" : "3",
+    "status" : 1,
+    "created_at" : "2026-12-04 23:31:26.489828"
+  }, {
+    "__table" : "messages",
+    "id" : "404202957479874560",
+    "conversation_id" : "404202385188065280",
+    "sender_id" : "404200782053773312",
+    "msg_type" : 1,
+    "content" : "我喜欢你",
+    "seq" : "4",
+    "status" : 1,
+    "created_at" : "2026-12-04 23:31:34.791172"
+  }, {
+    "__table" : "messages",
+    "id" : "404203029017923584",
+    "conversation_id" : "404202385188065280",
+    "sender_id" : "404200544496783360",
+    "msg_type" : 1,
+    "content" : "谢谢你",
+    "seq" : "5",
+    "status" : 1,
+    "created_at" : "2026-12-04 23:31:51.847684"
+  }, {
+    "__table" : "messages",
+    "id" : "404203128775249920",
+    "conversation_id" : "404202385188065280",
+    "sender_id" : "404200782053773312",
+    "msg_type" : 1,
+    "content" : "不客气 自恋是不用感谢的",
+    "seq" : "6",
+    "status" : 1,
+    "created_at" : "2026-12-04 23:32:15.631764"
+  }, {
+    "__table" : "messages",
+    "id" : "404326290192076800",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404325966442139648",
+    "msg_type" : 1,
+    "content" : "锁屏测试：看到这条说明推送通了",
+    "seq" : "1",
+    "status" : 1,
+    "created_at" : "2026-12-05 07:41:39.602001"
+  }, {
+    "__table" : "messages",
+    "id" : "404326993090318336",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404325966442139648",
+    "msg_type" : 1,
+    "content" : "第二条：这条是测试你锁屏时能不能收到",
+    "seq" : "2",
+    "status" : 1,
+    "created_at" : "2026-12-05 07:44:27.185776"
+  }, {
+    "__table" : "messages",
+    "id" : "404327069124661248",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404325966442139648",
+    "msg_type" : 1,
+    "content" : "第三条：收到请回我一下",
+    "seq" : "3",
+    "status" : 1,
+    "created_at" : "2026-12-05 07:44:45.313106"
+  }, {
+    "__table" : "messages",
+    "id" : "404529186745618432",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "你好",
+    "seq" : "4",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:07:53.909637"
+  }, {
+    "__table" : "messages",
+    "id" : "404538792100237312",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "我",
+    "seq" : "5",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:46:04.00488"
+  }, {
+    "__table" : "messages",
+    "id" : "404538827768598528",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "能",
+    "seq" : "6",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:46:12.508403"
+  }, {
+    "__table" : "messages",
+    "id" : "404538844268990464",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "翻页",
+    "seq" : "7",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:46:16.442639"
+  }, {
+    "__table" : "messages",
+    "id" : "404538854435983360",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "吗",
+    "seq" : "8",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:46:18.866593"
+  }, {
+    "__table" : "messages",
+    "id" : "404538881380192256",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "你好",
+    "seq" : "9",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:46:25.290324"
+  }, {
+    "__table" : "messages",
+    "id" : "404538889580056576",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "帅哥",
+    "seq" : "10",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:46:27.245751"
+  }, {
+    "__table" : "messages",
+    "id" : "404538898631364608",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "谢谢你",
+    "seq" : "11",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:46:29.403517"
+  }, {
+    "__table" : "messages",
+    "id" : "404538909972762624",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 3,
+    "seq" : "12",
+    "status" : 2,
+    "created_at" : "2026-12-05 13:46:32.10724"
+  }, {
+    "__table" : "messages",
+    "id" : "404538942352789504",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "竟然可以",
+    "seq" : "13",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:46:39.82792"
+  }, {
+    "__table" : "messages",
+    "id" : "404547016908083200",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "你好",
+    "seq" : "14",
+    "status" : 1,
+    "created_at" : "2026-12-05 14:18:44.951477"
+  }, {
+    "__table" : "messages",
+    "id" : "404549166220447744",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "？",
+    "seq" : "15",
+    "status" : 1,
+    "created_at" : "2026-12-05 14:27:17.387778"
+  }, {
+    "__table" : "messages",
+    "id" : "404550869401473024",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "？",
+    "seq" : "16",
+    "status" : 1,
+    "created_at" : "2026-12-05 14:34:03.457285"
+  }, {
+    "__table" : "messages",
+    "id" : "404554765402378240",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "你好",
+    "seq" : "17",
+    "status" : 1,
+    "created_at" : "2026-12-05 14:49:32.336246"
+  }, {
+    "__table" : "messages",
+    "id" : "404554791734218752",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "哈哈哈",
+    "seq" : "18",
+    "status" : 1,
+    "created_at" : "2026-12-05 14:49:38.614189"
+  }, {
+    "__table" : "messages",
+    "id" : "404560166621548544",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "？",
+    "seq" : "19",
+    "status" : 1,
+    "created_at" : "2026-12-05 15:11:00.087268"
+  }, {
+    "__table" : "messages",
+    "id" : "404566946072236032",
+    "conversation_id" : "404326142548381696",
+    "sender_id" : "404300276837650432",
+    "msg_type" : 1,
+    "content" : "你好",
+    "seq" : "20",
+    "status" : 1,
+    "created_at" : "2026-12-05 15:37:56.434545"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404554682120278016",
+    "message_id" : "404538889580056576",
+    "user_id" : "404300276837650432",
+    "kind" : "deleted",
+    "created_at" : "2026-12-05 14:49:12.480988"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404554701003034624",
+    "message_id" : "404538942352789504",
+    "user_id" : "404300276837650432",
+    "kind" : "deleted",
+    "created_at" : "2026-12-05 14:49:16.982531"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404554710805123072",
+    "message_id" : "404547016908083200",
+    "user_id" : "404300276837650432",
+    "kind" : "deleted",
+    "created_at" : "2026-12-05 14:49:19.319035"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404554714907152384",
+    "message_id" : "404549166220447744",
+    "user_id" : "404300276837650432",
+    "kind" : "deleted",
+    "created_at" : "2026-12-05 14:49:20.297221"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404554718707191808",
+    "message_id" : "404550869401473024",
+    "user_id" : "404300276837650432",
+    "kind" : "deleted",
+    "created_at" : "2026-12-05 14:49:21.203956"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404569756885061632",
+    "message_id" : "404554791734218752",
+    "user_id" : "404300276837650432",
+    "kind" : "deleted",
+    "created_at" : "2026-12-05 15:49:06.584482"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404569761922420736",
+    "message_id" : "404560166621548544",
+    "user_id" : "404300276837650432",
+    "kind" : "deleted",
+    "created_at" : "2026-12-05 15:49:07.785787"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404569766892670976",
+    "message_id" : "404566946072236032",
+    "user_id" : "404300276837650432",
+    "kind" : "deleted",
+    "created_at" : "2026-12-05 15:49:08.97049"
+  }, {
+    "__table" : "moments",
+    "id" : "404539978039693312",
+    "user_id" : "404300276837650432",
+    "content" : "进食",
+    "images" : "[\"/files/4af7b2931a97439992984c6d1fdb5d8d.jpg\"]",
+    "visibility" : 2,
+    "created_at" : "2026-12-05 13:50:46.757451"
+  }, {
+    "__table" : "moment_comments",
+    "id" : "404566272987107328",
+    "moment_id" : "404539978039693312",
+    "user_id" : "404300276837650432",
+    "content" : "美琪快来",
+    "created_at" : "2026-12-05 15:35:15.958927"
+  }, {
+    "__table" : "moment_comments",
+    "id" : "404566296072556544",
+    "moment_id" : "404539978039693312",
+    "user_id" : "404300276837650432",
+    "content" : "来啦",
+    "reply_to" : "404566272987107328",
+    "created_at" : "2026-12-05 15:35:21.462729"
+  }, {
+    "__table" : "push_subscriptions",
+    "id" : "404534972112703488",
+    "user_id" : "404300276837650432",
+    "endpoint" : "https://web.push.apple.com/QHBm4g2blRoqs6-3-y6HGdE5jHq_yD17cWVw4un8sj1sOC8_iyQIO4inh4yN4uTMv8IlB2STWvMHy7cqOY0EUYRYka9PMRkAG8iSjxWRlT2GuG_bErGss9Ath_4mw8-8SwU1fZGK6ucDaDFjulomaq3QYyz545rxfrKCbWsiRAY",
+    "p256dh" : "BGP1Bo7KU7pCOrurnNPumADy9olG4w7_PHGzlwrrlZlGIt2sJAh1oRHxuHqlMrRt5dfitu7ypSTU5fNoKkPFs30",
+    "auth" : "AFbPGy8eEpIxV4UEwCeY7g",
+    "created_at" : "2026-12-05 13:30:53.248935"
+  } ],
+  "exportedAt" : "2026-12-05T16:03:17.250799174"
+}
