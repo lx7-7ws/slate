@@ -1075,8 +1075,8 @@ export default function Home({ user, setUser, onLogout }) {
       return
     }
     const t0 = performance.now()
-    const dur = over ? 420 : 340
-    const c1 = over ? 0.9 : 1
+    const dur = over ? 480 : 360
+    const c1 = over ? 1.2 : 1
     const step = (now) => {
       const p = Math.min(1, (now - t0) / dur)
       const e = over
@@ -1092,11 +1092,11 @@ export default function Home({ user, setUser, onLogout }) {
     animRef.current = requestAnimationFrame(step)
   }
 
-  // 一开始就有分量：手指走 1，栏只走 0.72；越往下越沉，最多到 104（松手后落回 96）
+  // 一开始就有分量：手指走 1，栏只走 0.5；越往下越沉，最多到 104（松手后落回 96）
   const DRAG = (d) => {
     if (d <= 0) return 0
-    if (d <= 30) return d * 0.72
-    return Math.min(104, 21.6 + 82 * (1 - Math.exp(-(d - 30) / 72)))
+    if (d <= 24) return d * 0.5
+    return Math.min(104, 12 + 92 * (1 - Math.exp(-(d - 24) / 95)))
   }
 
   useEffect(() => {
@@ -1118,8 +1118,13 @@ export default function Home({ user, setUser, onLogout }) {
       const t = e.touches && e.touches[0]
       if (!t || !pullRef.current.on) return
       const dy = t.clientY - pullRef.current.y
-      // 已经开着了：不跟手，点一下就收（见下面的 click）
-      if (pullRef.current.open) return
+      // 已经开着了：手指往上滑，这栏跟手一起收；往下滑就跟回来
+      if (pullRef.current.open) {
+        if (e.cancelable) e.preventDefault()
+        const up = -dy
+        apply(Math.max(0, Math.min(104, 96 - up * 0.8)))
+        return
+      }
       if (list.scrollTop > 0) {
         pullRef.current.on = false
         apply(0)
@@ -1133,7 +1138,17 @@ export default function Home({ user, setUser, onLogout }) {
       if (!pullRef.current.on) return
       pullRef.current.on = false
       const v = pullVal.current
-      if (pullRef.current.open) return
+      // 开着的时候：滑过一半放手才收，滑得不够就弹回原位
+      if (pullRef.current.open) {
+        if (v <= 48) {
+          pullRef.current.open = false
+          setPullOpen(false)
+          animate(0, false)
+        } else if (Math.abs(v - 96) > 1) {
+          animate(96, true)
+        }
+        return
+      }
       if (v >= 70) {
         // 拉够了：弹到位，末尾轻轻过冲一下再坐实
         pullRef.current.open = true
