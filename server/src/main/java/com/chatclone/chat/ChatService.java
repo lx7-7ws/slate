@@ -429,8 +429,9 @@ public class ChatService {
         long unread = Math.max(0L, conv.getLastSeq() - member.getLastReadSeq());
         Integer memberCount = conv.getConvType() != null && conv.getConvType() == 2
                 ? memberRepository.findByConversationId(conv.getId()).size() : null;
-        if (conv.getConvType() != null && conv.getConvType() == 2 && (name == null || name.isBlank())) {
-            name = "厅";
+        if (conv.getConvType() != null && conv.getConvType() == 2) {
+            avatar = conv.getAvatar();
+            if (name == null || name.isBlank()) name = "厅";
         }
 
         boolean atMe = false;

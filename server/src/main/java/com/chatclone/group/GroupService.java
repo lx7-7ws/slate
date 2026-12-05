@@ -111,6 +111,7 @@ public class GroupService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("conversationId", conv.getId());
         out.put("name", conv.getName());
+        out.put("avatar", conv.getAvatar());
         out.put("ownerId", conv.getOwnerId());
         out.put("memberCount", rows.size());
         out.put("members", rows);
@@ -126,6 +127,17 @@ public class GroupService {
         if (n.isEmpty()) throw new BizException(ErrorCode.PARAM_ERROR, "名字不能为空");
         if (n.length() > 32) n = n.substring(0, 32);
         conv.setName(n);
+        conv.setUpdatedAt(LocalDateTime.now());
+        conversationRepository.save(conv);
+        return info(userId, conversationId);
+    }
+
+    public Map<String, Object> setAvatar(Long userId, Long conversationId, String url) {
+        ConversationEntity conv = requireGroup(conversationId);
+        if (!userId.equals(conv.getOwnerId())) {
+            throw new BizException(ErrorCode.FORBIDDEN, "只有厅主能换头像");
+        }
+        conv.setAvatar(url == null || url.isBlank() ? null : url);
         conv.setUpdatedAt(LocalDateTime.now());
         conversationRepository.save(conv);
         return info(userId, conversationId);

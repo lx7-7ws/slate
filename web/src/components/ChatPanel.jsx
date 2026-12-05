@@ -69,6 +69,10 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
   const [playingId, setPlayingId] = useState(null)
   const [confirmMsg, setConfirmMsg] = useState(null)
   const [members, setMembers] = useState(null)
+  const [nameEditing, setNameEditing] = useState(false)
+  const [nameDraft, setNameDraft] = useState('')
+  const [localName, setLocalName] = useState(null)
+  const avatarInputRef = useRef(null)
   const [memberPanel, setMemberPanel] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [atPicker, setAtPicker] = useState(false)
@@ -417,9 +421,12 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
             ←
           </button>
         )}
-        <Avatar user={{ nickname: conv.name, avatar: conv.avatar }} size="sm" />
+        <Avatar
+          user={{ nickname: localName || conv.name, avatar: members?.avatar || conv.avatar }}
+          size="sm"
+        />
         <div className="chat-title">
-          <div className="chat-name">{conv.name}</div>
+          <div className="chat-name">{localName || conv.name}</div>
           <div className="chat-status">
             {peerTyping ? '正在输入…' : isGroup ? `${members ? members.memberCount : conv.memberCount || ''} 人` : '对话中'}
           </div>
@@ -588,8 +595,86 @@ export default function ChatPanel({ friends = [], peerRead = 0, onDelete,  conv,
         <div className="confirm-mask" onClick={() => { setMemberPanel(false); setAddOpen(false) }}>
           <div className="member-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="member-head">
-              <div className="member-title">{conv.name}</div>
-              <div className="member-sub">{members.memberCount} 人</div>
+              <button
+                type="button"
+                className="member-avatar"
+                onClick={() => {
+                  if (members.ownerId === me.id) avatarInputRef.current?.click()
+                }}
+              >
+                <Avatar
+                  user={{ nickname: localName || conv.name || '厅', avatar: members.avatar || conv.avatar }}
+                  size="lg"
+                />
+                {members.ownerId === me.id && <span className="member-avatar-edit">换</span>}
+              </button>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  if (!file) return
+                  try {
+                    const up = await api.uploadImage(file)
+                    const next = await api.groupAvatar(conv.conversationId, up.url)
+                    setMembers(next)
+                  } catch (err) {
+                    alert(err.message)
+                  }
+                }}
+              />
+              <div className="member-head-main">
+                {nameEditing ? (
+                  <div className="name-edit">
+                    <input
+                      className="name-input"
+                      value={nameDraft}
+                      autoFocus
+                      maxLength={32}
+                      onChange={(e) => setNameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.currentTarget.blur()
+                      }}
+                    />
+                    <button
+                      className="name-save"
+                      onClick={async () => {
+                        const n = nameDraft.trim()
+                        if (!n) return
+                        try {
+                          const next = await api.groupRename(conv.conversationId, n)
+                          setMembers(next)
+                          setLocalName(next.name)
+                          setNameEditing(false)
+                        } catch (err) {
+                          alert(err.message)
+                        }
+                      }}
+                    >
+                      保存
+                    </button>
+                  </div>
+                ) : (
+                  <div className="member-title">
+                    {localName || conv.name}
+                    {members.ownerId === me.id && (
+                      <button
+                        className="name-pen"
+                        onClick={() => {
+                          setNameDraft(localName || conv.name || '')
+                          setNameEditing(true)
+                        }}
+                      >
+                        改
+                      </button>
+                    )}
+                  </div>
+                )}
+                <div className="member-sub">{members.memberCount} 人</div>
+              </div>
             </div>
             <div className="member-list">
               {members.members.map((m) => (

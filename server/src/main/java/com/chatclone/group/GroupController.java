@@ -53,6 +53,12 @@ public class GroupController {
         return ApiResponse.ok(groupService.rename(UserContext.require(), id, req.getName()));
     }
 
+    @PostMapping("/{id}/avatar")
+    public ApiResponse<Map<String, Object>> avatar(@PathVariable("id") Long id,
+                                                   @RequestBody Map<String, String> body) {
+        return ApiResponse.ok(groupService.setAvatar(UserContext.require(), id, body.get("avatar")));
+    }
+
     @PostMapping("/{id}/members")
     public ApiResponse<Map<String, Object>> addMembers(@PathVariable("id") Long id, @RequestBody MembersReq req) {
         return ApiResponse.ok(groupService.addMembers(UserContext.require(), id, req.getUserIds()));

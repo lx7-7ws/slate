@@ -35,6 +35,10 @@ public class ConversationEntity {
     @Column(name = "last_seq", nullable = false)
     private Long lastSeq;
 
+    /** 厅头像地址；单聊/未设置为空 */
+    @Column(name = "avatar", length = 500)
+    private String avatar;
+
     /** 群主（厅主）；单聊为空 */
     @Column(name = "owner_id")
     private Long ownerId;

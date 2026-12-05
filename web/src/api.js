@@ -185,6 +185,8 @@ export const api = {
   groupInfo: (id) => request(`/api/group/${id}`),
   groupRename: (id, name) =>
     request(`/api/group/${id}/name`, { method: 'POST', body: { name } }),
+  groupAvatar: (id, avatar) =>
+    request(`/api/group/${id}/avatar`, { method: 'POST', body: { avatar } }),
   groupAddMembers: (id, userIds) =>
     request(`/api/group/${id}/members`, { method: 'POST', body: { userIds } }),
   groupRemoveMember: (id, userId) =>

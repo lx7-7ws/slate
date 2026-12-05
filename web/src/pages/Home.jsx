@@ -1041,7 +1041,10 @@ export default function Home({ user, setUser, onLogout }) {
                 onRecall={recall}
                 onDelete={deleteMessage}
                 onToggleFlag={toggleFlag}
-                onBack={() => setActive(null)}
+                onBack={() => {
+                  setActive(null)
+                  loadConversations().catch(() => {})
+                }}
                 placeholder={isMobile ? '输入消息…' : undefined}
                 peerTyping={peerTyping}
                 onTyping={sendTyping}

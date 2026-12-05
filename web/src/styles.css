@@ -3698,3 +3698,70 @@ html[data-theme='dark'] .at-badge {
 }
 .at-item.close { color: var(--text-3); }
 html[data-theme='dark'] .at-item { background: #1c1c1e; color: #fff; }
+
+/* 成员面板顶部：厅头像 + 厅名 */
+.member-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 12px;
+}
+.member-avatar {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: none;
+  flex: none;
+}
+.member-avatar-edit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: #0a84ff;
+  color: #fff;
+  font-size: 10px;
+  line-height: 18px;
+  text-align: center;
+}
+html[data-theme='dark'] .member-avatar-edit { background: #0a84ff; color: #fff; }
+
+.member-head-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.member-title {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+.name-pen {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font-size: 12px;
+  color: #0a84ff;
+}
+.name-edit { display: flex; align-items: center; gap: 8px; }
+.name-input {
+  flex: 1;
+  min-width: 0;
+  border: 0.5px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 14px;
+  background: #fff;
+  color: var(--text);
+}
+html[data-theme='dark'] .name-input { background: #1c1c1e; color: #fff; }
+.name-save {
+  flex: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  background: #0a84ff;
+  color: #fff;
+}
