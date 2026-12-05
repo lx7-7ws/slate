@@ -565,7 +565,7 @@ input {
 }
 
 .bubble {
-  max-width: min(70%, 560px);
+  max-width: min(560px, 72%);
   padding: 9px 13px;
   border-radius: 10px;
   font-size: 14px;
@@ -1105,7 +1105,7 @@ input {
 }
 
 .shell.mobile .bubble {
-  max-width: 76%;
+  max-width: 72vw;
   border-radius: 14px;
 }
 
@@ -3649,8 +3649,8 @@ html[data-theme='dark'] .member-btn.danger { background: rgba(255, 69, 58, 0.16)
 .group-create-bar .btn { width: 100%; height: 42px; border-radius: 12px; }
 
 /* 群里别人的消息：头像 + 名字 + 气泡竖排 */
-.bubble-col { display: flex; flex-direction: column; align-items: flex-start; max-width: 76%; }
-.bubble-col .bubble { max-width: 100%; }
+.bubble-col { display: flex; flex-direction: column; align-items: flex-start; max-width: min(560px, 72vw); }
+.bubble-col .bubble { max-width: min(560px, 72vw); }
 .msg-sender {
   font-size: 11px;
   color: var(--text-3);
