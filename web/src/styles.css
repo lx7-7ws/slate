@@ -1259,9 +1259,9 @@ input {
   body {
     height: 100%;
   }
-  /* #root 靠 inset:0 铺满，别用 dvh（iOS 的 dvh 会报小，整页会短一截） */
+  /* iOS 的 dvh 会报小（整页短一截、输入栏悬空），统一用 100vh */
   #root {
-    height: auto;
+    height: 100vh;
   }
 }
 
@@ -3050,7 +3050,11 @@ body {
 
 #root {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100vh;
   overflow: hidden;
 }
 
@@ -3361,4 +3365,10 @@ body {
 .shell.mobile .content-head {
   height: calc(54px + env(safe-area-inset-top));
   padding-top: env(safe-area-inset-top);
+}
+
+
+/* 兜底：输入栏永远贴着可视区底部 */
+.shell.mobile {
+  min-height: 100vh;
 }
