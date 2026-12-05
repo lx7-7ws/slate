@@ -1116,14 +1116,12 @@ export default function Home({ user, setUser, onLogout }) {
       const t = e.touches && e.touches[0]
       if (!t || !pullRef.current.on) return
       const dy = t.clientY - pullRef.current.y
-      // 已经停住了：手指往上带就收起来
+      // 已经开着了：手指往上滑，这栏跟着一起收（往下滑就跟着回来），不是一下弹走
       if (pullRef.current.open) {
-        if (dy < -12) {
-          pullRef.current.open = false
-          setPullOpen(false)
-          animate(0, false)
-        }
-        if (dy < 0 && e.cancelable) e.preventDefault()
+        if (e.cancelable) e.preventDefault()
+        const up = -dy
+        const v = 96 - up
+        apply(Math.max(0, Math.min(104, v)))
         return
       }
       if (el.scrollTop > 0) {
@@ -1138,8 +1136,18 @@ export default function Home({ user, setUser, onLogout }) {
     const end = () => {
       if (!pullRef.current.on) return
       pullRef.current.on = false
-      if (pullRef.current.open) return
       const v = pullVal.current
+      // 开着的时候：滑得不够就弹回去，滑得够就收掉
+      if (pullRef.current.open) {
+        if (v <= 40) {
+          pullRef.current.open = false
+          setPullOpen(false)
+          animate(0, false)
+        } else if (Math.abs(v - 96) > 1) {
+          animate(96, true)
+        }
+        return
+      }
       if (v >= 70) {
         // 拉够了：弹到位，末尾轻轻过冲一下再坐实
         pullRef.current.open = true
