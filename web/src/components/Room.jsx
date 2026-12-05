@@ -109,12 +109,12 @@ export default function Room({ onClose }) {
               <path d="M15 5 L8 12 L15 19" strokeLinecap="round" />
             </svg>
           </button>
-          <span className="room-title">房间</span>
+          <span className="room-title">会话</span>
         </div>
 
         <div className="room-body">
           <div className="room-lead">进来，就走。</div>
-          <div className="room-note">这间房没有记录。人走了，话就没了，服务器上什么都不留。</div>
+          <div className="room-note">这次会话没有记录。人走了，话就没了，服务器上什么都不留。</div>
 
           <div className="room-codes">
             {digits.map((d, i) => (
@@ -135,8 +135,8 @@ export default function Room({ onClose }) {
 
           {hint && <div className="room-hint">{hint}</div>}
 
-          <button className="room-primary" onClick={join}>进这间房</button>
-          <button className="room-ghost" onClick={create}>新建一间</button>
+          <button className="room-primary" onClick={join}>进这次会话</button>
+          <button className="room-ghost" onClick={create}>新建会话</button>
         </div>
       </div>
     )
@@ -150,7 +150,7 @@ export default function Room({ onClose }) {
           <div className="room-people">{names.length} 人在里面</div>
         </div>
         <span className="room-spacer" />
-        <button className="room-x" onClick={() => { leave(); onClose() }} aria-label="关掉这间房">✕</button>
+        <button className="room-x" onClick={() => { leave(); onClose() }} aria-label="关掉这次会话">✕</button>
       </div>
 
       <div className="room-msgs" ref={listRef}>

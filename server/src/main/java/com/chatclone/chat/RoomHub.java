@@ -49,10 +49,10 @@ public class RoomHub {
     public String join(String code, Long userId, String name) {
         Room room = rooms.get(code);
         if (room == null) {
-            return "这间房已经没了";
+            return "这次会话已经没了";
         }
         if (room.members.size() >= MAX_MEMBERS && !room.members.containsKey(userId)) {
-            return "这间房满了";
+            return "这次会话满了";
         }
         String old = where.get(userId);
         if (old != null && !old.equals(code)) {
