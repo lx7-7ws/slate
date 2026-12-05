@@ -64,10 +64,10 @@ export default function Playground({ onClose, onNotice }) {
             <path d="M15 5 L8 12 L15 19" strokeLinecap="round" />
           </svg>
         </button>
-        <div className="play-title">Yard</div>
+        <div className="play-title">Shelf</div>
       </div>
 
-      <div className="play-note">Nothing here is for other people.</div>
+      <div className="play-note">工具、玩的，还有几样奇怪的东西。</div>
 
       <div className="drawer-grid">
         {TILES.map((p) => (
