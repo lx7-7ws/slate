@@ -46,7 +46,7 @@ function hitLabel(value) {
   return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`
 }
 
-export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
+export default function ChatPanel({ peerRead = 0,  conv, me, messages, loading, hasMore, onLoadMore, onSend, onSendImage, onSendVoice, onRecall, onToggleFlag, onBack, placeholder, highlightSeq, onOpenHit, peerTyping, onTyping }) {
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
@@ -356,6 +356,12 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
     }
   }
 
+  // 我发的最后一条消息序号：只在它下面显示「已读」
+  let lastMine = 0
+  for (const m of messages) {
+    if (me && m.senderId === me.id && m.seq > lastMine) lastMine = m.seq
+  }
+
   return (
     <div className="chat">
       <div className="chat-head">
@@ -390,7 +396,7 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
       <div className="chat-body" ref={bodyRef} onScroll={handleScroll}>
         {loading && <div className="empty">加载中…</div>}
         {!loading && messages.length === 0 && <div className="empty">还没有消息，说句“你好”吧</div>}
-        {messages.map((message) => {
+        {messages.map((message, index) => {
           const mine = message.senderId === me.id
           const voiceSec =
             message.msgType === 4
@@ -448,6 +454,11 @@ export default function ChatPanel({ conv, me, messages, loading, hasMore, onLoad
               </div>
               <div className="msg-meta">
                 <span className="msg-time">{timeLabel(message.createdAt)}</span>
+                {mine &&
+                  peerRead > 0 &&
+                  message.seq === lastMine &&
+                  peerRead >= message.seq &&
+                  message.msgType !== 3 && <span className="msg-read">已读</span>}
                 {mine && (
                   <button className="msg-recall-btn" onClick={() => onRecall(message)}>
                     撤回

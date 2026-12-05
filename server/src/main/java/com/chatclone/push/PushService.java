@@ -47,6 +47,7 @@ public class PushService {
 
     private final PushSubscriptionRepository repository;
     private final ObjectMapper objectMapper;
+    private final com.chatclone.user.UserSettingsService settingsService;
 
     @Value("${app.storage.root}")
     private String storageRoot;
@@ -156,6 +157,9 @@ public class PushService {
     public void notifyUser(Long userId, String title, String body, String url) {
         if (sender == null) {
             return;
+        }
+        if (settingsService.inQuietHours(userId)) {
+            return; // 免打扰时段：消息照收，不弹
         }
         List<PushSubscriptionEntity> subs = repository.findByUserId(userId);
         for (PushSubscriptionEntity sub : subs) {

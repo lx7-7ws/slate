@@ -6,6 +6,8 @@ import com.chatclone.user.dto.AuthResult;
 import com.chatclone.user.dto.LoginReq;
 import com.chatclone.user.dto.RegisterReq;
 import com.chatclone.user.dto.ResetPasswordReq;
+import com.chatclone.user.dto.SettingsReq;
+import com.chatclone.user.dto.ChangePasswordReq;
 import com.chatclone.user.dto.SecurityReq;
 import com.chatclone.user.dto.UpdateProfileReq;
 import com.chatclone.user.dto.UserVO;
@@ -28,6 +30,26 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+    private final UserSettingsService settingsService;
+
+    @GetMapping("/api/user/settings")
+    public ApiResponse<java.util.Map<String, Object>> settings() {
+        return ApiResponse.ok(settingsService.view(UserContext.require()));
+    }
+
+    @PutMapping("/api/user/settings")
+    public ApiResponse<java.util.Map<String, Object>> updateSettings(@RequestBody SettingsReq req) {
+        Long uid = UserContext.require();
+        settingsService.update(uid, req.getReadReceipt(), req.getSearchable(),
+                req.getQuietEnabled(), req.getQuietStart(), req.getQuietEnd());
+        return ApiResponse.ok(settingsService.view(uid));
+    }
+
+    @PostMapping("/api/user/password")
+    public ApiResponse<Void> changePassword(@Valid @RequestBody ChangePasswordReq req) {
+        userService.changePassword(UserContext.require(), req.getOldPassword(), req.getNewPassword());
+        return ApiResponse.ok(null);
+    }
 
     @PostMapping("/api/auth/register")
     public ApiResponse<AuthResult> register(@Valid @RequestBody RegisterReq req) {

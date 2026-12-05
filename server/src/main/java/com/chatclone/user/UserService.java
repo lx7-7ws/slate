@@ -33,6 +33,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final FriendRepository friendRepository;
     private final JwtUtil jwtUtil;
+    private final UserSettingsService settingsService;
 
     @Transactional
     public AuthResult register(RegisterReq req) {
@@ -197,9 +198,33 @@ public class UserService {
             return List.of();
         }
         return userRepository.search(kw, selfId).stream()
+                .filter(u -> visibleTo(u, selfId))
                 .limit(SEARCH_LIMIT)
                 .map(u -> toVO(u, selfId))
                 .toList();
+    }
+
+    /** 对方是否愿意被搜到：0 谁都不行，1 所有人，2 仅好友 */
+    private boolean visibleTo(UserEntity target, Long selfId) {
+        Integer mode = settingsService.get(target.getId()).getSearchable();
+        if (mode == null || mode == 1) return true;
+        if (mode == 0) return false;
+        return friendRepository.existsByUserIdAndFriendIdAndStatus(target.getId(), selfId, 1);
+    }
+
+    @Transactional
+    public void changePassword(Long userId, String oldPassword, String newPassword) {
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new BizException(ErrorCode.NOT_FOUND, "用户不存在"));
+        if (!ENCODER.matches(oldPassword, user.getPasswordHash())) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "原密码不对");
+        }
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "新密码至少 6 位");
+        }
+        user.setPasswordHash(ENCODER.encode(newPassword));
+        user.setUpdatedAt(LocalDateTime.now());
+        userRepository.save(user);
     }
 
     public UserVO toVO(UserEntity user, Long viewerId) {

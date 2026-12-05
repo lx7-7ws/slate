@@ -96,6 +96,84 @@ export default function Home({ user, setUser, onLogout }) {
     return () => window.clearTimeout(t)
   }, [isMobile])
 
+  // 个人设置：已读回执 / 谁能搜到我 / 免打扰 / 字号
+  const [prefs, setPrefs] = useState({
+    readReceipt: true,
+    searchable: 1,
+    quietEnabled: false,
+    quietStart: '23:00',
+    quietEnd: '08:00'
+  })
+  const [quietOpen, setQuietOpen] = useState(false)
+  const [pwdOpen, setPwdOpen] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
+  const [pwdForm, setPwdForm] = useState({ old: '', next: '' })
+  const [pwdErr, setPwdErr] = useState('')
+  const [pwdBusy, setPwdBusy] = useState(false)
+  const [fs, setFs] = useState(() => localStorage.getItem('slate.fs') || 'normal')
+  const [peerRead, setPeerRead] = useState(0)
+
+  useEffect(() => {
+    api.settings().then(setPrefs).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (fs === 'normal') document.documentElement.removeAttribute('data-fs')
+    else document.documentElement.setAttribute('data-fs', fs)
+  }, [fs])
+
+  async function patchPrefs(patch) {
+    const next = { ...prefs, ...patch }
+    setPrefs(next)
+    try {
+      await api.saveSettings(patch)
+    } catch (err) {
+      notify('没存上：' + err.message)
+    }
+  }
+
+  function cycleRead() {
+    patchPrefs({ readReceipt: !prefs.readReceipt })
+  }
+
+  function cycleSearchable() {
+    const order = [1, 2, 0]
+    const cur = order.indexOf(prefs.searchable)
+    patchPrefs({ searchable: order[(cur + 1) % 3] })
+  }
+
+  function cycleFont() {
+    const order = ['small', 'normal', 'large']
+    const cur = order.indexOf(fs)
+    const next = order[(cur + 1) % 3]
+    setFs(next)
+    localStorage.setItem('slate.fs', next)
+  }
+
+  function clearCache() {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('slate.convs.'))
+      .forEach((k) => localStorage.removeItem(k))
+    notify('本地缓存清了，正在重新加载')
+    window.setTimeout(() => window.location.reload(), 700)
+  }
+
+  async function doChangePassword(e) {
+    e.preventDefault()
+    setPwdErr('')
+    setPwdBusy(true)
+    try {
+      await api.changePassword({ oldPassword: pwdForm.old, newPassword: pwdForm.next })
+      setPwdOpen(false)
+      setPwdForm({ old: '', next: '' })
+      notify('密码改了，下次用新密码登录')
+    } catch (err) {
+      setPwdErr(err.message)
+    } finally {
+      setPwdBusy(false)
+    }
+  }
+
   // 导出我的数据
   const [exporting, setExporting] = useState(false)
 
@@ -238,6 +316,12 @@ export default function Home({ user, setUser, onLogout }) {
 
   activeRef.current = active
 
+  // 换会话就清掉上一个人的已读位点
+  const activeKey = active ? active.conversationId || active.id : 0
+  useEffect(() => {
+    setPeerRead(0)
+  }, [activeKey])
+
   function notify(message) {
     setToast(message)
     window.clearTimeout(timerRef.current)
@@ -359,6 +443,20 @@ export default function Home({ user, setUser, onLogout }) {
     const tick = window.setInterval(() => {
       reload()
       loadConversations()
+      // 顺带补一下当前会话：长连接偶尔悄悄断掉时，30 秒内也能补齐最新消息
+      const cur = activeRef.current
+      if (cur) {
+        api.messages(cur.conversationId)
+          .then((rows) => {
+            if (!rows.length) return
+            setMessages((prev) => {
+              const bySeq = new Map(prev.map((m) => [String(m.seq), m]))
+              rows.forEach((m) => bySeq.set(String(m.seq), m))
+              return Array.from(bySeq.values()).sort((a, b) => Number(a.seq) - Number(b.seq))
+            })
+          })
+          .catch(() => {})
+      }
     }, 30000)
     return () => window.clearInterval(tick)
   }, [])
@@ -427,6 +525,15 @@ export default function Home({ user, setUser, onLogout }) {
             )
           )
           loadConversations()
+          return
+        }
+        if (payload.event === 'read' && payload.data) {
+          const d = payload.data
+          const cur = activeRef.current
+          const curId = cur ? cur.conversationId || cur.id : 0
+          if (cur && String(curId) === String(d.conversationId)) {
+            setPeerRead(Number(d.lastReadSeq || 0))
+          }
           return
         }
         if (payload.event === 'typing' && payload.data) {
@@ -875,6 +982,7 @@ export default function Home({ user, setUser, onLogout }) {
                 placeholder={isMobile ? '输入消息…' : undefined}
                 peerTyping={peerTyping}
                 onTyping={sendTyping}
+                peerRead={peerRead}
               />
             </>
           ) : (
@@ -1126,6 +1234,31 @@ export default function Home({ user, setUser, onLogout }) {
             </button>
             <button
               className="set-row"
+              onClick={cycleRead}
+            >
+              <span>已读回执</span>
+              <span className="set-val">{prefs.readReceipt ? '对方能看到' : '对方看不到'}</span>
+            </button>
+            <button className="set-row" onClick={cycleSearchable}>
+              <span>谁能搜到我</span>
+              <span className="set-val">
+                {prefs.searchable === 1 ? '所有人' : prefs.searchable === 2 ? '仅好友' : '谁都不能'}
+              </span>
+            </button>
+            <button className="set-row" onClick={() => setQuietOpen(true)}>
+              <span>免打扰时段</span>
+              <span className="set-val">
+                {prefs.quietEnabled ? `${prefs.quietStart}–${prefs.quietEnd}` : '关'}
+              </span>
+            </button>
+            <button className="set-row" onClick={cycleFont}>
+              <span>字号</span>
+              <span className="set-val">
+                {fs === 'small' ? '小' : fs === 'large' ? '大' : '标准'}
+              </span>
+            </button>
+            <button
+              className="set-row"
               onClick={() => {
                 setSettingsOpen(false)
                 openSecurity()
@@ -1138,9 +1271,110 @@ export default function Home({ user, setUser, onLogout }) {
               <span>导出我的数据</span>
               <span className="set-val">{exporting ? '打包中…' : '›'}</span>
             </button>
+            <button className="set-row" onClick={() => setPwdOpen(true)}>
+              <span>修改密码</span>
+              <span className="set-val">›</span>
+            </button>
+            <button className="set-row" onClick={clearCache}>
+              <span>清除本地缓存</span>
+              <span className="set-val">›</span>
+            </button>
+            <button className="set-row" onClick={() => setAboutOpen(true)}>
+              <span>关于 Slate</span>
+              <span className="set-val">›</span>
+            </button>
             <button className="set-row danger" onClick={doLogout}>
               <span>退出登录</span>
             </button>
+          </div>
+        </div>
+      )}
+
+      {quietOpen && (
+        <div className="modal-mask" onClick={() => setQuietOpen(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="title">免打扰时段</div>
+            <div className="modal-note">这段时间里不弹通知，消息照样进列表。</div>
+            <div className="field">
+              <label>开启</label>
+              <input
+                type="checkbox"
+                checked={prefs.quietEnabled}
+                onChange={(e) => patchPrefs({ quietEnabled: e.target.checked })}
+              />
+            </div>
+            <div className="field">
+              <label>从</label>
+              <input
+                type="time"
+                value={prefs.quietStart}
+                onChange={(e) => patchPrefs({ quietStart: e.target.value })}
+              />
+            </div>
+            <div className="field">
+              <label>到</label>
+              <input
+                type="time"
+                value={prefs.quietEnd}
+                onChange={(e) => patchPrefs({ quietEnd: e.target.value })}
+              />
+            </div>
+            <div className="ops">
+              <button className="btn" type="button" onClick={() => setQuietOpen(false)}>
+                完成
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pwdOpen && (
+        <div className="modal-mask" onClick={() => setPwdOpen(false)}>
+          <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={doChangePassword}>
+            <div className="title">修改密码</div>
+            <div className="field">
+              <label>原密码</label>
+              <input
+                type="password"
+                value={pwdForm.old}
+                onChange={(e) => setPwdForm({ ...pwdForm, old: e.target.value })}
+              />
+            </div>
+            <div className="field">
+              <label>新密码</label>
+              <input
+                type="password"
+                value={pwdForm.next}
+                onChange={(e) => setPwdForm({ ...pwdForm, next: e.target.value })}
+                placeholder="至少 6 位"
+              />
+            </div>
+            <div className="form-error">{pwdErr}</div>
+            <div className="ops">
+              <button className="btn ghost" type="button" onClick={() => setPwdOpen(false)}>
+                取消
+              </button>
+              <button className="btn" type="submit" disabled={pwdBusy}>
+                {pwdBusy ? '请稍候…' : '保存'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {aboutOpen && (
+        <div className="modal-mask" onClick={() => setAboutOpen(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="title">关于 Slate</div>
+            <div className="modal-note">
+              一个人的聊天工具。消息和图片都放在自己的服务器上，不经过别人的云。
+            </div>
+            <div className="modal-note">版本 1.0 · 数据存在你自己的服务器</div>
+            <div className="ops">
+              <button className="btn" type="button" onClick={() => setAboutOpen(false)}>
+                知道了
+              </button>
+            </div>
           </div>
         </div>
       )}

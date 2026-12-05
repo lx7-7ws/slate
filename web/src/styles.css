@@ -3294,3 +3294,32 @@ html[data-theme='dark'] .perm-icon {
   font-size: 14px;
   color: var(--text-3);
 }
+
+
+/* ========== 字号三档 ========== */
+html[data-fs='small'] { --fs-mul: 0.9; }
+html[data-fs='large'] { --fs-mul: 1.12; }
+
+.bubble { font-size: calc(14px * var(--fs-mul, 1)); }
+.shell.mobile .bubble { font-size: calc(15px * var(--fs-mul, 1)); }
+.row .title { font-size: calc(14px * var(--fs-mul, 1)); }
+.shell.mobile .row .title { font-size: calc(16px * var(--fs-mul, 1)); }
+.row .desc { font-size: calc(12px * var(--fs-mul, 1)); }
+.shell.mobile .chat-input textarea { font-size: calc(16px * var(--fs-mul, 1)); }
+.msg-time { font-size: calc(11px * var(--fs-mul, 1)); }
+
+/* 已读小字 */
+.msg-read {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-left: 6px;
+}
+
+/* 设置里的小标题分组 */
+.set-group {
+  padding: 14px 18px 6px;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  text-align: left;
+}

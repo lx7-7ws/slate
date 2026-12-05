@@ -33,6 +33,7 @@ public class ChatService {
     private static final int SINGLE = 1;
     private static final int DEFAULT_PAGE = 30;
 
+    private final com.chatclone.user.UserSettingsService settingsService;
     private final ConversationRepository conversationRepository;
     private final ConversationMemberRepository memberRepository;
     private final MessageRepository messageRepository;
@@ -328,7 +329,6 @@ public class ChatService {
         return vo;
     }
 
-    @Transactional
     public void markRead(Long userId, Long conversationId, Long seq) {
         ConversationMemberEntity member = requireMember(conversationId, userId);
         long target = seq == null ? conversationRepository.findById(conversationId)
@@ -336,6 +336,9 @@ public class ChatService {
         if (target > member.getLastReadSeq()) {
             member.setLastReadSeq(target);
             memberRepository.save(member);
+            if (!settingsService.readReceiptOn(userId)) {
+                return; // 关了已读回执：位点照记，只是不告诉对方读到哪了
+            }
             for (Long memberId : memberIdsOf(conversationId)) {
                 if (!memberId.equals(userId)) {
                     wsHub.push(memberId, "read", Map.of(
