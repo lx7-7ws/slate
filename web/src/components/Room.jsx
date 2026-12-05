@@ -138,8 +138,6 @@ export default function Room({ onClose }) {
           <button className="room-primary" onClick={join}>进这间房</button>
           <button className="room-ghost" onClick={create}>新建一间</button>
         </div>
-
-        <div className="room-foot">对面可以截图。这一条我挡不住。</div>
       </div>
     )
   }
