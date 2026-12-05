@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 // 后院：钥匙孔进来。这里是 Slate 不对外的一块地方，功能和小玩法都装在这排柜子里。
 // 每个东西一张独立横卡：左边一张图（用户自己传），右边是名字和状态。
 
@@ -41,6 +43,13 @@ const ICONS = {
       <path d="M9.4 8.2a5.6 5.6 0 0 1 0 7.6M13.4 5.4a10 10 0 0 1 0 13.2M17.4 3.4a14 14 0 0 1 0 17.2" />
     </svg>
   ),
+  jitui: (
+    <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
+      <path d="M13.6 15.4a5.2 4.6 0 1 0-6.4-6.4" />
+      <path d="M9.6 13.4 17 20.8" />
+      <path d="M17 20.8l1.9-1.9-5.4-5.4" />
+    </svg>
+  ),
   sheet: (
     <svg viewBox="0 0 24 24" width="24" height="24" {...S}>
       <path d="M5.4 4.6h9.6l4 4v10.8H5.4z" />
@@ -50,6 +59,7 @@ const ICONS = {
 }
 
 const TILES = [
+  { key: 'jitui', name: '鸡腿跑酷', img: '', url: 'https://4mfpmww0dnasz.doubao.link/app/app_17hsuycmdtn', state: '玩' },
   { key: 'plate', state: '未开', name: '门牌号', img: '' },
   { key: 'quiet', state: '未开', name: '静默', img: '' },
   { key: 'room', state: '未开', name: '两小时的厅', img: '' },
@@ -60,6 +70,23 @@ const TILES = [
 ]
 
 export default function Playground({ onClose, onNotice }) {
+  const [link, setLink] = useState(null)
+  const [copied, setCopied] = useState(false)
+
+  const copy = async (u) => {
+    try {
+      await navigator.clipboard.writeText(u)
+    } catch (e) {
+      const el = document.createElement('textarea')
+      el.value = u
+      document.body.appendChild(el)
+      el.select()
+      document.execCommand('copy')
+      el.remove()
+    }
+    setCopied(true)
+  }
+
   return (
     <div className="play-page">
       <div className="play-head">
@@ -77,15 +104,18 @@ export default function Playground({ onClose, onNotice }) {
         {TILES.map((p) => (
           <button
             key={p.key}
-            className="drawer"
-            onClick={() => onNotice && onNotice('「' + p.name + '」还没开')}
+            className={'drawer' + (p.url ? ' live' : '')}
+            onClick={() => {
+              if (p.url) { setLink(p); setCopied(false); return }
+              onNotice && onNotice('「' + p.name + '」还没开')
+            }}
           >
             <div className="drawer-img">
               {p.img ? <img src={p.img} alt="" /> : ICONS[p.key]}
             </div>
             <div className="drawer-foot">
               <span className="drawer-name">{p.name}</span>
-              <span className="drawer-state">{p.state}</span>
+              <span className={'drawer-state' + (p.url ? ' on' : '')}>{p.state}</span>
             </div>
           </button>
         ))}
@@ -103,6 +133,22 @@ export default function Playground({ onClose, onNotice }) {
           </div>
         </button>
       </div>
+
+      {link && (
+        <div className="link-mask" onClick={() => setLink(null)}>
+          <div className="link-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="link-title">{link.name}</div>
+            <div className="link-desc">这个游戏是网页版的。复制下面这串，去浏览器打开就能玩。</div>
+            <div className="link-url">{link.url}</div>
+            <button className="link-copy" onClick={() => copy(link.url)}>
+              {copied ? '已复制' : '复制链接'}
+            </button>
+            <button className="link-open" onClick={() => { window.open(link.url, '_blank') }}>
+              直接打开
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
