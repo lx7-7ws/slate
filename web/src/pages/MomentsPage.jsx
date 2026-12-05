@@ -15,7 +15,7 @@ function timeText(value) {
   return `${date.getMonth() + 1}月${date.getDate()}日`
 }
 
-export default function MomentsPage({ me, composeTick = 0 }) {
+export default function MomentsPage({ me, composerOpen = false }) {
   const [moments, setMoments] = useState([])
   const [loading, setLoading] = useState(true)
   const [text, setText] = useState('')
@@ -27,14 +27,13 @@ export default function MomentsPage({ me, composeTick = 0 }) {
   const [error, setError] = useState('')
   const composerRef = useRef(null)
 
-  // 顶栏那支笔点一下，光标直接落到发布框
+  // 顶栏 ＋ 展开后，光标直接落到发布框
   useEffect(() => {
-    if (!composeTick) return
+    if (!composerOpen) return
     const el = composerRef.current
     if (!el) return
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    window.setTimeout(() => el.focus({ preventScroll: true }), 260)
-  }, [composeTick])
+    window.setTimeout(() => el.focus({ preventScroll: true }), 120)
+  }, [composerOpen])
   const [preview, setPreview] = useState(null)
   const [images, setImages] = useState([])
   const [uploading, setUploading] = useState(false)
@@ -134,6 +133,7 @@ export default function MomentsPage({ me, composeTick = 0 }) {
 
       <div className="content-body">
         <div className="scroll">
+          {composerOpen && (
           <div className="publish-box">
             <textarea
               value={text}
@@ -190,6 +190,7 @@ export default function MomentsPage({ me, composeTick = 0 }) {
               </button>
             </div>
           </div>
+          )}
 
           {error && <div className="form-error">{error}</div>}
           {loading && <div className="empty">加载中…</div>}
