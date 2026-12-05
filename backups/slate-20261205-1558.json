@@ -1,0 +1,1210 @@
+{
+  "app" : "Slate",
+  "scope" : "整库备份",
+  "format" : "tagged-rows（每行含 __table 字段，恢复时逐表 INSERT）",
+  "rowCount" : 127,
+  "rows" : [ {
+    "__table" : "users",
+    "id" : "404125462827110400",
+    "username" : "alice_1796351018",
+    "password_hash" : "$2a$10$ggqRCfTVj2sEyKYW0ctZteoSPUtf33Rlb60ovTaczDxSyFoknJ7Yu",
+    "nickname" : "阿黎",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:23:38.624495",
+    "updated_at" : "2026-12-04 10:23:38.624495"
+  }, {
+    "__table" : "users",
+    "id" : "404125464613883904",
+    "username" : "bob_1796351018",
+    "password_hash" : "$2a$10$4WrmPkzN0QFR9GNok8rb0uJTyLoYjb9Xrzs9LlXQzzcwwlXlBlyYS",
+    "nickname" : "小博",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:23:39.052953",
+    "updated_at" : "2026-12-04 10:23:39.052953"
+  }, {
+    "__table" : "users",
+    "id" : "404125634680328192",
+    "username" : "demo_lily",
+    "password_hash" : "$2a$10$ae672rsORx5VD4fTMjDBT.1aF8L73iDGVKpvP0KEMBKRG8FlK95cu",
+    "nickname" : "林小满",
+    "avatar" : "/files/49fa707d211f4249ab5a8662a76ebc9e.jpg",
+    "bio" : "别把话憋在心里。",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:24:19.599931",
+    "updated_at" : "2026-12-05 00:58:02.415321",
+    "security_question" : "我哪年出生",
+    "security_answer_hash" : "a20a2b7bb0842d5cf8a0c06c626421fd51ec103925c1819a51271f2779afa730"
+  }, {
+    "__table" : "users",
+    "id" : "404125707594108928",
+    "username" : "zhouye",
+    "password_hash" : "$2a$10$UUUcdCr/hXUmca3DFHLeL..Oh4311OxTQQIauFHeC.yInDeOf8mFy",
+    "nickname" : "周野",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:24:36.983369",
+    "updated_at" : "2026-12-04 10:24:36.983369"
+  }, {
+    "__table" : "users",
+    "id" : "404125709108252672",
+    "username" : "chenyu",
+    "password_hash" : "$2a$10$Gwteer2ZB2mOEm91Xrtt0.feie93S.P/MB3daCXWEEngjU9u2gdQi",
+    "nickname" : "陈屿",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:24:37.344583",
+    "updated_at" : "2026-12-04 10:24:37.344583"
+  }, {
+    "__table" : "users",
+    "id" : "404125710584647680",
+    "username" : "sunian",
+    "password_hash" : "$2a$10$uxrk3OfMMFcfQ/mKubfB/uzdjphTTUeNV0LbmEUQEIM23ScIVlSVu",
+    "nickname" : "苏念",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:24:37.696028",
+    "updated_at" : "2026-12-04 10:24:37.696028"
+  }, {
+    "__table" : "users",
+    "id" : "404135636069519360",
+    "username" : "newbie_110404",
+    "password_hash" : "$2a$10$89P3OLDGjhqE8LA/aolfEOyfpOWRjZzLaz8aagENiKaEFM1ss1Uiy",
+    "nickname" : "新注册用户",
+    "status" : 1,
+    "created_at" : "2026-12-04 11:04:04.116659",
+    "updated_at" : "2026-12-04 11:04:04.116659"
+  }, {
+    "__table" : "users",
+    "id" : "404137343579066368",
+    "username" : "oneporthu",
+    "password_hash" : "$2a$10$brLBxZLDEpiUomVvoY9G8O7OH9OWMYix//PyKlNtQ5ymwDb8iax3W",
+    "nickname" : "单端口测试",
+    "status" : 1,
+    "created_at" : "2026-12-04 11:10:51.218472",
+    "updated_at" : "2026-12-04 11:10:51.218472"
+  }, {
+    "__table" : "users",
+    "id" : "404233190375428096",
+    "username" : "visitor_96376702",
+    "password_hash" : "$2a$10$ChaS02l.AhOfVV4/NncaTOTvZaQXXRVacoQMkng9wbyy55OaG4JTy",
+    "nickname" : "访客小明",
+    "status" : 1,
+    "created_at" : "2026-12-04 17:31:42.875245",
+    "updated_at" : "2026-12-04 17:31:42.875245"
+  }, {
+    "__table" : "friends",
+    "id" : "404125469047263232",
+    "user_id" : "404125464613883904",
+    "friend_id" : "404125462827110400",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:23:40.109273"
+  }, {
+    "__table" : "friends",
+    "id" : "404125469126955008",
+    "user_id" : "404125462827110400",
+    "friend_id" : "404125464613883904",
+    "remark" : "同事小博",
+    "status" : 2,
+    "created_at" : "2026-12-04 10:23:40.128126"
+  }, {
+    "__table" : "friends",
+    "id" : "404125712606302208",
+    "user_id" : "404125634680328192",
+    "friend_id" : "404125709108252672",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:24:38.17803"
+  }, {
+    "__table" : "friends",
+    "id" : "404125712618885120",
+    "user_id" : "404125709108252672",
+    "friend_id" : "404125634680328192",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:24:38.181272"
+  }, {
+    "__table" : "friends",
+    "id" : "404125712665022464",
+    "user_id" : "404125634680328192",
+    "friend_id" : "404125707594108928",
+    "remark" : "老周",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:24:38.192387"
+  }, {
+    "__table" : "friends",
+    "id" : "404125712673411072",
+    "user_id" : "404125707594108928",
+    "friend_id" : "404125634680328192",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:24:38.194925"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404125467575062528",
+    "from_user_id" : "404125462827110400",
+    "to_user_id" : "404125464613883904",
+    "message" : "你好，我是阿黎",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:23:39.758647",
+    "handled_at" : "2026-12-04 10:23:40.104007"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404125472138465280",
+    "from_user_id" : "404125462827110400",
+    "to_user_id" : "404125464613883904",
+    "status" : 0,
+    "created_at" : "2026-12-04 10:23:40.846565"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404125709020172288",
+    "from_user_id" : "404125707594108928",
+    "to_user_id" : "404125634680328192",
+    "message" : "我是周野",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:24:37.32335",
+    "handled_at" : "2026-12-04 10:24:38.190203"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404125710496567296",
+    "from_user_id" : "404125709108252672",
+    "to_user_id" : "404125634680328192",
+    "message" : "我是陈屿",
+    "status" : 1,
+    "created_at" : "2026-12-04 10:24:37.675188",
+    "handled_at" : "2026-12-04 10:24:38.176261"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404125711989739520",
+    "from_user_id" : "404125710584647680",
+    "to_user_id" : "404125634680328192",
+    "message" : "我是苏念",
+    "status" : 2,
+    "created_at" : "2026-12-04 10:24:38.031048",
+    "handled_at" : "2026-12-04 17:31:56.435197"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404233191457558528",
+    "from_user_id" : "404233190375428096",
+    "to_user_id" : "404125634680328192",
+    "message" : "我是访客小明",
+    "status" : 2,
+    "created_at" : "2026-12-04 17:31:43.133459",
+    "handled_at" : "2026-12-04 17:31:56.377829"
+  }, {
+    "__table" : "friend_requests",
+    "id" : "404233288186597376",
+    "from_user_id" : "404233190375428096",
+    "to_user_id" : "404125634680328192",
+    "message" : "实时推送测试",
+    "status" : 0,
+    "created_at" : "2026-12-04 17:32:06.195723"
+  }, {
+    "__table" : "conversations",
+    "id" : "404126611802165248",
+    "conv_type" : 1,
+    "last_seq" : "92",
+    "created_at" : "2026-12-04 18:28:12.560486",
+    "updated_at" : "2026-12-05 14:29:28.099593"
+  }, {
+    "__table" : "conversation_members",
+    "id" : "404126611911217152",
+    "conversation_id" : "404126611802165248",
+    "user_id" : "404125634680328192",
+    "last_read_seq" : "92",
+    "joined_at" : "2026-12-04 18:28:12.560486"
+  }, {
+    "__table" : "conversation_members",
+    "id" : "404126611919605760",
+    "conversation_id" : "404126611802165248",
+    "user_id" : "404125707594108928",
+    "last_read_seq" : "89",
+    "joined_at" : "2026-12-04 18:28:12.560486"
+  }, {
+    "__table" : "messages",
+    "id" : "404126612963987456",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "在吗？",
+    "seq" : "1",
+    "status" : 1,
+    "created_at" : "2026-12-04 18:28:12.840384"
+  }, {
+    "__table" : "messages",
+    "id" : "404126613265977344",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "刚看到你发的朋友圈",
+    "seq" : "2",
+    "status" : 1,
+    "created_at" : "2026-12-04 18:28:12.913003"
+  }, {
+    "__table" : "messages",
+    "id" : "404126613601521664",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "晚上一起吃饭？",
+    "seq" : "3",
+    "status" : 1,
+    "created_at" : "2026-12-04 18:28:12.992058"
+  }, {
+    "__table" : "messages",
+    "id" : "404126615346352128",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125707594108928",
+    "msg_type" : 1,
+    "content" : "在的，几点？",
+    "seq" : "4",
+    "status" : 1,
+    "created_at" : "2026-12-04 18:28:13.408474"
+  }, {
+    "__table" : "messages",
+    "id" : "404127013406773248",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125707594108928",
+    "msg_type" : 1,
+    "content" : "八点行不行？我订个位置",
+    "seq" : "5",
+    "status" : 1,
+    "created_at" : "2026-12-04 18:29:48.313702"
+  }, {
+    "__table" : "messages",
+    "id" : "404127083296460800",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "好，就八点见",
+    "seq" : "6",
+    "status" : 1,
+    "created_at" : "2026-12-04 18:30:04.976512"
+  }, {
+    "__table" : "messages",
+    "id" : "404132812296294400",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "工作台已经接上真实后端了，这条是真发的",
+    "seq" : "7",
+    "status" : 1,
+    "created_at" : "2026-12-04 18:52:50.87656"
+  }, {
+    "__table" : "messages",
+    "id" : "404139766657847296",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 3,
+    "seq" : "8",
+    "status" : 2,
+    "created_at" : "2026-12-04 19:20:28.925766"
+  }, {
+    "__table" : "messages",
+    "id" : "404139787843276800",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 3,
+    "seq" : "9",
+    "status" : 2,
+    "created_at" : "2026-12-04 19:20:33.97623"
+  }, {
+    "__table" : "messages",
+    "id" : "404139828267978752",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "这条不该被老周撤回",
+    "seq" : "10",
+    "status" : 1,
+    "created_at" : "2026-12-04 19:20:43.614813"
+  }, {
+    "__table" : "messages",
+    "id" : "404139830482571264",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 2,
+    "content" : "/files/4d9dec510c074862b117f7fdc78c2f3c.png",
+    "seq" : "11",
+    "status" : 1,
+    "created_at" : "2026-12-04 19:20:44.142224"
+  }, {
+    "__table" : "messages",
+    "id" : "404328891117735936",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125707594108928",
+    "msg_type" : 1,
+    "content" : "横幅测试：你现在不在这个会话里",
+    "seq" : "12",
+    "status" : 1,
+    "created_at" : "2026-12-05 07:51:59.710858"
+  }, {
+    "__table" : "messages",
+    "id" : "404330349762449408",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125707594108928",
+    "msg_type" : 1,
+    "content" : "横幅测试：你现在不在这个会话里",
+    "seq" : "13",
+    "status" : 1,
+    "created_at" : "2026-12-05 07:57:47.478274"
+  }, {
+    "__table" : "messages",
+    "id" : "404331216184020992",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125707594108928",
+    "msg_type" : 1,
+    "content" : "横幅测试：你现在不在这个会话里",
+    "seq" : "14",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:01:14.049448"
+  }, {
+    "__table" : "messages",
+    "id" : "404331406412484608",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125707594108928",
+    "msg_type" : 1,
+    "content" : "横幅测试：你现在不在这个会话里",
+    "seq" : "15",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:01:59.403195"
+  }, {
+    "__table" : "messages",
+    "id" : "404331515665715200",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125707594108928",
+    "msg_type" : 1,
+    "content" : "横幅测试：你现在不在这个会话里",
+    "seq" : "16",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:02:25.451171"
+  }, {
+    "__table" : "messages",
+    "id" : "404335734682554368",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125707594108928",
+    "msg_type" : 4,
+    "content" : "/files/10f6825f70fc4df59c5d5930e95947c7.m4a|3",
+    "seq" : "17",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:19:11.343023"
+  }, {
+    "__table" : "messages",
+    "id" : "404335735269756928",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 4,
+    "content" : "/files/10f6825f70fc4df59c5d5930e95947c7.m4a|8",
+    "seq" : "18",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:19:11.483188"
+  }, {
+    "__table" : "messages",
+    "id" : "404343454047408128",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第1条 晚上好呀",
+    "seq" : "19",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:51.78374"
+  }, {
+    "__table" : "messages",
+    "id" : "404343454462644224",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第2条 晚上好呀",
+    "seq" : "20",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:51.882466"
+  }, {
+    "__table" : "messages",
+    "id" : "404343454680748032",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第3条 晚上好呀",
+    "seq" : "21",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:51.934761"
+  }, {
+    "__table" : "messages",
+    "id" : "404343454898851840",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第4条 晚上好呀",
+    "seq" : "22",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:51.986459"
+  }, {
+    "__table" : "messages",
+    "id" : "404343455129538560",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第5条 晚上好呀",
+    "seq" : "23",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.041444"
+  }, {
+    "__table" : "messages",
+    "id" : "404343455372808192",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第6条 晚上好呀",
+    "seq" : "24",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.099335"
+  }, {
+    "__table" : "messages",
+    "id" : "404343455616077824",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第7条 晚上好呀",
+    "seq" : "25",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.157735"
+  }, {
+    "__table" : "messages",
+    "id" : "404343455838375936",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第8条 晚上好呀",
+    "seq" : "26",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.210132"
+  }, {
+    "__table" : "messages",
+    "id" : "404343456035508224",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第9条 晚上好呀",
+    "seq" : "27",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.257584"
+  }, {
+    "__table" : "messages",
+    "id" : "404343456278777856",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第10条 晚上好呀",
+    "seq" : "28",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.31585"
+  }, {
+    "__table" : "messages",
+    "id" : "404343456509464576",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第11条 晚上好呀",
+    "seq" : "29",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.370456"
+  }, {
+    "__table" : "messages",
+    "id" : "404343456694013952",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第12条 晚上好呀",
+    "seq" : "30",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.414823"
+  }, {
+    "__table" : "messages",
+    "id" : "404343456882757632",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第13条 晚上好呀",
+    "seq" : "31",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.459119"
+  }, {
+    "__table" : "messages",
+    "id" : "404343457042141184",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第14条 晚上好呀",
+    "seq" : "32",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.497622"
+  }, {
+    "__table" : "messages",
+    "id" : "404343457205719040",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第15条 晚上好呀",
+    "seq" : "33",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.536594"
+  }, {
+    "__table" : "messages",
+    "id" : "404343457365102592",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第16条 晚上好呀",
+    "seq" : "34",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.574461"
+  }, {
+    "__table" : "messages",
+    "id" : "404343457537069056",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第17条 晚上好呀",
+    "seq" : "35",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.615021"
+  }, {
+    "__table" : "messages",
+    "id" : "404343457683869696",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第18条 晚上好呀",
+    "seq" : "36",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.650988"
+  }, {
+    "__table" : "messages",
+    "id" : "404343457843253248",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第19条 晚上好呀",
+    "seq" : "37",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.688781"
+  }, {
+    "__table" : "messages",
+    "id" : "404343458031996928",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第20条 晚上好呀",
+    "seq" : "38",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.733364"
+  }, {
+    "__table" : "messages",
+    "id" : "404343458187186176",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第21条 晚上好呀",
+    "seq" : "39",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.770431"
+  }, {
+    "__table" : "messages",
+    "id" : "404343458363346944",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第22条 晚上好呀",
+    "seq" : "40",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.81283"
+  }, {
+    "__table" : "messages",
+    "id" : "404343458547896320",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第23条 晚上好呀",
+    "seq" : "41",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.856333"
+  }, {
+    "__table" : "messages",
+    "id" : "404343458694696960",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第24条 晚上好呀",
+    "seq" : "42",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.891538"
+  }, {
+    "__table" : "messages",
+    "id" : "404343458858274816",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第25条 晚上好呀",
+    "seq" : "43",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.930199"
+  }, {
+    "__table" : "messages",
+    "id" : "404343459026046976",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第26条 晚上好呀",
+    "seq" : "44",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:52.970881"
+  }, {
+    "__table" : "messages",
+    "id" : "404343459189624832",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第27条 晚上好呀",
+    "seq" : "45",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.009939"
+  }, {
+    "__table" : "messages",
+    "id" : "404343459349008384",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第28条 晚上好呀",
+    "seq" : "46",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.047468"
+  }, {
+    "__table" : "messages",
+    "id" : "404343459495809024",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第29条 晚上好呀",
+    "seq" : "47",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.082381"
+  }, {
+    "__table" : "messages",
+    "id" : "404343459659386880",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第30条 晚上好呀",
+    "seq" : "48",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.121019"
+  }, {
+    "__table" : "messages",
+    "id" : "404343459806187520",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第31条 晚上好呀",
+    "seq" : "49",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.156572"
+  }, {
+    "__table" : "messages",
+    "id" : "404343459957182464",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第32条 晚上好呀",
+    "seq" : "50",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.192522"
+  }, {
+    "__table" : "messages",
+    "id" : "404343460124954624",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第33条 晚上好呀",
+    "seq" : "51",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.232226"
+  }, {
+    "__table" : "messages",
+    "id" : "404343460263366656",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第34条 晚上好呀",
+    "seq" : "52",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.265669"
+  }, {
+    "__table" : "messages",
+    "id" : "404343460418555904",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第35条 晚上好呀",
+    "seq" : "53",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.30263"
+  }, {
+    "__table" : "messages",
+    "id" : "404343460582133760",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第36条 晚上好呀",
+    "seq" : "54",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.341254"
+  }, {
+    "__table" : "messages",
+    "id" : "404343460728934400",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第37条 晚上好呀",
+    "seq" : "55",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.376832"
+  }, {
+    "__table" : "messages",
+    "id" : "404343460867346432",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第38条 晚上好呀",
+    "seq" : "56",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.409882"
+  }, {
+    "__table" : "messages",
+    "id" : "404343461026729984",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第39条 晚上好呀",
+    "seq" : "57",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.447965"
+  }, {
+    "__table" : "messages",
+    "id" : "404343461202890752",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第40条 晚上好呀",
+    "seq" : "58",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.489275"
+  }, {
+    "__table" : "messages",
+    "id" : "404343461353885696",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第41条 晚上好呀",
+    "seq" : "59",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.525728"
+  }, {
+    "__table" : "messages",
+    "id" : "404343461513269248",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第42条 晚上好呀",
+    "seq" : "60",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.563454"
+  }, {
+    "__table" : "messages",
+    "id" : "404343461676847104",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第43条 晚上好呀",
+    "seq" : "61",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.602294"
+  }, {
+    "__table" : "messages",
+    "id" : "404343461819453440",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第44条 晚上好呀",
+    "seq" : "62",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.636246"
+  }, {
+    "__table" : "messages",
+    "id" : "404343461962059776",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第45条 晚上好呀",
+    "seq" : "63",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.670404"
+  }, {
+    "__table" : "messages",
+    "id" : "404343462134026240",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第46条 晚上好呀",
+    "seq" : "64",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.711349"
+  }, {
+    "__table" : "messages",
+    "id" : "404343462297604096",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第47条 晚上好呀",
+    "seq" : "65",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.750977"
+  }, {
+    "__table" : "messages",
+    "id" : "404343462465376256",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第48条 晚上好呀",
+    "seq" : "66",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.790913"
+  }, {
+    "__table" : "messages",
+    "id" : "404343462628954112",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第49条 晚上好呀",
+    "seq" : "67",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.829423"
+  }, {
+    "__table" : "messages",
+    "id" : "404343462771560448",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第50条 晚上好呀",
+    "seq" : "68",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.863404"
+  }, {
+    "__table" : "messages",
+    "id" : "404343462914166784",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第51条 晚上好呀",
+    "seq" : "69",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.897435"
+  }, {
+    "__table" : "messages",
+    "id" : "404343463098716160",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第52条 晚上好呀",
+    "seq" : "70",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.941337"
+  }, {
+    "__table" : "messages",
+    "id" : "404343463228739584",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第53条 晚上好呀",
+    "seq" : "71",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:53.972711"
+  }, {
+    "__table" : "messages",
+    "id" : "404343463375540224",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第54条 晚上好呀",
+    "seq" : "72",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:54.00729"
+  }, {
+    "__table" : "messages",
+    "id" : "404343463522340864",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第55条 晚上好呀",
+    "seq" : "73",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:54.042072"
+  }, {
+    "__table" : "messages",
+    "id" : "404343463681724416",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第56条 晚上好呀",
+    "seq" : "74",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:54.081003"
+  }, {
+    "__table" : "messages",
+    "id" : "404343463849496576",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第57条 晚上好呀",
+    "seq" : "75",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:54.120305"
+  }, {
+    "__table" : "messages",
+    "id" : "404343463987908608",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第58条 晚上好呀",
+    "seq" : "76",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:54.153418"
+  }, {
+    "__table" : "messages",
+    "id" : "404343464117932032",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第59条 晚上好呀",
+    "seq" : "77",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:54.184666"
+  }, {
+    "__table" : "messages",
+    "id" : "404343464285704192",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "翻页测试 第60条 晚上好呀",
+    "seq" : "78",
+    "status" : 1,
+    "created_at" : "2026-12-05 08:49:54.224145"
+  }, {
+    "__table" : "messages",
+    "id" : "404354040873357312",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "已读测试：这条发出去看对方读到没",
+    "seq" : "79",
+    "status" : 1,
+    "created_at" : "2026-12-05 09:31:55.879063"
+  }, {
+    "__table" : "messages",
+    "id" : "404361390862635008",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "断网保留测试",
+    "seq" : "80",
+    "status" : 1,
+    "created_at" : "2026-12-05 10:01:08.253903"
+  }, {
+    "__table" : "messages",
+    "id" : "404361441198477312",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "断网保留测试2",
+    "seq" : "81",
+    "status" : 1,
+    "created_at" : "2026-12-05 10:01:20.254642"
+  }, {
+    "__table" : "messages",
+    "id" : "404530610351116288",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "已读测试3：看一下有没有已读",
+    "seq" : "82",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:13:33.32383"
+  }, {
+    "__table" : "messages",
+    "id" : "404530674578493440",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "已读测试4",
+    "seq" : "83",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:13:48.636629"
+  }, {
+    "__table" : "messages",
+    "id" : "404530765385175040",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "已读测试5",
+    "seq" : "84",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:14:10.28624"
+  }, {
+    "__table" : "messages",
+    "id" : "404530864337195008",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125707594108928",
+    "msg_type" : 1,
+    "content" : "ws测试：能收到吗",
+    "seq" : "85",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:14:33.878172"
+  }, {
+    "__table" : "messages",
+    "id" : "404531160618635264",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "已读测试6：这条下面应该出现已读",
+    "seq" : "86",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:15:44.517104"
+  }, {
+    "__table" : "messages",
+    "id" : "404531221855473664",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "已读测试7：对方关了已读，这条下面不该有字",
+    "seq" : "87",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:15:59.117951"
+  }, {
+    "__table" : "messages",
+    "id" : "404531508989136896",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "已读测试8：这条下面应该有已读",
+    "seq" : "88",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:17:07.575305"
+  }, {
+    "__table" : "messages",
+    "id" : "404531576727146496",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "已读测试9：出现已读了吗",
+    "seq" : "89",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:17:23.725112"
+  }, {
+    "__table" : "messages",
+    "id" : "404539416053288960",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "时间核对：现在是几点",
+    "seq" : "90",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:48:32.766757"
+  }, {
+    "__table" : "messages",
+    "id" : "404540016233025536",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "删除测试：这条会被我删掉",
+    "seq" : "91",
+    "status" : 1,
+    "created_at" : "2026-12-05 13:50:55.860138"
+  }, {
+    "__table" : "messages",
+    "id" : "404549714499866624",
+    "conversation_id" : "404126611802165248",
+    "sender_id" : "404125634680328192",
+    "msg_type" : 1,
+    "content" : "时区自检",
+    "seq" : "92",
+    "status" : 1,
+    "created_at" : "2026-12-05 14:29:28.107958"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404507226955321344",
+    "message_id" : "404361441198477312",
+    "user_id" : "404125634680328192",
+    "kind" : "dogear",
+    "created_at" : "2026-12-05 11:40:38.287878"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404540016757313536",
+    "message_id" : "404540016233025536",
+    "user_id" : "404125634680328192",
+    "kind" : "deleted",
+    "created_at" : "2026-12-05 13:50:55.985255"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404540275784945664",
+    "message_id" : "404531508989136896",
+    "user_id" : "404125634680328192",
+    "kind" : "dogear",
+    "created_at" : "2026-12-05 13:51:57.742204"
+  }, {
+    "__table" : "message_flags",
+    "id" : "404540297490468864",
+    "message_id" : "404343461819453440",
+    "user_id" : "404125634680328192",
+    "kind" : "deleted",
+    "created_at" : "2026-12-05 13:52:02.91707"
+  }, {
+    "__table" : "moments",
+    "id" : "404131703880159232",
+    "user_id" : "404125634680328192",
+    "content" : "周末去了江边，风很大但天很蓝。",
+    "images" : "[]",
+    "visibility" : 1,
+    "created_at" : "2026-12-04 18:48:26.610125"
+  }, {
+    "__table" : "moments",
+    "id" : "404131706262523904",
+    "user_id" : "404125634680328192",
+    "content" : "这条只有我自己能看",
+    "images" : "[]",
+    "visibility" : 3,
+    "created_at" : "2026-12-04 18:48:27.177984"
+  }, {
+    "__table" : "moments",
+    "id" : "404131706686148608",
+    "user_id" : "404125634680328192",
+    "content" : "这条不给老周看",
+    "images" : "[]",
+    "visibility" : 2,
+    "exclude_user_ids" : "404125707594108928",
+    "created_at" : "2026-12-04 18:48:27.278452"
+  }, {
+    "__table" : "moment_likes",
+    "id" : "404131705302028288",
+    "moment_id" : "404131703880159232",
+    "user_id" : "404125707594108928",
+    "created_at" : "2026-12-04 18:48:26.948452"
+  }, {
+    "__table" : "moment_comments",
+    "id" : "404131705671127040",
+    "moment_id" : "404131703880159232",
+    "user_id" : "404125707594108928",
+    "content" : "下次一起去",
+    "created_at" : "2026-12-04 18:48:27.036341"
+  }, {
+    "__table" : "push_subscriptions",
+    "id" : "404321597348909056",
+    "user_id" : "404125634680328192",
+    "endpoint" : "https://example.com/test-endpoint",
+    "p256dh" : "BAAAA",
+    "auth" : "AAAA",
+    "created_at" : "2026-12-04 23:23:00.740848"
+  } ],
+  "exportedAt" : "2026-12-05T15:58:59.458662474"
+}
