@@ -59,14 +59,14 @@ const ICONS = {
 }
 
 const TILES = [
-  { key: 'jitui', name: 'Chicken Leg Run', img: '', url: 'https://4mfpmww0dnasz.doubao.link/app/app_17hsuycmdtn', state: '玩' },
-  { key: 'plate', state: '未开', name: '门牌号', img: '' },
-  { key: 'quiet', state: '未开', name: '静默', img: '' },
-  { key: 'room', state: '未开', name: '两小时的厅', img: '' },
-  { key: 'knock', state: '未开', name: '敲门', img: '' },
-  { key: 'cut', state: '未开', name: '剪下', img: '' },
-  { key: 'echo', state: '未开', name: '回声', img: '' },
-  { key: 'sheet', state: '未开', name: '我们的一页', img: '' }
+  { key: 'jitui', name: 'Chicken Leg Run', desc: '网页游戏，复制链接去浏览器玩', state: '玩', img: '/shelf/jitui.png', url: 'https://4mfpmww0dnasz.doubao.link/app/app_17hsuycmdtn' },
+  { key: 'plate', name: '门牌号', desc: '给这个厅一个固定的号码', state: '未开' },
+  { key: 'quiet', name: '静默', desc: '两小时内，消息不响不弹', state: '未开' },
+  { key: 'room', name: '两小时的厅', desc: '到点自己消失的厅', state: '未开' },
+  { key: 'knock', name: '敲门', desc: '对方点一下你的头像，你才知道', state: '未开' },
+  { key: 'cut', name: '剪下', desc: '把一条消息剪下来，贴到墙上', state: '未开' },
+  { key: 'echo', name: '回声', desc: '对方读到，气泡边上亮一下', state: '未开' },
+  { key: 'sheet', name: '我们的一页', desc: '一张只有两个人能看的纸', state: '未开' }
 ]
 
 export default function Playground({ onClose, onNotice }) {
@@ -100,36 +100,38 @@ export default function Playground({ onClose, onNotice }) {
 
       <div className="play-note">工具、玩的，还有几样奇怪的东西。</div>
 
-      <div className="drawer-grid">
+      <div className="shelf-list">
         {TILES.map((p) => (
           <button
             key={p.key}
-            className={'drawer' + (p.url ? ' live' : '')}
+            className={'shelf-item' + (p.url ? ' live' : '')}
             onClick={() => {
               if (p.url) { setLink(p); setCopied(false); return }
               onNotice && onNotice('「' + p.name + '」还没开')
             }}
           >
-            <div className="drawer-img">
+            <div className="shelf-img">
               {p.img ? <img src={p.img} alt="" /> : ICONS[p.key]}
             </div>
-            <div className="drawer-foot">
-              <span className="drawer-name">{p.name}</span>
-              <span className={'drawer-state' + (p.url ? ' on' : '')}>{p.state}</span>
+            <div className="shelf-text">
+              <div className="shelf-name">{p.name}</div>
+              <div className="shelf-desc">{p.desc}</div>
             </div>
+            <span className={'shelf-state' + (p.url ? ' on' : '')}>{p.state}</span>
           </button>
         ))}
         <button
-          className="drawer empty"
+          className="shelf-item empty"
           onClick={() => onNotice && onNotice('这一格还空着，下次放新的')}
         >
-          <div className="drawer-img">
+          <div className="shelf-img">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M12 5.5v13M5.5 12h13" strokeLinecap="round" />
             </svg>
           </div>
-          <div className="drawer-foot">
-            <span className="drawer-name">空着一格</span>
+          <div className="shelf-text">
+            <div className="shelf-name">下一件</div>
+            <div className="shelf-desc">还空着</div>
           </div>
         </button>
       </div>
