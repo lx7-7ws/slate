@@ -3543,3 +3543,14 @@ html[data-theme='dark'] .confirm-cancel { background: #2c2c2e; color: #fff; }
   border-radius: 9px;
   font-size: 13px;
 }
+
+/* 删除按钮：淡红底 + 红字，别用大块正红 */
+.confirm-sheet .confirm-del {
+  background: #fdeceb;
+  color: #c94b42;
+  font-weight: 600;
+}
+html[data-theme='dark'] .confirm-sheet .confirm-del {
+  background: rgba(255, 69, 58, 0.16);
+  color: #ff6961;
+}
