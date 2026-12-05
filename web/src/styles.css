@@ -3297,16 +3297,24 @@ html[data-theme='dark'] .perm-icon {
 
 
 /* ========== 字号三档 ========== */
-html[data-fs='small'] { --fs-mul: 0.9; }
-html[data-fs='large'] { --fs-mul: 1.12; }
+html[data-fs='small'] { --fs-mul: 0.86; }
+html[data-fs='large'] { --fs-mul: 1.18; }
 
-.bubble { font-size: calc(14px * var(--fs-mul, 1)); }
 .shell.mobile .bubble { font-size: calc(15px * var(--fs-mul, 1)); }
-.row .title { font-size: calc(14px * var(--fs-mul, 1)); }
+.bubble { font-size: calc(14px * var(--fs-mul, 1)); }
 .shell.mobile .row .title { font-size: calc(16px * var(--fs-mul, 1)); }
+.row .title { font-size: calc(14px * var(--fs-mul, 1)); }
+.shell.mobile .row .desc { font-size: calc(12.5px * var(--fs-mul, 1)); }
 .row .desc { font-size: calc(12px * var(--fs-mul, 1)); }
+.shell.mobile .chat-head .chat-name { font-size: calc(16px * var(--fs-mul, 1)); }
+.shell.mobile .m-pill-item { font-size: calc(13px * var(--fs-mul, 1)); }
+.shell.mobile .m-large { font-size: calc(38px * var(--fs-mul, 1)); }
+.shell.mobile .section-title { font-size: calc(13px * var(--fs-mul, 1)); }
+.set-row { font-size: calc(15px * var(--fs-mul, 1)); }
+.set-row .set-val { font-size: calc(13px * var(--fs-mul, 1)); }
 .shell.mobile .chat-input textarea { font-size: calc(16px * var(--fs-mul, 1)); }
 .msg-time { font-size: calc(11px * var(--fs-mul, 1)); }
+.empty { font-size: calc(14px * var(--fs-mul, 1)); }
 
 /* 已读小字 */
 .msg-read {
