@@ -3419,3 +3419,13 @@ body {
 .avatar img.loaded {
   opacity: 1;
 }
+
+
+/* 底部那条 iOS 不给画的留白：让页面自身的底色尽量延伸过去 */
+html[data-theme='light'] body {
+  background: #f2f2f7;
+}
+html[data-theme='light'][data-page='chat'] body,
+html[data-theme='light'][data-page='wall'] body {
+  background: #ffffff;
+}

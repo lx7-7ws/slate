@@ -416,6 +416,12 @@ export default function Home({ user, setUser, onLogout }) {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
+  // 记录当前是哪种页面（列表 / 聊天 / 墙），底部那条系统留白跟着页面底色走
+  useEffect(() => {
+    const page = active ? 'chat' : view.name === 'wall' || tab === 'wall' ? 'wall' : 'list'
+    document.documentElement.dataset.page = page
+  }, [active, view, tab])
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('slate.theme', theme)
