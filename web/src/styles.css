@@ -3495,3 +3495,9 @@ html[data-theme='dark'] .shell.mobile .chat-input {
 .confirm-cancel { background: #f2f2f7; color: var(--text); }
 html[data-theme='dark'] .confirm-sheet { background: #1c1c1e; }
 html[data-theme='dark'] .confirm-cancel { background: #2c2c2e; color: #fff; }
+
+/* 聊天记录滚动区：把回弹限制在自己身上，别让整页跟着橡皮筋 */
+.shell.mobile .chat-body {
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
