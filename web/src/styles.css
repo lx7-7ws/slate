@@ -4382,7 +4382,9 @@ html[data-theme='dark'] .shelf-img {
 
 
 .shelf-item.live .shelf-img {
-  background: transparent;
+  background: #f7f7f7;
+  overflow: hidden;
+  border-radius: 13px;
 }
 
 .shelf-text {
